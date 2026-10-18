@@ -191,7 +191,7 @@ export interface Alert {
 export function buildAlerts(s: DemoState, sess?: Session): Alert[] {
   if (!sess) return []
   const out: Alert[] = []
-  const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`
+  const plural = (n: number, w: string) => `${n} ${w}${n > 1 && !w.endsWith('s') ? 's' : ''}`
   if (sess.role === 'garage') {
     const mine = visibleRepairs(s, sess)
     const toReceive = mine.filter((r) => r.status === 'confie')

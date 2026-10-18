@@ -7,7 +7,7 @@ import { useStore } from '../store/store'
 import { Card, CardHeader, Kpi, PageHeader, toneBg, toneText } from '../components/ui'
 import { AssetLink, AssetStatusBadge } from '../components/common'
 import { C, ChartBox, FcfaTooltip, STATUS_COLOR, axisFcfa } from '../components/charts'
-import { MONTHS, daysBetween, fcfa, fmtDate, fmtDateTime, num, todayIso } from '../lib/format'
+import { MONTHS, compactFcfa, daysBetween, fcfa, fmtDate, fmtDateTime, num, todayIso } from '../lib/format'
 import { ROLE_META, canApproveQuote, visibleAffectations, visibleAudit, visibleExpenses, visibleIncidents, visibleRepairs, visibleTrips, visibleVehicles } from '../lib/access'
 import { PERIOD_LABEL, STATUS_LABEL, assetMap, buildAlerts, longImmobilised, monthlySeries, orgFull, orgName, periodStart, repairOverrun, sum, vehicleMaint } from '../lib/selectors'
 import type { Period } from '../lib/selectors'
@@ -93,22 +93,22 @@ export default function Dashboard() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-6">
           <Kpi icon={Car} label="Véhicules suivis" value={num(d.vehicles.length)} hint={`${state.organizations.length - 1} organisations`} onClick={() => nav('/parc')} />
           <Kpi icon={CheckCircle2} tone="green" label="Disponibles" value={num(d.count('disponible'))} onClick={() => nav('/parc?statut=disponible')} />
-          <Kpi icon={ArrowLeftRight} tone="blue" label="Affectés à une autre organisation" value={num(d.lent.length)} onClick={() => nav('/affectations')} />
+          <Kpi icon={ArrowLeftRight} tone="blue" label="Mis à disposition" value={num(d.lent.length)} onClick={() => nav('/affectations')} />
           <Kpi icon={Route} tone="indigo" label="En mission" value={num(d.count('mission'))} onClick={() => nav('/deplacements')} />
           <Kpi icon={Wrench} tone="orange" label="En maintenance" value={num(d.count('maintenance'))} onClick={() => nav('/parc?statut=maintenance')} />
           <Kpi icon={Ban} tone="red" label="Immobilisés" value={num(d.count('immobilise'))} hint={`${d.longImmo.length} depuis plus de 30 j`} onClick={() => nav('/parc?statut=immobilise')} />
-          <Kpi icon={ArrowLeftRight} tone="orange" label="Affectations en attente d’acceptation" value={num(d.pendingAff.length)} onClick={() => nav('/affectations')} />
+          <Kpi icon={ArrowLeftRight} tone="orange" label="Affectations en attente" value={num(d.pendingAff.length)} onClick={() => nav('/affectations')} />
           <Kpi icon={ClipboardList} tone="orange" label="Entretiens en retard" value={num(d.lateMaint.length)} onClick={() => nav('/maintenance?vue=retard')} />
           <Kpi icon={FileWarning} tone="orange" label="Devis en attente" value={num(d.quotes.length)} onClick={() => nav('/reparations?statut=validation')} />
-          <Kpi icon={AlertTriangle} tone="red" label="Écarts facture / devis" value={num(d.gaps.length)} hint={d.gaps.length ? fcfa(d.gaps.reduce((t, r) => t + repairOverrun(r), 0)) : 'Aucun'} onClick={() => nav('/reparations?statut=reception')} />
-          <Kpi icon={ShieldAlert} tone="red" label="Incidents graves ouverts" value={num(d.serious.length)} onClick={() => nav('/incidents')} />
-          <Kpi icon={Wallet} tone="indigo" label="Dépenses" value={fcfa(d.total)} hint={PERIOD_LABEL[period]} onClick={() => nav('/depenses')} />
+          <Kpi icon={AlertTriangle} tone="red" label="Écarts facture/devis" value={num(d.gaps.length)} hint={d.gaps.length ? fcfa(d.gaps.reduce((t, r) => t + repairOverrun(r), 0)) : 'Aucun'} onClick={() => nav('/reparations?statut=reception')} />
+          <Kpi icon={ShieldAlert} tone="red" label="Incidents graves" value={num(d.serious.length)} onClick={() => nav('/incidents')} />
+          <Kpi icon={Wallet} tone="indigo" label="Dépenses" value={`${compactFcfa(d.total)} FCFA`} hint={PERIOD_LABEL[period]} onClick={() => nav('/depenses')} />
         </div>
       )}
       {role === 'proprietaire' && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Kpi icon={Car} label="Véhicules de l’organisation" value={num(d.vehicles.length)} hint={`${d.count('disponible')} disponibles`} onClick={() => nav('/parc')} />
-          <Kpi icon={ArrowLeftRight} tone="blue" label="Mis à disposition d’autres organisations" value={num(d.lent.length)} hint={`${d.pendingAff.length} proposition(s) en attente`} onClick={() => nav('/affectations')} />
+          <Kpi icon={ArrowLeftRight} tone="blue" label="Mis à disposition" value={num(d.lent.length)} hint={`${d.pendingAff.length} proposition(s) en attente`} onClick={() => nav('/affectations')} />
           <Kpi icon={FileWarning} tone="orange" label="Devis à approuver" value={num(d.myQuotes.length)} hint={d.gaps.length ? `${d.gaps.length} dépassement(s) à valider` : 'Aucun dépassement'} onClick={() => nav('/reparations?statut=validation')} />
           <Kpi icon={Ban} tone="red" label="Immobilisés" value={num(d.count('immobilise'))} hint={`${d.count('maintenance')} en maintenance`} onClick={() => nav('/parc?statut=immobilise')} />
           <Kpi icon={ClipboardList} tone="orange" label="Entretiens en retard" value={num(d.lateMaint.length)} onClick={() => nav('/maintenance?vue=retard')} />

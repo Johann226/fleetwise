@@ -254,7 +254,7 @@ export function buildDemoState(now = new Date()): DemoState {
   const affectations: Affectation[] = []
   const affect = (v: Asset, ben: string, status: Affectation['status'], startAgo: number, opts: Partial<Affectation> = {}) => {
     const id = `AFF-${String(affectations.length + 1).padStart(4, '0')}`
-    const proposedAt = ago(startAgo + int(2, 6))
+    const proposedAt = ago(Math.max(int(1, 3), startAgo + int(2, 6)))
     const a: Affectation = {
       id,
       vehicleId: v.id,

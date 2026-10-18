@@ -21,6 +21,7 @@ import type {
 } from '../data/types'
 import { DATA_VERSION, buildDemoState } from '../data/demoData'
 import { addDays, fcfa, num, todayIso } from '../lib/format'
+import { SEVERITY, STATUS_LABEL } from '../lib/selectors'
 import { ROLE_META, activeAffectation, canApproveQuote, canManageRepair, canReceiveWorks, isGarageOf, vehicleRights } from '../lib/access'
 
 const KEY = 'fleetwise-demo'
@@ -99,7 +100,7 @@ function useDemoStore() {
     v.status = status
     v.statusSince = todayIso()
     v.statusReason = reason
-    audit(d, `Changement de statut du véhicule`, 'vehicule', v.id, { vehicleId: v.id, before, after: status, reason })
+    audit(d, `Changement de statut du véhicule`, 'vehicule', v.id, { vehicleId: v.id, before: STATUS_LABEL[before], after: STATUS_LABEL[status], reason })
   }
   /** Statut de service normal du véhicule (affecté s'il est mis à disposition). */
   const serviceStatus = (v: Asset): Asset['status'] => (v.holderOrgId ? 'affecte' : 'disponible')
@@ -586,7 +587,7 @@ function useDemoStore() {
     if (!['diagnostic', 'devis_recu'].includes(r.status)) return ko('Le diagnostic se fait après la réception du véhicule.')
     if (!diagnosis.trim()) return ko('Décrivez les pannes constatées.')
     mutate((d) => {
-      const x = repairStep(d, repairId, `Diagnostic : ${diagnosis.trim()} (gravité ${severity})`)
+      const x = repairStep(d, repairId, `Diagnostic : ${diagnosis.trim()} (gravité ${SEVERITY[severity][0].toLowerCase()})`)
       x.diagnosis = diagnosis.trim()
       x.severity = severity
     })
