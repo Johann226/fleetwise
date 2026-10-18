@@ -22,9 +22,9 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
-        <Route path="parc" element={<Fleet kind="vehicule" />} />
+        <Route path="parc" element={<Fleet key="vehicule" kind="vehicule" />} />
         <Route path="parc/:id" element={<AssetDetail />} />
-        <Route path="equipements" element={<Fleet kind="equipement" />} />
+        <Route path="equipements" element={<Fleet key="equipement" kind="equipement" />} />
         <Route path="equipements/:id" element={<AssetDetail />} />
         <Route path="conducteurs" element={<Drivers />} />
         <Route path="missions" element={<Missions />} />

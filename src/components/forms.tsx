@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { AssignmentMode, ExpenseCategory, RepairOrder } from '../data/types'
+import type { Asset, AssetKind, AssetStatus, AssignmentMode, ExpenseCategory, RepairOrder } from '../data/types'
 import { DEMO_USER, useStore } from '../store/store'
 import { useToast } from './toast'
 import { Button, Field, Input, Modal, Select, Textarea } from './ui'
-import { fcfa, fromInputDate, num, toInputDate, todayIso } from '../lib/format'
-import { assetLabel } from '../lib/selectors'
+import { addDays, fcfa, fromInputDate, num, toInputDate, todayIso } from '../lib/format'
+import { STATUS_LABEL, assetLabel } from '../lib/selectors'
 
 export const EXPENSE_CATEGORIES: ExpenseCategory[] = ['Carburant', 'Réparation', 'Entretien préventif', 'Pneumatiques', 'Batterie', 'Assurance', 'Visite technique', 'Péages et déplacements', 'Pièces détachées', 'Autres dépenses']
 
@@ -313,6 +313,164 @@ export function AssignForm({ open, onClose, assetId, driverId }: { open: boolean
         </Field>
         <Field label="Motif" className="sm:col-span-2">
           <Input value={f.reason} onChange={(e) => set('reason', e.target.value)} placeholder="Ex. renfort chantier, véhicule de fonction…" />
+        </Field>
+      </div>
+    </Modal>
+  )
+}
+
+// ---------- Actif (ajout / modification) ----------
+export const VEHICLE_CATEGORIES = ['Pick-up', '4x4', 'Berline', 'SUV', 'Minibus', 'Fourgon', 'Camion', 'Moto']
+export const EQUIPMENT_CATEGORIES = ['Groupe électrogène', 'Bulldozer', 'Niveleuse', 'Compacteur', 'Excavatrice', 'Chargeuse', 'Pompe', 'Compresseur']
+
+export function AssetForm({ open, onClose, kind, asset }: { open: boolean; onClose: () => void; kind: AssetKind; asset?: Asset }) {
+  const { state, profile, addAsset, updateAsset } = useStore()
+  const toast = useToast()
+  const nav = useNavigate()
+  const isVeh = kind === 'vehicule'
+  const cats = isVeh ? VEHICLE_CATEGORIES : EQUIPMENT_CATEGORIES
+  const [f, setF] = useState({
+    category: asset?.category ?? cats[0],
+    brand: asset?.brand ?? '',
+    model: asset?.model ?? '',
+    year: String(asset?.year ?? new Date().getFullYear()),
+    fuel: asset?.fuel ?? ('Gasoil' as Asset['fuel']),
+    plate: asset?.plate ?? '',
+    meter: String((isVeh ? asset?.mileage : asset?.hours) ?? 0),
+    kva: String(asset?.kva ?? ''),
+    site: asset?.site ?? profile.sites[0],
+    service: asset?.service ?? profile.services[0],
+    responsibleId: asset?.responsibleId ?? '',
+    status: asset?.status ?? ('disponible' as AssetStatus),
+    value: String(asset?.acquisitionValue ?? ''),
+    acquired: toInputDate(asset?.acquisitionDate ?? todayIso()),
+    nextService: toInputDate(asset?.nextServiceDate ?? addDays(todayIso(), 180)),
+    nextMeter: String((isVeh ? asset?.nextServiceKm : asset?.nextServiceHours) ?? ''),
+  })
+  const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }))
+  const save = () => {
+    if (!f.brand.trim() || !f.model.trim()) return toast.error('La marque et le modèle sont obligatoires.')
+    const year = Number(f.year)
+    if (!year || year < 1980 || year > new Date().getFullYear() + 1) return toast.error('Année de mise en service invalide.')
+    if (isVeh && !f.plate.trim()) return toast.error('L’immatriculation est obligatoire pour un véhicule.')
+    const meter = Math.max(0, Number(f.meter) || 0)
+    const nextMeter = Number(f.nextMeter) || meter + (isVeh ? 10_000 : 250)
+    const data = {
+      kind,
+      category: f.category,
+      brand: f.brand.trim(),
+      model: f.model.trim(),
+      year,
+      fuel: f.fuel,
+      plate: isVeh ? f.plate.trim().toUpperCase() : undefined,
+      mileage: isVeh ? meter : undefined,
+      hours: isVeh ? undefined : meter,
+      kva: f.category === 'Groupe électrogène' ? Number(f.kva) || undefined : undefined,
+      site: f.site,
+      service: f.service,
+      responsibleId: f.responsibleId || undefined,
+      status: f.status,
+      acquisitionValue: Number(f.value) || 0,
+      acquisitionDate: fromInputDate(f.acquired),
+      nextServiceDate: fromInputDate(f.nextService),
+      nextServiceKm: isVeh ? nextMeter : undefined,
+      nextServiceHours: isVeh ? undefined : nextMeter,
+    }
+    if (asset) {
+      updateAsset(asset.id, data)
+      toast.success(`Fiche ${asset.id} mise à jour`)
+      onClose()
+    } else {
+      const id = addAsset({ ...data, lastServiceDate: todayIso() })
+      toast.success(`${id} ajouté au registre`)
+      onClose()
+      nav(`/${isVeh ? 'parc' : 'equipements'}/${id}`)
+    }
+  }
+  const title = asset ? `Modifier ${asset.id}` : isVeh ? 'Ajouter un véhicule' : 'Ajouter un équipement'
+  return (
+    <Modal open={open} onClose={onClose} wide title={title} subtitle={asset ? 'Les modifications sont visibles immédiatement dans tous les écrans.' : 'L’identifiant interne est attribué automatiquement.'} footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>{asset ? 'Enregistrer' : 'Ajouter'}</Button></>}>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Catégorie">
+          <Select value={f.category} onChange={(e) => set('category', e.target.value)}>
+            {cats.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Marque">
+          <Input value={f.brand} onChange={(e) => set('brand', e.target.value)} placeholder={isVeh ? 'Toyota' : 'Caterpillar'} />
+        </Field>
+        <Field label="Modèle">
+          <Input value={f.model} onChange={(e) => set('model', e.target.value)} placeholder={isVeh ? 'Hilux' : '320 GC'} />
+        </Field>
+        <Field label="Année">
+          <Input type="number" value={f.year} onChange={(e) => set('year', e.target.value)} />
+        </Field>
+        <Field label="Carburant">
+          <Select value={f.fuel} onChange={(e) => set('fuel', e.target.value)}>
+            <option>Gasoil</option>
+            <option>Essence</option>
+          </Select>
+        </Field>
+        {isVeh ? (
+          <Field label="Immatriculation" hint="Fictive, ex. DM-1234-BF">
+            <Input value={f.plate} onChange={(e) => set('plate', e.target.value)} placeholder="DM-1234-BF" />
+          </Field>
+        ) : f.category === 'Groupe électrogène' ? (
+          <Field label="Puissance (kVA)">
+            <Input type="number" min={0} value={f.kva} onChange={(e) => set('kva', e.target.value)} />
+          </Field>
+        ) : (
+          <div className="hidden sm:block" />
+        )}
+        <Field label={isVeh ? 'Kilométrage actuel' : 'Heures moteur'}>
+          <Input type="number" min={0} value={f.meter} onChange={(e) => set('meter', e.target.value)} />
+        </Field>
+        <Field label={isVeh ? 'Site ou service' : 'Site ou chantier'}>
+          <Select value={f.site} onChange={(e) => set('site', e.target.value)}>
+            {profile.sites.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Service">
+          <Select value={f.service} onChange={(e) => set('service', e.target.value)}>
+            {profile.services.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Responsable">
+          <Select value={f.responsibleId} onChange={(e) => set('responsibleId', e.target.value)}>
+            <option value="">—</option>
+            {state.drivers.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Statut">
+          <Select value={f.status} onChange={(e) => set('status', e.target.value)}>
+            {(Object.keys(STATUS_LABEL) as AssetStatus[]).map((s) => (
+              <option key={s} value={s}>
+                {STATUS_LABEL[s]}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Valeur d’acquisition (FCFA)">
+          <Input type="number" min={0} value={f.value} onChange={(e) => set('value', e.target.value)} />
+        </Field>
+        <Field label="Date d’acquisition">
+          <Input type="date" value={f.acquired} onChange={(e) => set('acquired', e.target.value)} />
+        </Field>
+        <Field label="Prochaine maintenance (date)">
+          <Input type="date" value={f.nextService} onChange={(e) => set('nextService', e.target.value)} />
+        </Field>
+        <Field label={isVeh ? 'Prochaine maintenance (km)' : 'Prochaine maintenance (h)'}>
+          <Input type="number" min={0} value={f.nextMeter} onChange={(e) => set('nextMeter', e.target.value)} placeholder={isVeh ? 'Relevé + 10 000' : 'Relevé + 250'} />
         </Field>
       </div>
     </Modal>

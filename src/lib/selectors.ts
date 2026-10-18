@@ -1,6 +1,6 @@
-import type { Asset, AssetDocument, DemoState, Expense, ExpenseCategory, RepairOrder, RepairStatus } from '../data/types'
+import type { Asset, AssetDocument, DemoState, Expense, ExpenseCategory, Garage, MaintenanceTask, RepairOrder, RepairStatus } from '../data/types'
 import { MAINTENANCE_CATEGORIES } from '../data/demoData'
-import { DAY } from './format'
+import { DAY, daysBetween } from './format'
 
 export const STATUS_LABEL: Record<Asset['status'], string> = {
   disponible: 'Disponible',
@@ -50,6 +50,8 @@ export const REPAIR_TONE: Record<RepairStatus, Tone> = {
 
 export const REPAIR_FLOW: RepairStatus[] = ['brouillon', 'soumis', 'diagnostic', 'devis_recu', 'validation', 'approuve', 'en_cours', 'reception', 'termine', 'cloture']
 
+export const URGENCY = { faible: ['Faible', 'gray'], normale: ['Normale', 'blue'], haute: ['Haute', 'orange'], critique: ['Critique (sécurité)', 'red'] } as const
+
 export const OPEN_REPAIR: RepairStatus[] = ['soumis', 'diagnostic', 'devis_recu', 'validation', 'approuve', 'en_cours', 'reception']
 
 export const VALIDATION_LABEL = { valide: 'Validée', attente: 'En attente', rejete: 'Rejetée' } as const
@@ -60,6 +62,12 @@ export const isMaintenanceCat = (c: ExpenseCategory) => MAINTENANCE_CATEGORIES.i
 export const assetLabel = (a?: Asset) => (a ? `${a.brand} ${a.model}` : '—')
 
 export const assetMap = (s: DemoState) => new Map(s.assets.map((a) => [a.id, a]))
+
+export const assetPath = (a: Pick<Asset, 'id' | 'kind'>) => `/${a.kind === 'vehicule' ? 'parc' : 'equipements'}/${a.id}`
+
+export const meterUnit = (a?: Pick<Asset, 'kind'>) => (a?.kind === 'equipement' ? 'h' : 'km')
+
+export const meterOf = (a: Asset) => (a.kind === 'vehicule' ? (a.mileage ?? 0) : (a.hours ?? 0))
 
 export const yearStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString()
 
@@ -126,6 +134,9 @@ export const isOverdue = (a: Asset) => {
   if (a.kind === 'equipement' && a.nextServiceHours && (a.hours ?? 0) >= a.nextServiceHours) return true
   return false
 }
+
+export const taskOverdue = (t: MaintenanceTask, a?: Asset) =>
+  t.status !== 'realise' && (new Date(t.dueDate).getTime() < Date.now() || (!!t.dueMeter && !!a && t.trigger !== 'date' && meterOf(a) >= t.dueMeter))
 
 export const repairOverrun = (r: RepairOrder) => (r.invoiced && r.approved && r.invoiced > r.approved ? r.invoiced - r.approved : 0)
 
@@ -242,4 +253,25 @@ export function buildInsights(s: DemoState): Insight[] {
     out.push({ id: 'i5', tone: 'orange', text: `Consommation atypique à vérifier sur ${t.id} (${assetLabel(a)}) : ${t.ratio.toFixed(1).replace('.', ',')} fois la moyenne de sa catégorie sur 45 jours. Charge, itinéraire ou état moteur peuvent l’expliquer.`, basis: 'Litres déclarés par actif — signal à examiner, pas un constat de fraude', to: `/parc/${t.id}` })
   }
   return out
+}
+
+export function garageStats(g: Garage, repairs: RepairOrder[]) {
+  const list = repairs.filter((r) => r.garageId === g.id && r.status !== 'brouillon')
+  const done = list.filter((r) => r.invoiced !== undefined)
+  const durations = list
+    .filter((r) => ['termine', 'cloture', 'reception'].includes(r.status))
+    .map((r) => {
+      const start = r.history.find((h) => /approuv|démarr/i.test(h.label))?.date ?? r.date
+      const end = r.history.find((h) => /termin|réception/i.test(h.label))?.date ?? r.history[r.history.length - 1].date
+      return Math.max(1, daysBetween(start, end))
+    })
+  return {
+    list,
+    count: list.length,
+    open: list.filter((r) => OPEN_REPAIR.includes(r.status)).length,
+    quotes: list.filter((r) => r.quote !== undefined),
+    invoiced: done.reduce((t, r) => t + (r.invoiced ?? 0), 0),
+    overruns: done.filter((r) => repairOverrun(r) > 0).length,
+    measuredDelay: durations.length ? durations.reduce((t, d) => t + d, 0) / durations.length : undefined,
+  }
 }
