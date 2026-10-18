@@ -4,6 +4,7 @@ import { Download, Search } from 'lucide-react'
 import type { Asset, RepairStatus } from '../data/types'
 import { REPAIR_LABEL, REPAIR_TONE, STATUS_LABEL, STATUS_TONE, assetPath } from '../lib/selectors'
 import { downloadCsv } from '../lib/csv'
+import { APERCU } from '../lib/format'
 import type { CsvCell } from '../lib/csv'
 import { useToast } from './toast'
 import { Badge, Button, Input, Modal } from './ui'
@@ -28,6 +29,7 @@ export const RepairBadge = ({ status }: { status: RepairStatus }) => <Badge tone
 
 export function ExportButton({ filename, headers, rows, label = 'Exporter (CSV)' }: { filename: string; headers: string[]; rows: () => CsvCell[][]; label?: string }) {
   const toast = useToast()
+  if (APERCU) return null
   return (
     <Button
       icon={Download}

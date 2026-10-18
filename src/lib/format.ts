@@ -39,3 +39,6 @@ export const toInputDate = (iso?: string) => (iso ? iso.slice(0, 10) : '')
 export const fromInputDate = (v: string) => new Date(`${v}T08:00:00Z`).toISOString()
 
 export const pct = (n: number) => `${n > 0 ? '+' : ''}${num1(n)} %`
+
+// Aperçu en ligne (build:apercu) : page autonome où les téléchargements et l'impression sont bloqués par l'hébergeur
+export const APERCU = import.meta.env.VITE_APERCU === '1'

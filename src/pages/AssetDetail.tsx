@@ -7,7 +7,7 @@ import { AssetThumb, Badge, Button, Card, CardHeader, DL, Empty, Tabs } from '..
 import { DataTable } from '../components/DataTable'
 import { AssetStatusBadge, RepairBadge, Stat } from '../components/common'
 import { AssetForm, AssignForm, ExpenseForm, MeterForm, RepairForm } from '../components/forms'
-import { fcfa, fmtDate, num, num1 } from '../lib/format'
+import { APERCU, fcfa, fmtDate, num, num1 } from '../lib/format'
 import { DOC_LABEL, MODE_LABEL, DOC_TONE, VALIDATION_LABEL, VALIDATION_TONE, docStatus, isMaintenanceCat, isOverdue, meterOf, meterUnit, sum, ytd } from '../lib/selectors'
 
 type Tab = 'depenses' | 'reparations' | 'carburant' | 'maintenance' | 'affectations' | 'missions' | 'incidents' | 'documents'
@@ -181,9 +181,9 @@ function AssetView({ id }: { id: string }) {
               <Button size="sm" icon={UserPlus} onClick={() => setModal('assign')}>
                 Affecter
               </Button>
-              <Button size="sm" icon={Printer} variant="ghost" onClick={() => window.print()} title="Ouvre la boîte d’impression du navigateur (enregistrement en PDF possible)">
+              {!APERCU && <Button size="sm" icon={Printer} variant="ghost" onClick={() => window.print()} title="Ouvre la boîte d’impression du navigateur (enregistrement en PDF possible)">
                 Imprimer / PDF
-              </Button>
+              </Button>}
             </div>
           </div>
         </div>
