@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis } from 'recharts'
-import { AlertTriangle, ArrowLeftRight, ArrowRight, Ban, Car, CheckCircle2, ClipboardList, FileWarning, Route, ShieldAlert, Timer, UserX, Wallet, Wrench } from 'lucide-react'
+import { AlertTriangle, ArrowLeftRight, ArrowRight, Ban, Car, ClipboardList, FileWarning, Route, ShieldAlert, Timer, UserX, Wallet, Wrench } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useStore } from '../store/store'
 import { Card, CardHeader, Kpi, PageHeader, toneBg, toneText } from '../components/ui'
@@ -9,7 +9,9 @@ import { AssetLink, AssetStatusBadge } from '../components/common'
 import { C, ChartBox, FcfaTooltip, STATUS_COLOR, axisFcfa } from '../components/charts'
 import { MONTHS, compactFcfa, daysBetween, fcfa, fmtDate, fmtDateTime, num, todayIso } from '../lib/format'
 import { ROLE_META, canApproveQuote, visibleAffectations, visibleAudit, visibleExpenses, visibleIncidents, visibleRepairs, visibleTrips, visibleVehicles } from '../lib/access'
-import { PERIOD_LABEL, STATUS_LABEL, assetMap, buildAlerts, longImmobilised, monthlySeries, orgFull, orgName, periodStart, repairOverrun, sum, vehicleMaint } from '../lib/selectors'
+import { PERIOD_LABEL, STATUS_LABEL, assetMap, buildAlerts, longImmobilised, monthlySeries, orgFull, orgName, periodStart, sum, vehicleMaint } from '../lib/selectors'
+import { TaskInbox } from '../components/tasks'
+import { buildTasks, taskLate } from '../lib/workflow'
 import type { Period } from '../lib/selectors'
 import type { Asset } from '../data/types'
 
@@ -44,7 +46,8 @@ export default function Dashboard() {
       lateMaint: vehicles.filter((v) => vehicleMaint(v) === 'retard'),
       quotes: repairs.filter((r) => r.status === 'validation'),
       myQuotes: repairs.filter((r) => r.status === 'validation' && canApproveQuote(state, sess, r)),
-      gaps: repairs.filter((r) => repairOverrun(r) > 0 && r.status === 'reception'),
+      gaps: repairs.filter((r) => r.status === 'en_cours' && r.supplements.some((x) => x.status === 'demande')),
+      lateTasks: buildTasks(state, sess).filter(taskLate),
       openRepairs: repairs.filter((r) => !['cloture', 'refuse', 'annule'].includes(r.status)),
       serious: visibleIncidents(state, sess).filter((i) => i.severity === 'grave' && i.status !== 'clos'),
       openIncidents: visibleIncidents(state, sess).filter((i) => i.status !== 'clos'),
@@ -89,19 +92,16 @@ export default function Dashboard() {
         }
       />
 
+      {role !== 'centrale' && <TaskInbox limit={5} />}
       {role === 'centrale' && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-6">
-          <Kpi icon={Car} label="Véhicules suivis" value={num(d.vehicles.length)} hint={`${state.organizations.length - 1} organisations`} onClick={() => nav('/parc')} />
-          <Kpi icon={CheckCircle2} tone="green" label="Disponibles" value={num(d.count('disponible'))} onClick={() => nav('/parc?statut=disponible')} />
-          <Kpi icon={ArrowLeftRight} tone="blue" label="Mis à disposition" value={num(d.lent.length)} onClick={() => nav('/affectations')} />
-          <Kpi icon={Route} tone="indigo" label="En mission" value={num(d.count('mission'))} onClick={() => nav('/deplacements')} />
-          <Kpi icon={Wrench} tone="orange" label="En maintenance" value={num(d.count('maintenance'))} onClick={() => nav('/parc?statut=maintenance')} />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Kpi icon={Car} label="Véhicules suivis" value={num(d.vehicles.length)} hint={`${d.count('disponible')} disponibles · ${d.lent.length} affectés`} onClick={() => nav('/parc')} />
+          <Kpi icon={Route} tone="indigo" label="En mission" value={num(d.count('mission'))} hint={`${d.count('maintenance')} au garage`} onClick={() => nav('/deplacements')} />
           <Kpi icon={Ban} tone="red" label="Immobilisés" value={num(d.count('immobilise'))} hint={`${d.longImmo.length} depuis plus de 30 j`} onClick={() => nav('/parc?statut=immobilise')} />
-          <Kpi icon={ArrowLeftRight} tone="orange" label="Affectations en attente" value={num(d.pendingAff.length)} onClick={() => nav('/affectations')} />
+          <Kpi icon={AlertTriangle} tone="red" label="Dossiers en retard" value={num(d.lateTasks.length)} hint="Au-delà du délai attendu" onClick={() => nav('/a-traiter')} />
+          <Kpi icon={FileWarning} tone="orange" label="Devis en attente" value={num(d.quotes.length)} hint={`${d.gaps.length} supplément(s) à autoriser`} onClick={() => nav('/reparations?statut=validation')} />
           <Kpi icon={ClipboardList} tone="orange" label="Entretiens en retard" value={num(d.lateMaint.length)} onClick={() => nav('/maintenance?vue=retard')} />
-          <Kpi icon={FileWarning} tone="orange" label="Devis en attente" value={num(d.quotes.length)} onClick={() => nav('/reparations?statut=validation')} />
-          <Kpi icon={AlertTriangle} tone="red" label="Écarts facture/devis" value={num(d.gaps.length)} hint={d.gaps.length ? fcfa(d.gaps.reduce((t, r) => t + repairOverrun(r), 0)) : 'Aucun'} onClick={() => nav('/reparations?statut=reception')} />
-          <Kpi icon={ShieldAlert} tone="red" label="Incidents graves" value={num(d.serious.length)} onClick={() => nav('/incidents')} />
+          <Kpi icon={ShieldAlert} tone="red" label="Incidents graves" value={num(d.serious.length)} hint={`${d.pendingAff.length} affectation(s) en attente`} onClick={() => nav('/incidents')} />
           <Kpi icon={Wallet} tone="indigo" label="Dépenses" value={`${compactFcfa(d.total)} FCFA`} hint={PERIOD_LABEL[period]} onClick={() => nav('/depenses')} />
         </div>
       )}
@@ -109,7 +109,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Kpi icon={Car} label="Véhicules de l’organisation" value={num(d.vehicles.length)} hint={`${d.count('disponible')} disponibles`} onClick={() => nav('/parc')} />
           <Kpi icon={ArrowLeftRight} tone="blue" label="Mis à disposition" value={num(d.lent.length)} hint={`${d.pendingAff.length} proposition(s) en attente`} onClick={() => nav('/affectations')} />
-          <Kpi icon={FileWarning} tone="orange" label="Devis à approuver" value={num(d.myQuotes.length)} hint={d.gaps.length ? `${d.gaps.length} dépassement(s) à valider` : 'Aucun dépassement'} onClick={() => nav('/reparations?statut=validation')} />
+          <Kpi icon={FileWarning} tone="orange" label="Devis à approuver" value={num(d.myQuotes.length)} hint={d.gaps.length ? `${d.gaps.length} supplément(s) à autoriser` : 'Aucun supplément en attente'} onClick={() => nav('/reparations?statut=validation')} />
           <Kpi icon={Ban} tone="red" label="Immobilisés" value={num(d.count('immobilise'))} hint={`${d.count('maintenance')} en maintenance`} onClick={() => nav('/parc?statut=immobilise')} />
           <Kpi icon={ClipboardList} tone="orange" label="Entretiens en retard" value={num(d.lateMaint.length)} onClick={() => nav('/maintenance?vue=retard')} />
           <Kpi icon={Wrench} tone="indigo" label="Réparations ouvertes" value={num(d.openRepairs.length)} onClick={() => nav('/reparations')} />
@@ -132,7 +132,7 @@ export default function Dashboard() {
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardHeader title="Actions à traiter" subtitle="Notifications de votre périmètre" action={<span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">{alerts.length}</span>} />
+          <CardHeader title="Alertes du périmètre" subtitle="Vue d’ensemble ; le détail par dossier est dans « À traiter »" action={<span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">{alerts.length}</span>} />
           {alerts.length ? (
             <ul className="divide-y divide-line">
               {alerts.map((a) => (

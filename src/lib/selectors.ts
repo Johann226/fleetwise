@@ -175,7 +175,8 @@ export function maintStatus(t: Pick<MaintenanceTask, 'dueDate' | 'dueKm'> & { st
 
 export const vehicleMaint = (v: Asset) => maintStatus({ dueDate: v.nextServiceDate, dueKm: v.nextServiceKm }, v)
 
-export const repairOverrun = (r: RepairOrder) => (r.invoiced !== undefined && r.approved !== undefined && r.invoiced > r.approved ? r.invoiced - r.approved : 0)
+/** Écart entre le total autorisé (devis + suppléments) et le devis initial. */
+export const repairSupplements = (r: RepairOrder) => r.supplements.filter((x) => x.status === 'autorise').reduce((t, x) => t + x.amount, 0)
 
 export const longImmobilised = (v: Asset, days = 30) => v.status === 'immobilise' && Date.now() - new Date(v.statusSince).getTime() > days * DAY
 
@@ -228,9 +229,9 @@ export function buildAlerts(s: DemoState, sess?: Session): Alert[] {
   if (panne.length && sess.role !== 'centrale') out.push({ id: 'pan', tone: 'red', label: `${plural(panne.length, 'panne')} signalée${panne.length > 1 ? 's' : ''} à confier à un garage`, detail: panne.map((r) => `${r.id} (${r.assetId})`).join(', '), to: panne.length === 1 ? `/reparations/${panne[0].id}` : '/reparations?statut=soumis' })
   const val = repairs.filter((r) => r.status === 'validation')
   if (val.length) out.push({ id: 'val', tone: 'orange', label: `${plural(val.length, 'devis')} en attente d’approbation`, detail: val.map((r) => r.id).join(', '), to: val.length === 1 ? `/reparations/${val[0].id}` : '/reparations?statut=validation' })
-  const over = repairs.filter((r) => r.status === 'reception' && repairOverrun(r) > 0)
-  if (over.length) out.push({ id: 'ovr', tone: 'red', label: `${plural(over.length, 'facture')} supérieure${over.length > 1 ? 's' : ''} au devis approuvé`, detail: over.map((r) => r.id).join(', '), to: over.length === 1 ? `/reparations/${over[0].id}` : '/reparations?statut=reception' })
-  const rec = repairs.filter((r) => r.status === 'reception' && repairOverrun(r) === 0)
+  const sup = repairs.filter((r) => r.status === 'en_cours' && r.supplements.some((x) => x.status === 'demande'))
+  if (sup.length) out.push({ id: 'sup', tone: 'red', label: `${plural(sup.length, 'supplément')} à autoriser avant travaux`, detail: sup.map((r) => r.id).join(', '), to: sup.length === 1 ? `/reparations/${sup[0].id}` : '/reparations?statut=en_cours' })
+  const rec = repairs.filter((r) => r.status === 'reception')
   if (rec.length) out.push({ id: 'rec', tone: 'orange', label: `${plural(rec.length, 'réparation')} terminée${rec.length > 1 ? 's' : ''} à réceptionner`, detail: rec.map((r) => r.id).join(', '), to: rec.length === 1 ? `/reparations/${rec[0].id}` : '/reparations?statut=reception' })
   const crit = visibleIncidents(s, sess).filter((i) => i.severity === 'grave' && i.status !== 'clos')
   if (crit.length) out.push({ id: 'inc', tone: 'red', label: `${plural(crit.length, 'incident')} grave${crit.length > 1 ? 's' : ''} non clos`, detail: crit.map((i) => `${i.id} (${i.assetId})`).join(', '), to: '/incidents' })

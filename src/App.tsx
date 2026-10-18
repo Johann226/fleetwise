@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard'
 import ProfileSelect from './pages/ProfileSelect'
 
 const Fleet = lazy(() => import('./pages/Fleet'))
+const Tasks = lazy(() => import('./pages/Tasks'))
 const VehicleDetail = lazy(() => import('./pages/VehicleDetail'))
 const Affectations = lazy(() => import('./pages/Affectations'))
 const People = lazy(() => import('./pages/People'))
@@ -32,6 +33,7 @@ export default function App() {
       <Route path="profils" element={<ProfileSelect />} />
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
+        <Route path="a-traiter" element={<Tasks />} />
         <Route path="parc" element={<Fleet />} />
         <Route path="parc/:id" element={<VehicleDetail />} />
         <Route path="affectations" element={<Affectations />} />

@@ -1,17 +1,19 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, Ban, Check, ClipboardCheck, FilePen, Hammer, PackageSearch, Play, Send, Stethoscope, Undo2, Warehouse, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Ban, Check, ClipboardCheck, FilePen, Hammer, PackageSearch, Play, PlusCircle, Send, Stethoscope, Undo2, Warehouse, X } from 'lucide-react'
 import type { RepairOrder } from '../data/types'
 import { useStore } from '../store/store'
 import type { Result } from '../store/store'
 import { Badge, Button, Card, CardHeader, DL, Field, Modal, PageHeader, Select, Textarea, Timeline } from '../components/ui'
-import { AssetStatusBadge, Denied, ReasonModal, RepairBadge, Stat, Steps } from '../components/common'
-import { AssignGarageModal, CompleteWorksForm, QuoteForm } from '../components/forms'
+import { AssetStatusBadge, ConfirmModal, Denied, ReasonModal, RepairBadge, Stat, Steps } from '../components/common'
+import { NextAction } from '../components/tasks'
+import { AssignGarageModal, CompleteWorksForm, QuoteForm, SupplementForm } from '../components/forms'
 import { useToast } from '../components/toast'
 import { fcfa, fmtDate, fmtDateTime } from '../lib/format'
-import { activeAffectation, approverLabel, canApproveQuote, canManageRepair, canReceiveWorks, isGarageOf, visibleRepairs } from '../lib/access'
-import { REPAIR_STEPS, SEVERITY, URGENCY, garageName, orgName, repairOverrun, repairStepIndex, userName } from '../lib/selectors'
+import { activeAffectation, canApproveQuote, canManageRepair, canReceiveWorks, isGarageOf, visibleRepairs } from '../lib/access'
+import { REPAIR_STEPS, SEVERITY, URGENCY, garageName, orgName, repairStepIndex, userName } from '../lib/selectors'
+import { authorizedSupplements, costOrgId, eligibleReceivers, pendingSupplement, repairApprovers, repairNextStep } from '../lib/workflow'
 
 export default function RepairDetail() {
   const { id } = useParams()
@@ -35,8 +37,14 @@ export default function RepairDetail() {
   const aff = activeAffectation(state, v)
   const isBenef = sess.role === 'beneficiaire' && aff?.beneficiaryOrgId === sess.orgId
   const decider = approver || isOwner || isBenef
-  const over = repairOverrun(r)
+  const sup = pendingSupplement(r)
+  const supTotal = sup ? (r.approved ?? 0) + sup.amount : 0
+  const canDecideSup = !!sup && canApproveQuote(state, sess, r, supTotal)
   const step = repairStepIndex(r)
+  const receiver = canReceiveWorks(state, sess, r)
+  const selfApproved = repairApprovers(r).includes(sess.userId)
+  const payer = costOrgId(state, r)
+  const next = repairNextStep(state, r)
   const incident = state.incidents.find((i) => i.id === r.incidentId)
   const linesTotal = r.quoteLines.reduce((t, l) => t + l.qty * l.unitPrice, 0)
 
@@ -87,8 +95,11 @@ export default function RepairDetail() {
       )
     if (r.status === 'en_cours')
       actions.push(
-        <Button key="g6" variant="primary" icon={Hammer} onClick={() => setModal('complete')}>
+        <Button key="g6" variant="primary" icon={Hammer} disabled={!!sup} onClick={() => setModal('complete')}>
           Travaux terminés — facture
+        </Button>,
+        <Button key="g9" icon={PlusCircle} disabled={!!sup} onClick={() => setModal('supplement')}>
+          Demander un supplément
         </Button>,
         <Button key="g7" icon={PackageSearch} onClick={() => (r.waitingParts ? act(store.garageWaitingParts(r.id, false, '')) : setModal('parts'))}>
           {r.waitingParts ? 'Pièces reçues' : 'En attente de pièces'}
@@ -101,7 +112,7 @@ export default function RepairDetail() {
   if (!garage && r.status === 'validation') {
     if (approver)
       actions.push(
-        <Button key="d1" variant="success" icon={Check} onClick={() => act(store.approveQuote(r.id))}>
+        <Button key="d1" variant="success" icon={Check} onClick={() => setModal('approve')}>
           Approuver le devis ({fcfa(r.quote ?? 0)})
         </Button>,
       )
@@ -115,22 +126,30 @@ export default function RepairDetail() {
         </Button>,
       )
   }
-  if (!garage && r.status === 'reception') {
-    if (over > 0 && canApproveQuote(state, sess, r, r.invoiced ?? 0))
+  if (!garage && sup && r.status === 'en_cours') {
+    if (canDecideSup)
       actions.push(
-        <Button key="e1" variant="primary" icon={Check} onClick={() => act(store.approveExtra(r.id))}>
-          Valider le dépassement de {fcfa(over)}
+        <Button key="s1" variant="success" icon={Check} onClick={() => setModal('supOk')}>
+          Autoriser le supplément ({fcfa(sup.amount)})
         </Button>,
       )
+    if (canDecideSup || isOwner || (isBenef && canApproveQuote(state, sess, r, 0)))
+      actions.push(
+        <Button key="s2" variant="danger" icon={X} onClick={() => setModal('supKo')}>
+          Refuser le supplément
+        </Button>,
+      )
+  }
+  if (!garage && r.status === 'reception') {
     if (decider)
       actions.push(
         <Button key="e2" variant="danger" icon={Undo2} onClick={() => setModal('contest')}>
           Contester la facture
         </Button>,
       )
-    if (canReceiveWorks(state, sess, r))
+    if (receiver && !selfApproved)
       actions.push(
-        <Button key="e3" variant="success" icon={ClipboardCheck} disabled={over > 0} onClick={() => act(store.receiveWorks(r.id))}>
+        <Button key="e3" variant="success" icon={ClipboardCheck} onClick={() => setModal('receive')}>
           Réceptionner les travaux et clôturer
         </Button>,
       )
@@ -140,11 +159,16 @@ export default function RepairDetail() {
     if (r.status === 'validation') {
       if (garage) return 'Devis soumis : en attente de la décision du responsable du véhicule. Un garage ne peut jamais approuver son propre devis.'
       if (!approver && isBenef) return `Le montant du devis (${fcfa(r.quote ?? 0)}) dépasse votre délégation (${fcfa(aff?.delegationMax ?? 0)}) : l’approbation revient au propriétaire (${orgName(state, v.ownerOrgId)}). Vous pouvez demander une modification ou refuser.`
-      return `Approbation possible par : ${approverLabel(state, r)}.`
+      return undefined
     }
-    if (r.status === 'reception' && over > 0) return `Dépassement de ${fcfa(over)} (${Math.round((over / Math.max(1, r.approved ?? 1)) * 100)} %) entre la facture et le montant approuvé. La réception et la clôture sont bloquées jusqu’à la validation complémentaire par ${approverLabel(state, r, r.invoiced)} ou la contestation de la facture.`
-    if (r.status === 'reception') return `Travaux terminés. Réception par : ${aff?.receptionBy === 'beneficiaire' ? orgName(state, aff.beneficiaryOrgId) : orgName(state, v.ownerOrgId)}.`
-    if (r.status === 'soumis') return 'Panne signalée : le responsable de l’organisation exploitante doit confier le dossier à un garage autorisé.'
+    if (sup && r.status === 'en_cours') {
+      if (garage) return `Supplément de ${fcfa(sup.amount)} en attente de décision : ne réalisez pas ces travaux avant l’accord. Vous pourrez ensuite terminer et facturer.`
+      if (!canDecideSup && isBenef) return `Le nouveau total (${fcfa(supTotal)}) dépasse votre délégation (${fcfa(aff?.delegationMax ?? 0)}) : l’autorisation revient au propriétaire (${orgName(state, v.ownerOrgId)}).`
+    }
+    if (r.status === 'reception' && receiver && selfApproved) {
+      const others = eligibleReceivers(state, r).map((u) => u.name)
+      return `Séparation des tâches : vous avez autorisé la dépense de ce dossier, vous ne pouvez donc pas attester le service fait. ${others.length ? `Réception par : ${others.join(', ')}.` : ''}`
+    }
     return undefined
   })()
 
@@ -165,8 +189,7 @@ export default function RepairDetail() {
           <Steps steps={REPAIR_STEPS} current={step} />
         )}
       </Card>
-      {info && <div className={`mb-4 rounded-md px-3 py-2.5 text-sm ring-1 ring-inset ${over > 0 && r.status === 'reception' ? 'bg-red-50 text-red-800 ring-red-600/25' : 'bg-amber-50 text-amber-800 ring-amber-600/20'}`}>{info}</div>}
-      {actions.length > 0 && <div className="mb-4 flex flex-wrap gap-2">{actions}</div>}
+      <NextAction step={next} actions={actions} info={info} closed={r.status === 'cloture' ? `Dossier clôturé — travaux réceptionnés par ${userName(state, r.receivedBy) !== '—' ? userName(state, r.receivedBy) : 'le responsable'}, dépense imputée à ${orgName(state, payer)}.` : r.status === 'annule' || r.status === 'refuse' ? 'Dossier terminé sans travaux.' : undefined} />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="space-y-4 xl:col-span-2">
@@ -235,6 +258,29 @@ export default function RepairDetail() {
               </div>
             </Card>
           )}
+          {r.supplements.length > 0 && (
+            <Card>
+              <CardHeader title="Suppléments (avenants au devis)" subtitle="Demandés et décidés avant la réalisation des travaux supplémentaires" />
+              <ul className="divide-y divide-line">
+                {r.supplements.map((x) => (
+                  <li key={x.id} className="space-y-1 px-4 py-3 text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium text-slate-800">{x.id}</span>
+                      <Badge tone={x.status === 'autorise' ? 'green' : x.status === 'refuse' ? 'red' : 'orange'}>{x.status === 'autorise' ? 'Autorisé' : x.status === 'refuse' ? 'Refusé' : 'En attente de décision'}</Badge>
+                      <span className="tnum ml-auto font-semibold text-slate-900">{fcfa(x.amount)}</span>
+                    </div>
+                    <p className="text-slate-700">{x.reason}</p>
+                    <p className="text-xs text-slate-500">{x.lines.map((l) => `${l.label} × ${l.qty} (${fcfa(l.qty * l.unitPrice)})`).join(' · ')}</p>
+                    <p className="text-xs text-slate-500">
+                      Demandé le {fmtDateTime(x.requestedAt)}
+                      {x.decidedBy && ` · ${x.status === 'autorise' ? 'autorisé' : 'refusé'} par ${userName(state, x.decidedBy)} le ${fmtDateTime(x.decidedAt)}`}
+                      {x.decisionReason && ` — « ${x.decisionReason} »`}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           {(r.workDone || r.garageNote || r.usedParts.length > 0) && (
             <Card>
               <CardHeader title="Travaux" subtitle={r.waitingParts ? 'En attente de pièces' : undefined} />
@@ -256,12 +302,29 @@ export default function RepairDetail() {
           <Card>
             <CardHeader title="Montants" subtitle="Devis, approbation et facture" />
             <div className="grid grid-cols-2 gap-2 p-4">
-              <Stat label="Devis soumis" value={r.quote !== undefined ? fcfa(r.quote) : '—'} />
-              <Stat label="Montant approuvé" value={r.approved !== undefined ? fcfa(r.approved) : '—'} tone={r.approved !== undefined ? 'green' : undefined} />
+              <Stat label="Devis initial" value={r.quote !== undefined ? fcfa(r.quote) : '—'} />
+              <Stat label="Suppléments autorisés" value={authorizedSupplements(r) ? fcfa(authorizedSupplements(r)) : '—'} tone={sup ? 'orange' : undefined} />
+              <Stat label="Total autorisé" value={r.approved !== undefined ? fcfa(r.approved) : '—'} tone={r.approved !== undefined ? 'green' : undefined} />
               <Stat label="Facturé" value={r.invoiced !== undefined ? fcfa(r.invoiced) : '—'} />
-              <Stat label="Écart facture / approuvé" value={r.invoiced !== undefined && r.approved !== undefined ? fcfa(r.invoiced - r.approved) : '—'} tone={over > 0 ? 'red' : r.invoiced !== undefined ? 'green' : undefined} />
             </div>
-            {r.approvedBy && <p className="px-4 pb-4 text-xs text-slate-500">Approuvé par {userName(state, r.approvedBy)}</p>}
+            <dl className="space-y-1 border-t border-line px-4 py-3 text-xs text-slate-600">
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Demandé par</dt>
+                <dd>{r.declarant} ({orgName(state, r.orgId)})</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Devis approuvé par</dt>
+                <dd>{userName(state, r.approvedBy)}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Service fait attesté par</dt>
+                <dd>{r.receivedBy ? userName(state, r.receivedBy) : 'à venir (autre personne que l’approbateur)'}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Dépense imputée à</dt>
+                <dd className="font-medium">{orgName(state, payer)}{aff ? ` (prévu par ${aff.id})` : ''}</dd>
+              </div>
+            </dl>
           </Card>
           <Card>
             <CardHeader title="Véhicule" />
@@ -291,6 +354,33 @@ export default function RepairDetail() {
       {modal === 'assign' && <AssignGarageModal open onClose={() => setModal(undefined)} repair={r} />}
       {modal === 'quote' && <QuoteForm open onClose={() => setModal(undefined)} repair={r} />}
       {modal === 'complete' && <CompleteWorksForm open onClose={() => setModal(undefined)} repair={r} />}
+      {modal === 'supplement' && <SupplementForm open onClose={() => setModal(undefined)} repair={r} />}
+      <ConfirmModal open={modal === 'approve'} onClose={() => setModal(undefined)} onConfirm={() => act(store.approveQuote(r.id))} title={`Approuver le devis de ${fcfa(r.quote ?? 0)}`} confirmLabel={`Approuver ${fcfa(r.quote ?? 0)}`}>
+        <ul className="space-y-1">
+          <li>Garage : {garageName(state, r.garageId)} · délai annoncé {r.delayDays} jour(s)</li>
+          <li>
+            Pièces {fcfa(linesTotal)} ({r.quoteLines.length} ligne{r.quoteLines.length > 1 ? 's' : ''}) + main-d’œuvre {fcfa(r.labor)} = <strong>{fcfa(r.quote ?? 0)}</strong>
+          </li>
+          {isBenef && aff && <li>Dans votre délégation de {fcfa(aff.delegationMax)}.</li>}
+          <li>Dépense imputée à {orgName(state, payer)} à la réception des travaux.</li>
+        </ul>
+        <p className="mt-2 text-slate-500">Le garage pourra démarrer les travaux. Vous ne pourrez pas ensuite réceptionner vous-même ces travaux (séparation des tâches).</p>
+      </ConfirmModal>
+      <ConfirmModal open={modal === 'supOk'} onClose={() => setModal(undefined)} onConfirm={() => act(store.decideSupplement(r.id, true, ''))} title={`Autoriser un supplément de ${fcfa(sup?.amount ?? 0)}`} confirmLabel="Autoriser le supplément">
+        <p>« {sup?.reason} »</p>
+        <p className="mt-2">
+          Montant autorisé {fcfa(r.approved ?? 0)} + supplément {fcfa(sup?.amount ?? 0)} = <strong>nouveau total {fcfa(supTotal)}</strong>.
+        </p>
+      </ConfirmModal>
+      <ReasonModal open={modal === 'supKo'} onClose={() => setModal(undefined)} title="Refuser le supplément" intro="Le garage termine uniquement les travaux du devis approuvé." label="Motif du refus" danger confirmLabel="Refuser" onConfirm={(x) => act(store.decideSupplement(r.id, false, x))} />
+      <ConfirmModal open={modal === 'receive'} onClose={() => setModal(undefined)} onConfirm={() => act(store.receiveWorks(r.id))} title="Réceptionner les travaux (service fait)" confirmLabel="Réceptionner et clôturer">
+        <ul className="space-y-1">
+          <li>Facture {r.invoiceRef} : {fcfa(r.invoiced ?? 0)} pour un montant autorisé de {fcfa(r.approved ?? 0)}.</li>
+          <li>Travaux déclarés : {r.workDone}</li>
+          <li>La dépense sera imputée à {orgName(state, payer)}.</li>
+        </ul>
+        <p className="mt-2 text-slate-500">Vérifiez le véhicule avant de confirmer. Le dossier sera clôturé et le véhicule remis en service s’il n’est plus bloqué.</p>
+      </ConfirmModal>
       {modal === 'diag' && <DiagnosisModal repair={r} onClose={() => setModal(undefined)} onSave={(d, s) => act(store.garageDiagnose(r.id, d, s))} />}
       <ReasonModal open={modal === 'cancel'} onClose={() => setModal(undefined)} title={`Annuler ${r.id}`} label="Motif" danger confirmLabel="Annuler le dossier" onConfirm={(x) => act(store.cancelRepair(r.id, x))} />
       <ReasonModal open={modal === 'withdraw'} onClose={() => setModal(undefined)} title="Reprendre le devis" label="Motif de la modification" optional confirmLabel="Reprendre le devis" onConfirm={(x) => act(store.garageWithdrawQuote(r.id, x))} />
@@ -298,7 +388,7 @@ export default function RepairDetail() {
       <ReasonModal open={modal === 'refuse'} onClose={() => setModal(undefined)} title="Refuser le devis" label="Motif du refus" danger confirmLabel="Refuser" onConfirm={(x) => act(store.refuseQuote(r.id, x, false))} />
       <ReasonModal open={modal === 'contest'} onClose={() => setModal(undefined)} title="Contester la facture" intro="Le dossier repasse en travaux : le garage doit corriger la facture ou la justifier." label="Motif de la contestation" danger confirmLabel="Contester" onConfirm={(x) => act(store.contestInvoice(r.id, x))} />
       <ReasonModal open={modal === 'parts'} onClose={() => setModal(undefined)} title="En attente de pièces" label="Pièces attendues, délai" confirmLabel="Enregistrer" onConfirm={(x) => act(store.garageWaitingParts(r.id, true, x))} />
-      <ReasonModal open={modal === 'issue'} onClose={() => setModal(undefined)} title="Signaler une difficulté ou un dépassement prévisible" label="Description" confirmLabel="Transmettre" onConfirm={(x) => act(store.garageReportIssue(r.id, x))} />
+      <ReasonModal open={modal === 'issue'} onClose={() => setModal(undefined)} title="Signaler une difficulté" intro="Pour des travaux non prévus, utilisez plutôt « Demander un supplément » : ils doivent être autorisés avant d’être réalisés." label="Description" confirmLabel="Transmettre" onConfirm={(x) => act(store.garageReportIssue(r.id, x))} />
     </>
   )
 }

@@ -6,7 +6,7 @@ import { useStore } from '../store/store'
 import { useToast } from '../components/toast'
 import { Badge, Button, Card, DL, Drawer, Kpi, Modal, PageHeader, Select, Timeline } from '../components/ui'
 import { DataTable, FilterBar } from '../components/DataTable'
-import { AssetLink, ExportButton, RepairBadge, SearchInput } from '../components/common'
+import { AssetLink, ExportButton, ReasonModal, RepairBadge, SearchInput } from '../components/common'
 import { IncidentForm } from '../components/forms'
 import { fmtDate, fmtDateTime, num } from '../lib/format'
 import { vehicleRights, visibleIncidents, visibleVehicles } from '../lib/access'
@@ -25,6 +25,7 @@ export default function Incidents() {
   const [pick, setPick] = useState(false)
   const [vid, setVid] = useState('')
   const [declare, setDeclare] = useState<Asset>()
+  const [closing, setClosing] = useState(false)
   const am = useMemo(() => assetMap(state), [state])
   const all = useMemo(() => visibleIncidents(state, sess).slice().sort((a, b) => b.date.localeCompare(a.date)), [state, sess])
   const selected = all.find((i) => i.id === params.get('id'))
@@ -116,8 +117,8 @@ export default function Incidents() {
                   </Button>
                 )}
                 {selected.status !== 'clos' && (
-                  <Button variant="success" icon={CheckCircle2} onClick={() => toast.result(setIncidentStatus(selected.id, 'clos'))}>
-                    Clore
+                  <Button variant="success" icon={CheckCircle2} onClick={() => setClosing(true)}>
+                    Clore avec une résolution
                   </Button>
                 )}
                 {selected.status === 'clos' && (
@@ -177,6 +178,21 @@ export default function Incidents() {
         </Select>
       </Modal>
       {declare && <IncidentForm open onClose={() => setDeclare(undefined)} vehicle={declare} />}
+      {selected && (
+        <ReasonModal
+          open={closing}
+          onClose={() => setClosing(false)}
+          title={`Clore ${selected.id}`}
+          intro="La clôture d’un incident est une décision tracée : décrivez comment il a été résolu. Un incident qui immobilise le véhicule se clôt par la remise en service documentée."
+          label="Résolution"
+          confirmLabel="Clore l’incident"
+          onConfirm={(x) => {
+            const r = setIncidentStatus(selected.id, 'clos', x)
+            toast.result(r)
+            return r.ok
+          }}
+        />
+      )}
     </>
   )
 }

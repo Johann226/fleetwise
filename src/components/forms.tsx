@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { Camera, Plus, Trash2 } from 'lucide-react'
-import type { Affectation, Asset, CheckValue, ExpenseCategory, Incident, InspectionItem, QuoteLine, RepairOrder } from '../data/types'
+import { Camera, CheckCheck, Plus, Trash2 } from 'lucide-react'
+import type { Affectation, Asset, CheckValue, ExpenseCategory, Incident, Inspection, QuoteLine, RepairOrder } from '../data/types'
 import { INSPECTION_ITEMS } from '../data/types'
 import { useStore } from '../store/store'
 import type { InspectionInput, Result } from '../store/store'
 import { useToast } from './toast'
-import { Button, Field, Input, Modal, Select, Textarea } from './ui'
-import { fcfa, fromInputDate, num, toInputDate, todayIso } from '../lib/format'
+import { Badge, Button, Field, Input, Modal, MoneyInput, Select, Textarea } from './ui'
+import { fcfa, fmtDate, fromInputDate, num, toInputDate, todayIso } from '../lib/format'
 import { INSPECTION_LABEL, assetLabel, orgName } from '../lib/selectors'
+import { licenceExpired } from '../lib/workflow'
 
 export const EXPENSE_CATEGORIES: ExpenseCategory[] = ['Carburant', 'Réparation', 'Entretien préventif', 'Pneumatiques', 'Batterie', 'Assurance', 'Visite technique', 'Péages et déplacements', 'Pièces détachées', 'Autres dépenses']
 export const VEHICLE_CATEGORIES = ['Pick-up', 'Pick-up 4x4', '4x4', 'Berline', 'SUV', 'Minibus', 'Autobus', 'Fourgon', 'Camion', 'Moto']
@@ -78,28 +79,55 @@ const CHECK: { v: CheckValue; label: string; cls: string }[] = [
   { v: 'critique', label: 'Critique', cls: 'bg-red-600 text-white ring-red-600' },
 ]
 
-export function InspectionFields({ value, onChange, minKm, withFuel }: { value: InspectionInput; onChange: (v: InspectionInput) => void; minKm: number; withFuel?: boolean }) {
-  const critical = Object.values(value.items).includes('critique')
-  const anomaly = Object.values(value.items).some((x) => x !== 'ok')
+const CHECK_LABEL: Record<CheckValue, string> = { ok: 'Conforme', defaut: 'Défaut', critique: 'Critique' }
+
+/** Contrôle en six points : chaque point doit être renseigné (raccourci « Tout conforme »). Avec `reference`,
+ *  l'état constaté à la remise est rappelé point par point et les dégradations sont signalées. */
+export function InspectionFields({ value, onChange, minKm, withFuel, reference }: { value: InspectionInput; onChange: (v: InspectionInput) => void; minKm: number; withFuel?: boolean; reference?: Inspection }) {
+  const vals = Object.values(value.items)
+  const critical = vals.includes('critique')
+  const anomaly = vals.some((x) => x && x !== 'ok')
+  const done = INSPECTION_ITEMS.filter((k) => value.items[k]).length
+  const rank = { ok: 0, defaut: 1, critique: 2 }
   return (
     <div className="space-y-3">
-      <div className="divide-y divide-line rounded-md border border-line">
-        {INSPECTION_ITEMS.map((k) => (
-          <div key={k} className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-sm text-slate-700">{INSPECTION_LABEL[k]}</span>
-            <div className="grid grid-cols-3 gap-1">
-              {CHECK.map((c) => (
-                <button key={c.v} type="button" onClick={() => onChange({ ...value, items: { ...value.items, [k]: c.v } })} className={clsx('h-8 rounded-md px-2 text-xs font-medium ring-1', value.items[k] === c.v ? c.cls : 'bg-white text-slate-600 ring-line hover:bg-slate-50')}>
-                  {c.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={clsx('text-xs font-medium', done === INSPECTION_ITEMS.length ? 'text-emerald-700' : 'text-slate-500')}>
+          {done}/{INSPECTION_ITEMS.length} points contrôlés
+        </span>
+        <Button size="sm" icon={CheckCheck} onClick={() => onChange({ ...value, items: Object.fromEntries(INSPECTION_ITEMS.map((k) => [k, value.items[k] ?? 'ok'])) })}>
+          {done ? 'Le reste est conforme' : 'Tout est conforme'}
+        </Button>
       </div>
-      {critical && <div className="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-red-600/25 ring-inset">Défaut critique : le véhicule sera immobilisé et aucun départ ne sera possible. Le responsable sera alerté.</div>}
+      <div className="divide-y divide-line rounded-md border border-line">
+        {INSPECTION_ITEMS.map((k) => {
+          const ref = reference?.items[k]
+          const worse = ref && value.items[k] && rank[value.items[k]!] > rank[ref]
+          return (
+            <div key={k} className={clsx('flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between', worse && 'bg-amber-50/60')}>
+              <span className="text-sm text-slate-700">
+                {INSPECTION_LABEL[k]}
+                {ref && (
+                  <span className="mt-0.5 block text-[11px] text-slate-500">
+                    À la remise : {CHECK_LABEL[ref]}
+                    {worse && <span className="font-medium text-amber-700"> — dégradation constatée</span>}
+                  </span>
+                )}
+              </span>
+              <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label={INSPECTION_LABEL[k]}>
+                {CHECK.map((c) => (
+                  <button key={c.v} type="button" role="radio" aria-checked={value.items[k] === c.v} onClick={() => onChange({ ...value, items: { ...value.items, [k]: c.v } })} className={clsx('h-9 rounded-md px-2 text-xs font-medium ring-1', value.items[k] === c.v ? c.cls : 'bg-white text-slate-600 ring-line hover:bg-slate-50')}>
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      {critical && <div className="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-red-600/25 ring-inset">Défaut critique : le véhicule sera interdit de circulation et aucun départ ne sera possible. Le responsable sera alerté.</div>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Kilométrage relevé" hint={`Au moins ${num(minKm)} km (dernier relevé connu)`}>
+        <Field label="Kilométrage relevé au compteur" hint={`Au moins ${num(minKm)} km (dernier relevé connu)`} error={value.km && value.km < minKm ? `Inférieur au dernier relevé (${num(minKm)} km)` : undefined}>
           <Input type="number" inputMode="numeric" value={value.km || ''} onChange={(e) => onChange({ ...value, km: Number(e.target.value) })} />
         </Field>
         {withFuel && (
@@ -120,9 +148,10 @@ export function InspectionFields({ value, onChange, minKm, withFuel }: { value: 
   )
 }
 
-export const emptyInspection = (km: number): InspectionInput => ({ items: Object.fromEntries(INSPECTION_ITEMS.map((k) => [k, 'ok'])) as Record<InspectionItem, CheckValue>, comment: '', km, fuelLevel: '1/2' })
+export const emptyInspection = (km: number): InspectionInput => ({ items: {}, comment: '', km, fuelLevel: '1/2' })
+export const inspectionComplete = (v: InspectionInput) => INSPECTION_ITEMS.every((k) => v.items[k])
 
-export function InspectionModal({ open, onClose, title, subtitle, vehicle, onSubmit }: { open: boolean; onClose: () => void; title: string; subtitle?: string; vehicle: Asset; onSubmit: (v: InspectionInput) => Result }) {
+export function InspectionModal({ open, onClose, title, subtitle, vehicle, onSubmit, reference, intro, extra, confirmLabel = 'Enregistrer l’état des lieux' }: { open: boolean; onClose: () => void; title: string; subtitle?: string; vehicle: Asset; onSubmit: (v: InspectionInput) => Result; reference?: Inspection; intro?: ReactNode; extra?: ReactNode; confirmLabel?: string }) {
   const [v, setV] = useState(() => emptyInspection(vehicle.mileage))
   const { run, err } = useRun()
   return (
@@ -137,13 +166,15 @@ export function InspectionModal({ open, onClose, title, subtitle, vehicle, onSub
           <Button variant="ghost" onClick={onClose}>
             Annuler
           </Button>
-          <Button variant="primary" onClick={() => run(onSubmit(v), onClose)}>
-            Enregistrer l’état des lieux
+          <Button variant="primary" disabled={!inspectionComplete(v)} onClick={() => run(onSubmit(v), onClose)}>
+            {confirmLabel}
           </Button>
         </>
       }
     >
-      <InspectionFields value={v} onChange={setV} minKm={vehicle.mileage} withFuel />
+      {intro && <div className="mb-3 text-sm text-slate-600">{intro}</div>}
+      {extra && <div className="mb-3">{extra}</div>}
+      <InspectionFields value={v} onChange={setV} minKm={vehicle.mileage} withFuel reference={reference} />
       <Err text={err} />
     </Modal>
   )
@@ -249,7 +280,7 @@ export function VehicleForm({ open, onClose, vehicle, onSaved }: { open: boolean
           <Input value={f.site} onChange={set('site')} />
         </Field>
         <Field label="Valeur d’acquisition (FCFA)">
-          <Input type="number" value={f.acquisitionValue} onChange={set('acquisitionValue')} />
+          <MoneyInput value={f.acquisitionValue} onChange={(x) => setF((y) => ({ ...y, acquisitionValue: x }))} />
         </Field>
         {!vehicle && (
           <Field label="Date d’acquisition">
@@ -277,7 +308,7 @@ export function AffectationForm({ open, onClose, vehicle }: { open: boolean; onC
   const { state, proposeAffectation } = useStore()
   const { run, err } = useRun()
   const orgs = state.organizations.filter((o) => o.active && o.id !== vehicle.ownerOrgId && o.type !== 'centrale')
-  const [f, setF] = useState({ beneficiaryOrgId: orgs.find((o) => o.id === 'ORG-EDU')?.id ?? orgs[0]?.id ?? '', start: toInputDate(todayIso()), end: '', conditions: 'Usage administratif. Entretien courant et carburant à la charge du bénéficiaire.', delegationMax: '250000', receptionBy: 'beneficiaire' as Affectation['receptionBy'] })
+  const [f, setF] = useState({ beneficiaryOrgId: orgs.find((o) => o.id === 'ORG-EDU')?.id ?? orgs[0]?.id ?? '', start: toInputDate(todayIso()), end: '', conditions: 'Usage administratif. Entretien courant et carburant à la charge du bénéficiaire.', delegationMax: '250000', receptionBy: 'beneficiaire' as Affectation['receptionBy'], costBearer: 'beneficiaire' as Affectation['costBearer'] })
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }))
   return (
     <Modal
@@ -291,7 +322,7 @@ export function AffectationForm({ open, onClose, vehicle }: { open: boolean; onC
           <Button variant="ghost" onClick={onClose}>
             Annuler
           </Button>
-          <Button variant="primary" onClick={() => run(proposeAffectation({ vehicleId: vehicle.id, beneficiaryOrgId: f.beneficiaryOrgId, start: fromInputDate(f.start), end: f.end ? fromInputDate(f.end) : undefined, conditions: f.conditions, delegationMax: Number(f.delegationMax) || 0, receptionBy: f.receptionBy }), onClose)}>
+          <Button variant="primary" onClick={() => run(proposeAffectation({ vehicleId: vehicle.id, beneficiaryOrgId: f.beneficiaryOrgId, start: fromInputDate(f.start), end: f.end ? fromInputDate(f.end) : undefined, conditions: f.conditions, delegationMax: Number(f.delegationMax) || 0, receptionBy: f.receptionBy, costBearer: f.costBearer }), onClose)}>
             Envoyer la proposition
           </Button>
         </>
@@ -314,12 +345,18 @@ export function AffectationForm({ open, onClose, vehicle }: { open: boolean; onC
           <Input type="date" value={f.end} onChange={set('end')} />
         </Field>
         <Field label="Plafond de délégation pour les devis (FCFA)" hint="Au-delà, l’approbation revient au propriétaire">
-          <Input type="number" value={f.delegationMax} onChange={set('delegationMax')} />
+          <MoneyInput value={f.delegationMax} onChange={(x) => setF((y) => ({ ...y, delegationMax: x }))} />
         </Field>
-        <Field label="Réception des travaux de réparation">
+        <Field label="Réception des travaux de réparation" hint="Une autre personne que celle qui a autorisé la dépense">
           <Select value={f.receptionBy} onChange={set('receptionBy')}>
             <option value="beneficiaire">Par le bénéficiaire</option>
             <option value="proprietaire">Par le propriétaire</option>
+          </Select>
+        </Field>
+        <Field label="Réparations payées par" hint="Organisation à laquelle la dépense est imputée" className="sm:col-span-2">
+          <Select value={f.costBearer} onChange={set('costBearer')}>
+            <option value="beneficiaire">L’organisation bénéficiaire (budget de fonctionnement)</option>
+            <option value="proprietaire">L’organisation propriétaire</option>
           </Select>
         </Field>
         <Field label="Conditions d’usage" className="sm:col-span-2">
@@ -358,13 +395,16 @@ export function DriversModal({ open, onClose, vehicle }: { open: boolean; onClos
       <div className="divide-y divide-line rounded-md border border-line">
         {drivers.map((u) => {
           const busy = state.assets.filter((a) => a.id !== vehicle.id && a.authorizedDriverIds.includes(u.id)).map((a) => a.id)
+          const expired = licenceExpired(u)
+          const blocked = expired && !vehicle.authorizedDriverIds.includes(u.id)
           return (
-            <label key={u.id} className="flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-slate-50">
-              <input type="checkbox" className="mt-1" checked={sel.includes(u.id)} onChange={(e) => setSel((x) => (e.target.checked ? [...x, u.id] : x.filter((y) => y !== u.id)))} />
+            <label key={u.id} className={clsx('flex items-start gap-3 px-3 py-2.5', blocked ? 'cursor-not-allowed bg-slate-50/60' : 'cursor-pointer hover:bg-slate-50')}>
+              <input type="checkbox" className="mt-1" disabled={blocked} checked={sel.includes(u.id)} onChange={(e) => setSel((x) => (e.target.checked ? [...x, u.id] : x.filter((y) => y !== u.id)))} />
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-slate-800">{u.name}</span>
                 <span className="block text-xs text-slate-500">
                   {u.licence ? `Permis ${u.licence.category}` : 'Permis non renseigné'}
+                  {expired && <span className="font-medium text-red-600"> · permis expiré le {fmtDate(u.licence!.expires)}{blocked ? ' : autorisation impossible' : ' : retirez l’autorisation'}</span>}
                   {busy.length > 0 && ` · déjà autorisé sur ${busy.join(', ')}`}
                 </span>
               </span>
@@ -408,7 +448,7 @@ export function IncidentForm({ open, onClose, vehicle, tripId, onDone }: { open:
             ))}
           </Select>
         </Field>
-        <Field label="Gravité" hint="Grave : le véhicule est immobilisé">
+        <Field label="Gravité" hint="Grave : le véhicule est aussitôt interdit de circulation">
           <Select value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value as Incident['severity'] })}>
             <option value="mineure">Mineure</option>
             <option value="moderee">Modérée</option>
@@ -425,7 +465,7 @@ export function IncidentForm({ open, onClose, vehicle, tripId, onDone }: { open:
           <PhotoInput value={f.photo} onChange={(photo) => setF({ ...f, photo })} />
         </div>
       </div>
-      <p className="mt-3 text-xs text-slate-500">Une panne, un accident ou un dommage crée automatiquement une demande de réparation transmise au responsable du véhicule.</p>
+      <p className="mt-3 text-xs text-slate-500">Une panne, un accident ou un dommage crée une demande de réparation transmise au responsable du véhicule. Tant qu’elle n’est pas prise en charge par un garage, aucun nouveau départ n’est possible.</p>
       <Err text={err} />
     </Modal>
   )
@@ -436,7 +476,7 @@ export function LinesEditor({ lines, onChange, priced = true }: { lines: QuoteLi
   const upd = (i: number, patch: Partial<QuoteLine>) => onChange(lines.map((l, k) => (k === i ? { ...l, ...patch } : l)))
   return (
     <div className="space-y-2">
-      <div className="hidden grid-cols-[100px_1fr_70px_120px_32px] gap-2 text-[11px] font-medium text-slate-500 sm:grid">
+      <div className="hidden grid-cols-[100px_1fr_70px_150px_32px] gap-2 text-[11px] font-medium text-slate-500 sm:grid">
         <span>Référence</span>
         <span>Désignation</span>
         <span>Qté</span>
@@ -444,11 +484,13 @@ export function LinesEditor({ lines, onChange, priced = true }: { lines: QuoteLi
         <span />
       </div>
       {lines.map((l, i) => (
-        <div key={i} className="grid grid-cols-[1fr_70px] gap-2 rounded-md border border-line p-2 sm:grid-cols-[100px_1fr_70px_120px_32px] sm:border-0 sm:p-0">
+        <div key={i} className="grid grid-cols-[1fr_70px] gap-2 rounded-md border border-line p-2 sm:grid-cols-[100px_1fr_70px_150px_32px] sm:border-0 sm:p-0">
           <Input placeholder="Réf." value={l.ref} onChange={(e) => upd(i, { ref: e.target.value })} className="col-span-2 sm:col-span-1" />
           <Input placeholder="Désignation" value={l.label} onChange={(e) => upd(i, { label: e.target.value })} />
-          <Input type="number" min={1} value={l.qty} onChange={(e) => upd(i, { qty: Number(e.target.value) })} />
-          <Input type="number" min={0} placeholder="FCFA" value={l.unitPrice || ''} onChange={(e) => upd(i, { unitPrice: Number(e.target.value) })} className={clsx(!priced && 'invisible')} />
+          <Input type="number" min={1} aria-label="Quantité" value={l.qty} onChange={(e) => upd(i, { qty: Number(e.target.value) })} />
+          <div className={clsx(!priced && 'invisible')}>
+            <MoneyInput aria-label="Prix unitaire" placeholder="Prix unitaire" value={String(l.unitPrice || '')} onChange={(x) => upd(i, { unitPrice: Number(x) })} />
+          </div>
           <button onClick={() => onChange(lines.filter((_, k) => k !== i))} className="grid h-9 place-items-center rounded text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="Supprimer la ligne">
             <Trash2 className="size-4" />
           </button>
@@ -490,8 +532,8 @@ export function QuoteForm({ open, onClose, repair }: { open: boolean; onClose: (
         <LinesEditor lines={lines} onChange={setLines} />
       </Section>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Field label="Main-d’œuvre (FCFA)">
-          <Input type="number" value={labor} onChange={(e) => setLabor(e.target.value)} />
+        <Field label="Main-d’œuvre">
+          <MoneyInput value={labor} onChange={setLabor} />
         </Field>
         <Field label="Délai estimé (jours)">
           <Input type="number" value={delay} onChange={(e) => setDelay(e.target.value)} />
@@ -515,6 +557,7 @@ export function CompleteWorksForm({ open, onClose, repair }: { open: boolean; on
   const [workDone, setWorkDone] = useState('')
   const [used, setUsed] = useState<QuoteLine[]>(repair.quoteLines.map((l) => ({ ...l })))
   const [invoiced, setInvoiced] = useState(String(repair.approved ?? repair.quote ?? ''))
+  const extra = repair.supplements.filter((x) => x.status === 'autorise')
   const [ref, setRef] = useState(`FAC-${repair.id.slice(-3)}-${new Date().getMonth() + 1}`)
   const [file, setFile] = useState<string>()
   const over = (Number(invoiced) || 0) - (repair.approved ?? 0)
@@ -545,14 +588,14 @@ export function CompleteWorksForm({ open, onClose, repair }: { open: boolean; on
         </Section>
       </div>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Montant facturé (FCFA) *" hint={`Devis approuvé : ${fcfa(repair.approved ?? 0)}`}>
-          <Input type="number" value={invoiced} onChange={(e) => setInvoiced(e.target.value)} />
+        <Field label="Montant facturé *" hint={`Montant autorisé : ${fcfa(repair.approved ?? 0)}${extra.length ? ` (dont ${extra.length} supplément(s) autorisé(s))` : ''}`} error={over > 0 ? `Dépasse de ${fcfa(over)} le montant autorisé` : undefined}>
+          <MoneyInput value={invoiced} onChange={setInvoiced} />
         </Field>
         <Field label="Référence de la facture *">
           <Input value={ref} onChange={(e) => setRef(e.target.value)} />
         </Field>
       </div>
-      {over > 0 && <div className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-600/25 ring-inset">Dépassement de {fcfa(over)} par rapport au devis approuvé : une validation complémentaire sera demandée avant la réception. Le dossier ne pourra pas être clôturé sans elle.</div>}
+      {over > 0 && <div className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800 ring-1 ring-red-600/25 ring-inset">Une facture supérieure au montant autorisé sera refusée : aucun travail n’est payé sans accord préalable. Fermez cette fenêtre et utilisez « Demander un supplément » avant de réaliser des travaux non prévus.</div>}
       <div className="mt-3">
         <PhotoInput value={file} onChange={setFile} label="Facture ou justificatif (photo, facultatif)" />
       </div>
@@ -652,10 +695,13 @@ export function RepairRequestModal({ open, onClose, vehicle, onCreated }: { open
 
 // ---------- Maintenance ----------
 export function MaintenanceDoneModal({ open, onClose, taskId, vehicle, defaultCost }: { open: boolean; onClose: () => void; taskId: string; vehicle: Asset; defaultCost: number }) {
-  const { completeMaintenance } = useStore()
+  const { state, completeMaintenance } = useStore()
   const { run, err } = useRun()
+  const garages = state.garages.filter((g) => g.validated && (g.authorizedOrgIds.includes(vehicle.holderOrgId ?? vehicle.ownerOrgId) || g.authorizedOrgIds.includes(vehicle.ownerOrgId)))
   const [km, setKm] = useState(String(vehicle.mileage))
   const [cost, setCost] = useState(String(defaultCost))
+  const [garage, setGarage] = useState(garages[0]?.id ?? '')
+  const [ref, setRef] = useState('')
   return (
     <Modal
       open={open}
@@ -667,20 +713,33 @@ export function MaintenanceDoneModal({ open, onClose, taskId, vehicle, defaultCo
           <Button variant="ghost" onClick={onClose}>
             Annuler
           </Button>
-          <Button variant="primary" onClick={() => run(completeMaintenance(taskId, Number(km), Number(cost) || 0), onClose)}>
+          <Button variant="primary" onClick={() => run(completeMaintenance(taskId, Number(km), Number(cost) || 0, garage, ref), onClose)}>
             Enregistrer
           </Button>
         </>
       }
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field label="Garage qui a réalisé l’entretien *" className="sm:col-span-2">
+          <Select value={garage} onChange={(e) => setGarage(e.target.value)}>
+            {garages.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
         <Field label="Kilométrage à l’intervention">
           <Input type="number" value={km} onChange={(e) => setKm(e.target.value)} />
         </Field>
-        <Field label="Coût (FCFA)">
-          <Input type="number" value={cost} onChange={(e) => setCost(e.target.value)} />
+        <Field label="Montant de la facture *">
+          <MoneyInput value={cost} onChange={setCost} />
+        </Field>
+        <Field label="Référence de la facture *" className="sm:col-span-2">
+          <Input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Ex. FAC-WP-2026-131" />
         </Field>
       </div>
+      <p className="mt-3 text-xs text-slate-500">La dépense est enregistrée « en attente » : elle sera validée par un responsable, comme toute facture.</p>
       <Err text={err} />
     </Modal>
   )
@@ -720,8 +779,8 @@ export function PlanMaintenanceModal({ open, onClose, vehicle }: { open: boolean
         <Field label="Échéance (km)" hint={`Actuel : ${num(vehicle.mileage)} km`}>
           <Input type="number" value={f.km} onChange={(e) => setF({ ...f, km: e.target.value })} />
         </Field>
-        <Field label="Coût estimé (FCFA)">
-          <Input type="number" value={f.cost} onChange={(e) => setF({ ...f, cost: e.target.value })} />
+        <Field label="Coût estimé">
+          <MoneyInput value={f.cost} onChange={(x) => setF({ ...f, cost: x })} />
         </Field>
       </div>
       <Err text={err} />
@@ -784,8 +843,8 @@ export function ExpenseForm({ open, onClose, vehicles, vehicleId }: { open: bool
             </Field>
           </>
         ) : (
-          <Field label="Montant (FCFA)">
-            <Input type="number" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} />
+          <Field label="Montant">
+            <MoneyInput value={f.amount} onChange={(x) => setF({ ...f, amount: x })} />
           </Field>
         )}
         <Field label="Fournisseur">
@@ -797,6 +856,113 @@ export function ExpenseForm({ open, onClose, vehicles, vehicleId }: { open: bool
         <Field label="Description">
           <Input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
         </Field>
+      </div>
+      <Err text={err} />
+    </Modal>
+  )
+}
+
+// ---------- Supplément avant travaux (garage) ----------
+export function SupplementForm({ open, onClose, repair }: { open: boolean; onClose: () => void; repair: RepairOrder }) {
+  const { garageRequestSupplement } = useStore()
+  const { run, err } = useRun()
+  const [lines, setLines] = useState<QuoteLine[]>([{ ref: '', label: '', qty: 1, unitPrice: 0 }])
+  const [labor, setLabor] = useState('')
+  const [reason, setReason] = useState('')
+  const amount = lines.reduce((t, l) => t + (l.qty || 0) * (l.unitPrice || 0), 0) + (Number(labor) || 0)
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      wide
+      title={`Demander un supplément — ${repair.id}`}
+      subtitle="Travaux non prévus au devis : ils ne doivent pas être réalisés avant l’accord du responsable."
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button variant="primary" onClick={() => run(garageRequestSupplement(repair.id, { lines, labor: Number(labor) || 0, reason }), onClose)}>
+            Demander l’accord ({fcfa(amount)})
+          </Button>
+        </>
+      }
+    >
+      <Field label="Constat et justification *" hint="Ce que vous avez découvert, et le risque si ce n’est pas fait">
+        <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex. silentblocs fissurés découverts au démontage" />
+      </Field>
+      <div className="mt-4">
+        <Section title="Pièces supplémentaires">
+          <LinesEditor lines={lines} onChange={setLines} />
+        </Section>
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Field label="Main-d’œuvre supplémentaire">
+          <MoneyInput value={labor} onChange={setLabor} />
+        </Field>
+        <div className="rounded-md bg-slate-50 px-3 py-2 text-sm ring-1 ring-line ring-inset sm:col-span-2">
+          <div className="text-xs text-slate-500">Montant autorisé → nouveau total demandé</div>
+          <div className="tnum font-semibold text-slate-900">
+            {fcfa(repair.approved ?? 0)} + {fcfa(amount)} = {fcfa((repair.approved ?? 0) + amount)}
+          </div>
+        </div>
+      </div>
+      <Err text={err} />
+    </Modal>
+  )
+}
+
+// ---------- Remise en service documentée ----------
+export function LiftImmobilisationModal({ open, onClose, vehicle }: { open: boolean; onClose: () => void; vehicle: Asset }) {
+  const { state, liftImmobilisation } = useStore()
+  const { run, err } = useRun()
+  const incidents = state.incidents.filter((i) => i.assetId === vehicle.id && i.status !== 'clos')
+  const [resolution, setResolution] = useState('')
+  const [ins, setIns] = useState(() => emptyInspection(vehicle.mileage))
+  const [close, setClose] = useState<string[]>([])
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      wide
+      title={`Remise en service — ${vehicle.id}`}
+      subtitle={vehicle.safetyHold ? `Interdit de circulation depuis le ${fmtDate(vehicle.safetyHold.since)} : ${vehicle.safetyHold.reason}` : 'Contrôle avant la levée de l’immobilisation'}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button variant="success" disabled={!inspectionComplete(ins)} onClick={() => run(liftImmobilisation(vehicle.id, { resolution, inspection: ins, closeIncidentIds: close }), onClose)}>
+            Remettre en service
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Field label="Résolution *" hint="Ce qui a été fait (réparation, remplacement, expertise…) et par qui : conservé dans le journal">
+          <Textarea value={resolution} onChange={(e) => setResolution(e.target.value)} />
+        </Field>
+        {incidents.length > 0 && (
+          <Section title="Incidents ouverts à clôturer avec cette résolution">
+            <div className="divide-y divide-line rounded-md border border-line">
+              {incidents.map((i) => (
+                <label key={i.id} className="flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-slate-50">
+                  <input type="checkbox" className="mt-1" checked={close.includes(i.id)} onChange={(e) => setClose((x) => (e.target.checked ? [...x, i.id] : x.filter((y) => y !== i.id)))} />
+                  <span className="min-w-0 text-sm">
+                    <span className="font-medium text-slate-800">
+                      {i.id} · {i.type}
+                    </span>{' '}
+                    {i.severity === 'grave' && <Badge tone="red">Grave : clôture obligatoire</Badge>}
+                    <span className="block text-xs text-slate-500">{i.description}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </Section>
+        )}
+        <Section title="Contrôle de remise en service (six points)">
+          <InspectionFields value={ins} onChange={setIns} minKm={vehicle.mileage} />
+        </Section>
       </div>
       <Err text={err} />
     </Modal>

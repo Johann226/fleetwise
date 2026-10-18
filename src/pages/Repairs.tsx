@@ -8,7 +8,7 @@ import type { Column } from '../components/DataTable'
 import { AssetLink, ExportButton, RepairBadge, SearchInput } from '../components/common'
 import { fcfa, fmtDate } from '../lib/format'
 import { visibleRepairs } from '../lib/access'
-import { REPAIR_LABEL, URGENCY, garageName, orgName, repairOverrun } from '../lib/selectors'
+import { REPAIR_LABEL, URGENCY, garageName, orgName, repairSupplements } from '../lib/selectors'
 
 export default function Repairs() {
   const { state } = useStore()
@@ -29,7 +29,7 @@ export default function Repairs() {
     ...(garage ? [] : [{ key: 'g', header: 'Garage', sort: (r: RepairOrder) => garageName(state, r.garageId), hideOnMobile: true, render: (r: RepairOrder) => (r.garageId ? garageName(state, r.garageId) : <span className="text-amber-600">À confier</span>) }]),
     { key: 'o', header: 'Organisation', hideOnMobile: true, render: (r) => orgName(state, r.orgId) },
     { key: 'u', header: 'Urgence', render: (r) => <Badge tone={URGENCY[r.urgency][1]}>{URGENCY[r.urgency][0]}</Badge> },
-    { key: 'amt', header: 'Montant', align: 'right', sort: (r) => r.invoiced ?? r.quote ?? 0, render: (r) => <span>{r.invoiced ? fcfa(r.invoiced) : r.quote ? fcfa(r.quote) : '—'}{repairOverrun(r) > 0 && <span className="block text-xs font-medium text-red-600">+{fcfa(repairOverrun(r))}</span>}</span> },
+    { key: 'amt', header: 'Montant', align: 'right', sort: (r) => r.invoiced ?? r.quote ?? 0, render: (r) => <span>{r.invoiced ? fcfa(r.invoiced) : r.quote ? fcfa(r.quote) : '—'}{repairSupplements(r) > 0 && <span className="block text-xs text-slate-500">dont suppl. {fcfa(repairSupplements(r))}</span>}{r.supplements.some((x) => x.status === 'demande') && <span className="block text-xs font-medium text-amber-700">supplément à autoriser</span>}</span> },
     { key: 's', header: 'Statut', sort: (r) => r.status, render: (r) => <RepairBadge status={r.status} /> },
   ]
   return (
@@ -37,7 +37,7 @@ export default function Repairs() {
       <PageHeader
         title={garage ? 'Mes dossiers' : 'Ordres de réparation'}
         description={garage ? `Dossiers confiés à ${garageName(state, sess.garageId)}` : 'Circuit : panne signalée → garage autorisé → diagnostic → devis détaillé → décision du responsable → travaux → facture → réception. Le garage n’approuve jamais son propre devis.'}
-        actions={<ExportButton filename="reparations" headers={['N°', 'Date', 'Véhicule', 'Description', 'Garage', 'Organisation', 'Statut', 'Devis (FCFA)', 'Approuvé (FCFA)', 'Facturé (FCFA)', 'Écart (FCFA)']} rows={() => rows.map((r) => [r.id, fmtDate(r.date), r.assetId, r.description, garageName(state, r.garageId), orgName(state, r.orgId), REPAIR_LABEL[r.status], r.quote ?? '', r.approved ?? '', r.invoiced ?? '', repairOverrun(r) || ''])} />}
+        actions={<ExportButton filename="reparations" headers={['N°', 'Date', 'Véhicule', 'Description', 'Garage', 'Organisation', 'Statut', 'Devis (FCFA)', 'Approuvé (FCFA)', 'Facturé (FCFA)', 'Suppléments autorisés (FCFA)']} rows={() => rows.map((r) => [r.id, fmtDate(r.date), r.assetId, r.description, garageName(state, r.garageId), orgName(state, r.orgId), REPAIR_LABEL[r.status], r.quote ?? '', r.approved ?? '', r.invoiced ?? '', repairSupplements(r) || ''])} />}
       />
       <div className="mb-3 flex flex-wrap gap-1.5">
         {(['', 'soumis', 'confie', 'diagnostic', 'devis_recu', 'validation', 'approuve', 'en_cours', 'reception', 'cloture', 'refuse', 'annule'] as const)

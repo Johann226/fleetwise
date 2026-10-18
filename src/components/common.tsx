@@ -59,7 +59,8 @@ export function SearchInput({ value, onChange, placeholder = 'Rechercher…' }: 
   )
 }
 
-export function ConfirmModal({ open, onClose, onConfirm, title, children, confirmLabel = 'Confirmer', danger }: { open: boolean; onClose: () => void; onConfirm: () => void; title: string; children: ReactNode; confirmLabel?: string; danger?: boolean }) {
+/** Confirmation : la fenêtre ne se ferme que si l'action a réussi (sinon le message d'erreur reste visible). */
+export function ConfirmModal({ open, onClose, onConfirm, title, children, confirmLabel = 'Confirmer', danger }: { open: boolean; onClose: () => void; onConfirm: () => boolean | void; title: string; children: ReactNode; confirmLabel?: string; danger?: boolean }) {
   return (
     <Modal
       open={open}
@@ -73,8 +74,7 @@ export function ConfirmModal({ open, onClose, onConfirm, title, children, confir
           <Button
             variant={danger ? 'danger' : 'primary'}
             onClick={() => {
-              onConfirm()
-              onClose()
+              if (onConfirm() !== false) onClose()
             }}
           >
             {confirmLabel}
@@ -142,8 +142,20 @@ export function Stat({ label, value, tone }: { label: string; value: ReactNode; 
 
 /** Frise d'étapes (affectation, réparation). */
 export function Steps({ steps, current, failed }: { steps: readonly string[]; current: number; failed?: boolean }) {
+  const pos = Math.min(current, steps.length - 1)
   return (
-    <ol className="flex gap-1 overflow-x-auto pb-1">
+    <>
+    {/* Mobile : étape courante et barre de progression, sans frise tronquée */}
+    <div className="sm:hidden">
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="font-medium text-slate-800">{current >= steps.length ? 'Toutes les étapes sont terminées' : `Étape ${pos + 1} sur ${steps.length} : ${steps[pos]}`}</span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={Math.min(current, steps.length)}>
+        <div className={clsx('h-full rounded-full', failed ? 'bg-red-600' : 'bg-emerald-600')} style={{ width: `${(Math.min(current, steps.length) / steps.length) * 100}%` }} />
+      </div>
+      {current < steps.length - 1 && <div className="mt-1 text-[11px] text-slate-500">Ensuite : {steps[pos + 1]}</div>}
+    </div>
+    <ol className="hidden gap-1 overflow-x-auto pb-1 sm:flex">
       {steps.map((label, i) => {
         const done = i < current
         const now = i === current
@@ -155,6 +167,7 @@ export function Steps({ steps, current, failed }: { steps: readonly string[]; cu
         )
       })}
     </ol>
+    </>
   )
 }
 

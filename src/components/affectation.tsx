@@ -4,7 +4,8 @@ import type { Affectation } from '../data/types'
 import { useStore } from '../store/store'
 import type { Result } from '../store/store'
 import { useToast } from './toast'
-import { Button } from './ui'
+import { Button, Field, Select } from './ui'
+import { fcfa, fmtDate, num } from '../lib/format'
 import { ReasonModal } from './common'
 import { InspectionModal } from './forms'
 
@@ -13,6 +14,9 @@ export function AffectationActions({ aff, size = 'sm' }: { aff: Affectation; siz
   const { state, decideAffectation, cancelAffectation, handover, requestRestitution, returnVehicle } = useStore()
   const toast = useToast()
   const [modal, setModal] = useState<'refuse' | 'cancel' | 'handover' | 'restitution' | 'return'>()
+  const managers = state.users.filter((u) => u.active && u.roles.some((g) => g.role === 'beneficiaire' && g.orgId === aff.beneficiaryOrgId))
+  const [manager, setManager] = useState(aff.localManagerId ?? managers.find((u) => u.id !== state.session?.userId)?.id ?? managers[0]?.id ?? '')
+  const handoverRef = state.inspections.find((i) => i.id === aff.handoverInspectionId)
   const act = (r: Result) => {
     toast.result(r)
     return r.ok
@@ -71,8 +75,28 @@ export function AffectationActions({ aff, size = 'sm' }: { aff: Affectation; siz
         confirmLabel="Demander la restitution"
         onConfirm={(r) => act(requestRestitution(aff.id, r))}
       />
-      {modal === 'handover' && <InspectionModal open onClose={() => setModal(undefined)} title="État des lieux de remise" vehicle={v} onSubmit={(i) => handover(aff.id, i)} />}
-      {modal === 'return' && <InspectionModal open onClose={() => setModal(undefined)} title="État des lieux de restitution" vehicle={v} onSubmit={(i) => returnVehicle(aff.id, i)} />}
+      {modal === 'handover' && (
+        <InspectionModal
+          open
+          onClose={() => setModal(undefined)}
+          title="État des lieux de remise"
+          vehicle={v}
+          intro={`Affectation du ${fmtDate(aff.start)}${aff.end ? ` au ${fmtDate(aff.end)}` : ''} · délégation de devis ${fcfa(aff.delegationMax)} · réparations payées par le ${aff.costBearer === 'beneficiaire' ? 'bénéficiaire' : 'propriétaire'}. Cet état servira de référence à la restitution.`}
+          extra={
+            <Field label="Responsable local du véhicule" hint="Il suit le véhicule au quotidien et peut réceptionner les travaux que vous autorisez">
+              <Select value={manager} onChange={(e) => setManager(e.target.value)}>
+                {managers.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name} — {u.title}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          }
+          onSubmit={(i) => handover(aff.id, i, manager)}
+        />
+      )}
+      {modal === 'return' && <InspectionModal open onClose={() => setModal(undefined)} title="État des lieux de restitution" intro={handoverRef ? `Comparaison point par point avec l’état des lieux de remise du ${fmtDate(handoverRef.date)} (${num(handoverRef.km)} km).` : undefined} reference={handoverRef} vehicle={v} onSubmit={(i) => returnVehicle(aff.id, i)} />}
     </div>
   )
 }

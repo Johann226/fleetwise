@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowLeftRight, Ban, CalendarPlus, CheckCircle2, Gauge, LogOut, Pencil, Printer, RefreshCw, ShieldAlert, UserCheck, Users, Wrench } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { AlertOctagon, ArrowLeft, ArrowLeftRight, Ban, CalendarPlus, CheckCircle2, Gauge, LogOut, Pencil, Printer, RefreshCw, ShieldAlert, UserCheck, Users, Wrench } from 'lucide-react'
 import type { Asset } from '../data/types'
 import { useStore } from '../store/store'
 import type { Result } from '../store/store'
 import { AssetThumb, Badge, Button, Card, CardHeader, DL, Empty, Field, Input, Modal, PageHeader, Select, Tabs, Timeline } from '../components/ui'
 import { AffBadge, AssetStatusBadge, ConfirmModal, Denied, ExportButton, MaintBadge, QrImage, ReasonModal, RepairBadge, Simulated, Stat } from '../components/common'
 import { AffectationActions } from '../components/affectation'
-import { AffectationForm, DriversModal, IncidentForm, MaintenanceDoneModal, PlanMaintenanceModal, RepairRequestModal, VehicleForm } from '../components/forms'
+import { AffectationForm, DriversModal, IncidentForm, LiftImmobilisationModal, MaintenanceDoneModal, PlanMaintenanceModal, RepairRequestModal, VehicleForm } from '../components/forms'
+import { TaskInbox } from '../components/tasks'
+import { vehicleBlockers } from '../lib/workflow'
 import { useToast } from '../components/toast'
 import { SANDBOX, daysBetween, fcfa, fmtDate, fmtDateTime, num, todayIso } from '../lib/format'
 import { ROLE_META, activeAffectation, canSeeVehicle, vehicleRights, visibleAudit, visibleDocuments, visibleExpenses, visibleIncidents, visibleRepairs, visibleTrips } from '../lib/access'
@@ -18,10 +20,11 @@ type Tab = 'apercu' | 'admin' | 'affectations' | 'deplacements' | 'inspections' 
 
 export default function VehicleDetail() {
   const { id } = useParams()
-  const { state, regenerateQr, recordMileage, declareImmobilisation, liftImmobilisation, exitFleet, setLocalManager } = useStore()
+  const { state, regenerateQr, recordMileage, declareImmobilisation, exitFleet, setLocalManager } = useStore()
   const toast = useToast()
   const nav = useNavigate()
-  const [tab, setTab] = useState<Tab>('apercu')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<Tab>((params.get('onglet') as Tab) || 'apercu')
   const [modal, setModal] = useState<string>()
   const [mnt, setMnt] = useState<string>()
   const sess = state.session!
@@ -67,6 +70,7 @@ export default function VehicleDetail() {
   const shown = tabs.filter((t) => t.show)
   const current = shown.some((t) => t.id === tab) ? tab : 'apercu'
 
+  const blockers = vehicleBlockers(state, v).filter((x) => !x.startsWith('Véhicule déjà en mission') && !x.startsWith('Véhicule au garage'))
   const localCandidates = state.users.filter((u) => u.active && u.roles.some((g) => g.orgId === v.holderOrgId && (g.role === 'beneficiaire' || g.role === 'chauffeur')))
   const totalCost = sum(data.expenses.filter((e) => e.status !== 'rejete'))
   const repairCost = data.repairs.filter((x) => x.status === 'cloture').reduce((t, x) => t + (x.invoiced ?? 0), 0)
@@ -83,11 +87,6 @@ export default function VehicleDetail() {
         description={`${v.plate} · ${v.inventoryCode || 'code d’inventaire non saisi'} · propriétaire : ${orgName(state, v.ownerOrgId)}${v.holderOrgId ? ` · affecté à ${orgName(state, v.holderOrgId)}` : ''}`}
         actions={
           <div className="flex flex-wrap gap-2 print:hidden">
-            {r.edit && (
-              <Button icon={Pencil} onClick={() => setModal('edit')}>
-                Modifier
-              </Button>
-            )}
             {r.proposeAffectation && (
               <Button variant="primary" icon={ArrowLeftRight} onClick={() => setModal('affect')}>
                 Proposer une affectation
@@ -103,14 +102,23 @@ export default function VehicleDetail() {
                 Signaler une panne
               </Button>
             )}
-            {!SANDBOX && role !== 'chauffeur' && (
-              <Button icon={Printer} onClick={() => window.print()}>
-                Imprimer la fiche
-              </Button>
-            )}
           </div>
         }
       />
+      {v.safetyHold && (
+        <div className="mb-4 flex items-start gap-2 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-800 ring-1 ring-red-600/25 ring-inset">
+          <AlertOctagon className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <strong>Interdit de circulation</strong> depuis le {fmtDate(v.safetyHold.since)} : {v.safetyHold.reason}. Ce blocage de sécurité ne disparaît ni à la fin d’une mission ni par un changement de statut : il est levé par la réception de la réparation en cause ou par une remise en service documentée.
+          </span>
+        </div>
+      )}
+      {!v.safetyHold && v.status !== 'sorti' && (r.manageOps || r.ownerData) && blockers.length > 0 && (
+        <div className="mb-4 rounded-md bg-amber-50 px-3 py-2.5 text-sm text-amber-800 ring-1 ring-amber-600/20 ring-inset">
+          <strong>Départ impossible pour les chauffeurs :</strong> {blockers.join(' ')}
+        </div>
+      )}
+      {['centrale', 'proprietaire', 'beneficiaire'].includes(role) && <TaskInbox vehicleId={v.id} title="Prochaine action sur ce véhicule" compact />}
       {exceptional && <div className="mb-4 rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-800 ring-1 ring-indigo-600/20 ring-inset">Accès exceptionnel de l’administrateur : lecture seule, ouvert avec un motif et tracé dans le journal d’activité.</div>}
       {v.status === 'sorti' && <div className="mb-4 rounded-md bg-slate-100 px-3 py-2 text-sm text-slate-700 ring-1 ring-line ring-inset">Véhicule sorti du parc le {fmtDate(v.statusSince)} — {v.statusReason}. Son historique est conservé.</div>}
 
@@ -154,8 +162,13 @@ export default function VehicleDetail() {
                   />
                 </div>
               </div>
-              {(r.manageOps || r.declareImmobilisation || r.exit || r.qr) && v.status !== 'sorti' && (
+              {(r.manageOps || r.declareImmobilisation || r.exit || r.qr || r.edit) && v.status !== 'sorti' && (
                 <div className="flex flex-wrap gap-2 border-t border-line bg-slate-50/50 px-4 py-3 print:hidden">
+                  {r.edit && (
+                    <Button size="sm" icon={Pencil} onClick={() => setModal('edit')}>
+                      Modifier la fiche
+                    </Button>
+                  )}
                   {r.manageOps && (
                     <Button size="sm" icon={Gauge} onClick={() => setModal('km')}>
                       Relevé kilométrique
@@ -176,12 +189,17 @@ export default function VehicleDetail() {
                       Responsable local
                     </Button>
                   )}
-                  {r.declareImmobilisation && v.status !== 'immobilise' && (
+                  {!SANDBOX && (
+                    <Button size="sm" icon={Printer} onClick={() => window.print()}>
+                      Imprimer
+                    </Button>
+                  )}
+                  {r.declareImmobilisation && v.status !== 'immobilise' && !v.safetyHold && (
                     <Button size="sm" variant="danger" icon={Ban} onClick={() => setModal('immo')}>
                       Déclarer une immobilisation
                     </Button>
                   )}
-                  {r.declareImmobilisation && v.status === 'immobilise' && (
+                  {r.declareImmobilisation && (v.status === 'immobilise' || v.safetyHold) && v.status !== 'maintenance' && (
                     <Button size="sm" variant="success" icon={CheckCircle2} onClick={() => setModal('lift')}>
                       Remettre en service
                     </Button>
@@ -330,7 +348,7 @@ export default function VehicleDetail() {
                       <li key={i.id} className="flex gap-3 px-4 py-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2 text-sm">
-                            <span className="font-medium text-slate-800">{i.kind === 'depart' ? 'Inspection avant départ' : i.kind === 'remise' ? 'État des lieux de remise' : 'État des lieux de restitution'}</span>
+                            <span className="font-medium text-slate-800">{i.kind === 'depart' ? 'Inspection avant départ' : i.kind === 'remise' ? 'État des lieux de remise' : i.kind === 'remise_service' ? 'Contrôle de remise en service' : 'État des lieux de restitution'}</span>
                             {i.critical ? <Badge tone="red">Défaut critique</Badge> : bad.length ? <Badge tone="orange">{bad.length} anomalie(s)</Badge> : <Badge tone="green">Conforme</Badge>}
                           </div>
                           <div className="text-xs text-slate-500">
@@ -492,9 +510,7 @@ export default function VehicleDetail() {
         Un nouveau jeton est créé ; l’ancien QR code est révoqué et ne permet plus d’ouvrir la fiche. Pensez à réimprimer l’étiquette.
       </ConfirmModal>
       <ReasonModal open={modal === 'immo'} onClose={() => setModal(undefined)} title={`Immobiliser ${v.id}`} label="Motif de l’immobilisation" danger confirmLabel="Immobiliser" onConfirm={(x) => act(declareImmobilisation(v.id, x))} />
-      <ConfirmModal open={modal === 'lift'} onClose={() => setModal(undefined)} onConfirm={() => act(liftImmobilisation(v.id))} title="Remettre en service" confirmLabel="Remettre en service">
-        Le véhicule redeviendra {v.holderOrgId ? 'affecté' : 'disponible'}. Les incidents ouverts seront clos. Impossible si une réparation est encore ouverte.
-      </ConfirmModal>
+      {modal === 'lift' && <LiftImmobilisationModal open onClose={() => setModal(undefined)} vehicle={v} />}
       <ReasonModal open={modal === 'exit'} onClose={() => setModal(undefined)} title={`Sortie du parc — ${v.id}`} intro="Réforme, cession, vol ou destruction : le véhicule n’est plus exploitable, son QR code est révoqué et son historique conservé." label="Motif et référence de la décision" danger confirmLabel="Sortir du parc" onConfirm={(x) => act(exitFleet(v.id, x))} />
     </>
   )

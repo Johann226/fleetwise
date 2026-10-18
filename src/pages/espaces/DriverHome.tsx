@@ -8,7 +8,8 @@ import type { InspectionInput } from '../../store/store'
 import { useToast } from '../../components/toast'
 import { AssetThumb, Button, Card, Field, Input, Textarea } from '../../components/ui'
 import { AssetStatusBadge, MaintBadge } from '../../components/common'
-import { IncidentForm, InspectionFields, emptyInspection } from '../../components/forms'
+import { IncidentForm, InspectionFields, emptyInspection, inspectionComplete } from '../../components/forms'
+import { departureBlockers } from '../../lib/workflow'
 import { fmtDate, fmtDateTime, num } from '../../lib/format'
 import { orgName, vehicleMaint } from '../../lib/selectors'
 
@@ -18,7 +19,8 @@ export default function DriverHome() {
   const { state, me, inspectBeforeDeparture, startTrip, endTrip } = useStore()
   const toast = useToast()
   const sess = state.session!
-  const mine = state.assets.filter((v) => v.authorizedDriverIds.includes(sess.userId) && v.status !== 'sorti')
+  // Véhicules prêts au départ en tête : le chauffeur voit d'abord celui qu'il peut prendre
+  const mine = state.assets.filter((v) => v.authorizedDriverIds.includes(sess.userId) && v.status !== 'sorti').sort((a, b) => departureBlockers(state, a, sess.userId).length - departureBlockers(state, b, sess.userId).length)
   const current = state.trips.find((t) => t.driverId === sess.userId && t.status === 'en_cours')
   const [selId, setSelId] = useState<string>()
   const v = state.assets.find((a) => a.id === (current?.vehicleId ?? selId ?? (mine.length === 1 ? mine[0].id : undefined)))
@@ -55,7 +57,7 @@ export default function DriverHome() {
                         {x.brand} {x.model}
                       </span>
                     </span>
-                    <AssetStatusBadge status={x.status} />
+                    {departureBlockers(state, x, sess.userId).length ? <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 ring-1 ring-red-600/20 ring-inset">Départ bloqué</span> : <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-600/20 ring-inset">Prêt</span>}
                   </button>
                 ))}
               </div>
@@ -122,16 +124,22 @@ function VehiclePanel({ vehicle: v, onInspect, onStart, onIncident }: { vehicle:
   const [ins, setIns] = useState<InspectionInput>(() => emptyInspection(v.mileage))
   const [inspecting, setInspecting] = useState(false)
   const [f, setF] = useState({ km: String(v.mileage), destination: '', reason: '', passengers: '0' })
-  const blocked = v.status === 'immobilise' || v.status === 'maintenance' || v.status === 'mission'
+  const reasons = departureBlockers(state, v, sess.userId)
+  const blocked = reasons.length > 0
   return (
     <div className="space-y-3">
       <VehicleInfo v={v} />
       {blocked && (
-        <div className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-3 text-sm text-red-800 ring-1 ring-red-600/25 ring-inset">
+        <div role="alert" className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-3 text-sm text-red-800 ring-1 ring-red-600/25 ring-inset">
           <AlertOctagon className="mt-0.5 size-5 shrink-0" />
           <div>
             <div className="font-semibold">Départ impossible</div>
-            {v.status === 'mission' ? 'Ce véhicule est déjà en mission.' : `Véhicule ${v.status === 'immobilise' ? 'immobilisé' : 'en maintenance'}${v.statusReason ? ` : ${v.statusReason}` : ''}. Contactez votre responsable.`}
+            <ul className="mt-0.5 list-disc space-y-0.5 pl-4">
+              {reasons.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <div className="mt-1 text-xs">Contactez votre responsable. Vous pouvez toujours déclarer une panne ou un incident.</div>
           </div>
         </div>
       )}
@@ -147,6 +155,7 @@ function VehiclePanel({ vehicle: v, onInspect, onStart, onIncident }: { vehicle:
               <Button
                 variant="primary"
                 className="h-11 w-full"
+                disabled={!inspectionComplete(ins)}
                 onClick={() => {
                   const r = onInspect(ins)
                   if (r.ok) setInspecting(false)

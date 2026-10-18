@@ -13,7 +13,7 @@ export const ROLE_META: Record<Role, { letter: string; label: string; short: str
 }
 
 export type NavKey =
-  | 'dashboard' | 'fleet' | 'affectations' | 'people' | 'trips' | 'maintenance' | 'repairs' | 'garages' | 'documents' | 'incidents'
+  | 'tasks' | 'dashboard' | 'fleet' | 'affectations' | 'people' | 'trips' | 'maintenance' | 'repairs' | 'garages' | 'documents' | 'incidents'
   | 'expenses' | 'reports' | 'journal' | 'import' | 'driver' | 'driverTrips' | 'garageHome' | 'garageLookup' | 'garageRepairs'
   | 'adminHome' | 'adminOrgs' | 'adminUsers' | 'adminGarages' | 'adminAccess' | 'adminDemo'
 
@@ -24,6 +24,7 @@ export interface NavItem {
 }
 
 const N: Record<NavKey, NavItem> = {
+  tasks: { key: 'tasks', to: '/a-traiter', label: 'À traiter' },
   dashboard: { key: 'dashboard', to: '/', label: 'Tableau de bord' },
   fleet: { key: 'fleet', to: '/parc', label: 'Parc automobile' },
   affectations: { key: 'affectations', to: '/affectations', label: 'Organisations et affectations' },
@@ -53,35 +54,35 @@ const N: Record<NavKey, NavItem> = {
 
 export const NAV: Record<Role, { group?: string; items: NavItem[] }[]> = {
   centrale: [
-    { items: [N.dashboard] },
+    { group: 'Mon travail', items: [{ ...N.tasks, label: 'Dossiers en retard' }, N.dashboard] },
     { group: 'Parc', items: [N.fleet, N.affectations, N.people, N.trips] },
     { group: 'Exploitation', items: [N.maintenance, N.repairs, N.garages, N.documents, N.incidents] },
     { group: 'Contrôle', items: [N.expenses, N.reports, N.journal] },
   ],
   proprietaire: [
-    { items: [N.dashboard] },
+    { group: 'Mon travail', items: [N.tasks, N.dashboard] },
     { group: 'Mes véhicules', items: [N.fleet, N.affectations, N.people, N.import] },
     { group: 'Suivi', items: [N.maintenance, N.repairs, N.incidents, N.documents] },
     { group: 'Contrôle', items: [N.expenses, N.reports, N.journal] },
   ],
   beneficiaire: [
-    { items: [N.dashboard] },
+    { group: 'Mon travail', items: [N.tasks, N.dashboard] },
     { group: 'Véhicules reçus', items: [{ ...N.fleet, label: 'Véhicules mis à disposition' }, { ...N.affectations, label: 'Affectations et restitutions' }, { ...N.people, label: 'Chauffeurs autorisés' }, N.trips] },
     { group: 'Suivi', items: [N.incidents, N.repairs, N.maintenance] },
     { group: 'Contrôle', items: [{ ...N.expenses, label: 'Dépenses de l’organisation' }, N.journal] },
   ],
   chauffeur: [{ items: [N.driver, N.driverTrips] }],
-  garage: [{ items: [N.garageHome, N.garageLookup, N.garageRepairs] }],
+  garage: [{ items: [N.tasks, N.garageHome, N.garageLookup, N.garageRepairs] }],
   admin: [{ items: [N.adminHome, N.adminOrgs, N.adminUsers, N.adminGarages, N.adminAccess, N.adminDemo] }],
 }
 
 /** Chemins autorisés par rôle (préfixes). Les fiches véhicule et dossiers sont en plus filtrés par périmètre. */
 const PATHS: Record<Role, string[]> = {
-  centrale: ['/', '/parc', '/affectations', '/conducteurs', '/deplacements', '/maintenance', '/reparations', '/garages', '/documents', '/incidents', '/depenses', '/rapports', '/journal'],
-  proprietaire: ['/', '/parc', '/affectations', '/conducteurs', '/import', '/maintenance', '/reparations', '/incidents', '/documents', '/depenses', '/rapports', '/journal'],
-  beneficiaire: ['/', '/parc', '/affectations', '/conducteurs', '/deplacements', '/incidents', '/reparations', '/maintenance', '/depenses', '/journal'],
+  centrale: ['/', '/a-traiter', '/parc', '/affectations', '/conducteurs', '/deplacements', '/maintenance', '/reparations', '/garages', '/documents', '/incidents', '/depenses', '/rapports', '/journal'],
+  proprietaire: ['/', '/a-traiter', '/parc', '/affectations', '/conducteurs', '/import', '/maintenance', '/reparations', '/incidents', '/documents', '/depenses', '/rapports', '/journal'],
+  beneficiaire: ['/', '/a-traiter', '/parc', '/affectations', '/conducteurs', '/deplacements', '/incidents', '/reparations', '/maintenance', '/depenses', '/journal'],
   chauffeur: ['/chauffeur', '/parc/'],
-  garage: ['/garage', '/reparations', '/parc/'],
+  garage: ['/a-traiter', '/garage', '/reparations', '/parc/'],
   admin: ['/admin', '/parc/'],
 }
 
@@ -89,6 +90,9 @@ export const canOpenPath = (role: Role, path: string) =>
   path === '/profils' || PATHS[role].some((p) => (p === '/' ? path === '/' : path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`) || path.startsWith(`${p}?`)))
 
 // ---------- Périmètres ----------
+/** Étapes pendant lesquelles un garage intervient sur le véhicule (et peut donc consulter sa fiche). */
+export const GARAGE_ACTIVE: RepairOrder['status'][] = ['confie', 'diagnostic', 'devis_recu', 'validation', 'approuve', 'en_cours', 'reception']
+
 export const activeAffectation = (s: DemoState, v: Asset): Affectation | undefined =>
   v.affectationId ? s.affectations.find((a) => a.id === v.affectationId && (a.status === 'active' || a.status === 'acceptee' || a.status === 'restitution')) : undefined
 
@@ -103,11 +107,12 @@ export function canSeeVehicle(s: DemoState, sess: Session | undefined, v: Asset)
     case 'proprietaire':
       return v.ownerOrgId === sess.orgId
     case 'beneficiaire':
-      return v.holderOrgId === sess.orgId || s.affectations.some((a) => a.vehicleId === v.id && a.beneficiaryOrgId === sess.orgId && a.status === 'proposee')
+      return v.holderOrgId === sess.orgId || s.affectations.some((a) => a.vehicleId === v.id && a.beneficiaryOrgId === sess.orgId && (a.status === 'proposee' || a.status === 'acceptee'))
     case 'chauffeur':
       return v.authorizedDriverIds.includes(sess.userId)
     case 'garage':
-      return s.repairs.some((r) => r.assetId === v.id && r.garageId === sess.garageId && r.status !== 'soumis')
+      // Accès limité à la durée d'un dossier actif : il cesse dès la clôture, le refus ou l'annulation
+      return s.repairs.some((r) => r.assetId === v.id && r.garageId === sess.garageId && GARAGE_ACTIVE.includes(r.status))
     case 'admin':
       return s.exceptionalAccess.some((x) => x.vehicleId === v.id && x.userId === sess.userId)
   }

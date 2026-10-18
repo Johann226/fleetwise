@@ -14,6 +14,7 @@ import {
   FileText,
   History,
   Home,
+  Inbox,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -33,13 +34,16 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import type { NavKey } from '../lib/access'
 import type { RoleGrant } from '../data/types'
-import { NAV, ROLE_META, canOpenPath, visibleRepairs, visibleVehicles } from '../lib/access'
-import { assetLabel, buildAlerts, garageName, orgName } from '../lib/selectors'
+import { NAV, ROLE_META, canOpenPath, visibleAffectations, visibleIncidents, visibleRepairs, visibleVehicles } from '../lib/access'
+import { AFF_LABEL, REPAIR_LABEL, assetLabel, buildAlerts, garageName, orgName } from '../lib/selectors'
+import { buildTasks } from '../lib/workflow'
+import { ScenarioBar } from './ScenarioBar'
 import { useStore } from '../store/store'
 import { Denied } from './common'
 import { toneText } from './ui'
 
 const ICONS: Record<NavKey, LucideIcon> = {
+  tasks: Inbox,
   dashboard: LayoutDashboard,
   fleet: Car,
   affectations: ArrowLeftRight,
@@ -80,6 +84,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const sess = state.session!
   const repairs = visibleRepairs(state, sess)
   const badge: Partial<Record<string, number>> = {
+    '/a-traiter': buildTasks(state, sess).length,
     '/reparations': sess.role === 'garage' ? repairs.filter((r) => ['confie', 'diagnostic', 'devis_recu', 'approuve'].includes(r.status)).length : repairs.filter((r) => r.status === 'validation' || r.status === 'soumis' || r.status === 'reception').length,
     '/affectations': state.affectations.filter((a) => (sess.role === 'beneficiaire' ? a.beneficiaryOrgId === sess.orgId && (a.status === 'proposee' || a.status === 'acceptee') : false)).length,
   }
@@ -132,17 +137,29 @@ function GlobalSearch() {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const results = useMemo(() => {
-    const t = q.trim().toLowerCase()
+    // Tolère espaces, tirets et casse : « dm 1234 bf » retrouve DM-1234-BF. Seul le périmètre du profil est cherché.
+    const norm = (x?: string) => (x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
+    const t = norm(q)
     if (t.length < 2) return []
-    const assets = visibleVehicles(state, state.session)
-      .filter((a) => [a.id, a.plate, a.inventoryCode, a.vin, a.brand, a.model, a.category].some((v) => v?.toLowerCase().includes(t)))
-      .slice(0, 6)
-      .map((a) => ({ id: a.id, label: `${a.id} · ${assetLabel(a)}`, sub: `${a.plate} · ${a.inventoryCode} · ${orgName(state, a.ownerOrgId)}${a.holderOrgId ? ` → ${orgName(state, a.holderOrgId)}` : ''}`, to: `/parc/${a.id}` }))
-    const repairs = visibleRepairs(state, state.session)
-      .filter((r) => r.id.toLowerCase().includes(t) || r.description.toLowerCase().includes(t))
+    const hit = (...xs: (string | undefined)[]) => xs.some((x) => norm(x).includes(t))
+    const sess = state.session
+    const assets = visibleVehicles(state, sess)
+      .filter((a) => hit(a.id, a.plate, a.inventoryCode, a.vin, a.brand, a.model, a.category))
+      .slice(0, 5)
+      .map((a) => ({ id: a.id, type: 'Véhicule', label: `${a.id} · ${assetLabel(a)}`, sub: `${a.plate} · ${a.inventoryCode} · ${orgName(state, a.ownerOrgId)}${a.holderOrgId ? ` → ${orgName(state, a.holderOrgId)}` : ''}`, to: `/parc/${a.id}` }))
+    const repairs = visibleRepairs(state, sess)
+      .filter((r) => hit(r.id, r.description, r.assetId))
       .slice(0, 3)
-      .map((r) => ({ id: r.id, label: r.id, sub: r.description, to: `/reparations/${r.id}` }))
-    return [...assets, ...repairs]
+      .map((r) => ({ id: r.id, type: 'Réparation', label: `${r.id} · ${REPAIR_LABEL[r.status]}`, sub: `${r.assetId} — ${r.description}`, to: `/reparations/${r.id}` }))
+    const affs = visibleAffectations(state, sess)
+      .filter((a) => hit(a.id, a.vehicleId))
+      .slice(0, 3)
+      .map((a) => ({ id: a.id, type: 'Affectation', label: `${a.id} · ${AFF_LABEL[a.status]}`, sub: `${a.vehicleId} — ${orgName(state, a.ownerOrgId)} → ${orgName(state, a.beneficiaryOrgId)}`, to: `/parc/${a.vehicleId}?onglet=affectations` }))
+    const incs = visibleIncidents(state, sess)
+      .filter((i) => hit(i.id, i.description, i.assetId))
+      .slice(0, 3)
+      .map((i) => ({ id: i.id, type: 'Incident', label: `${i.id} · ${i.type}`, sub: `${i.assetId} — ${i.description}`, to: `/incidents` }))
+    return [...assets, ...repairs, ...affs, ...incs]
   }, [q, state])
   return (
     <div className="relative w-full max-w-md">
@@ -155,7 +172,8 @@ function GlobalSearch() {
         }}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        placeholder="Immatriculation, code d’inventaire, n° de dossier…"
+        aria-label="Rechercher dans votre périmètre"
+        placeholder="Immatriculation, code d’inventaire, n° de dossier, d’affectation ou d’incident…"
         className="h-9 w-full rounded-md border border-line bg-slate-50 pr-3 pl-9 text-sm placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none"
       />
       {open && q.trim().length >= 2 && (
@@ -170,7 +188,10 @@ function GlobalSearch() {
                 }}
                 className="block w-full px-3 py-2 text-left hover:bg-slate-50"
               >
-                <div className="text-sm font-medium text-slate-800">{r.label}</div>
+                <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                  <span className="rounded bg-slate-100 px-1.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">{r.type}</span>
+                  {r.label}
+                </div>
                 <div className="truncate text-xs text-slate-500">{r.sub}</div>
               </button>
             ))
@@ -329,6 +350,7 @@ function DriverShell() {
       </header>
       <main className="mx-auto max-w-md px-4 pt-4 pb-24">
         <div className="mb-3 rounded-md bg-amber-50 px-3 py-1.5 text-center text-[11px] font-medium text-amber-700 ring-1 ring-amber-600/20 ring-inset">Démonstration — données fictives</div>
+        <ScenarioBar />
         <Suspense fallback={<Fallback />}>
           <Outlet />
         </Suspense>
@@ -396,6 +418,7 @@ export function Layout() {
           </div>
         )}
         <div className="mb-3 rounded-md bg-amber-50 px-3 py-1.5 text-center text-[11px] font-medium text-amber-700 ring-1 ring-amber-600/20 ring-inset lg:hidden print:block">Démonstration — données fictives · {ROLE_META[sess.role].short}</div>
+        <ScenarioBar />
         <Suspense fallback={<Fallback />}>{allowed ? <Outlet /> : <Denied text={`Le profil « ${ROLE_META[sess.role].label} » n’a pas accès à cette page.`} />}</Suspense>
       </main>
     </div>

@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Building2, Car, KeyRound, Landmark, RotateCcw, ShieldCheck, Wrench, Users } from 'lucide-react'
+import { ArrowRight, Building2, Car, Compass, KeyRound, Landmark, RotateCcw, ShieldCheck, Wrench, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Role } from '../data/types'
-import { DEMO_PROFILES, SCENARIO_VEHICLE } from '../data/demoData'
+import { DEMO_PROFILES, RECEPTION_PROFILE } from '../data/demoData'
+import { PROFILE_LABEL, PROFILE_OF, SCENARIO, setGuide } from '../lib/scenario'
 import { ROLE_META } from '../lib/access'
 import { garageName, orgFull } from '../lib/selectors'
 import { useStore } from '../store/store'
@@ -12,30 +13,11 @@ import { Button } from '../components/ui'
 
 const ICON: Record<Role, LucideIcon> = { centrale: Landmark, proprietaire: Building2, beneficiaire: Users, chauffeur: Car, garage: Wrench, admin: KeyRound }
 
-/** Parcours de démonstration en 15 étapes, à travers les profils. */
-export const SCENARIO: { role: Role; text: string }[] = [
-  { role: 'centrale', text: `Ouvrir la fiche de ${SCENARIO_VEHICLE} (Parc automobile) : propriétaire MI, aucune affectation en cours.` },
-  { role: 'proprietaire', text: `Sur la fiche ${SCENARIO_VEHICLE}, « Proposer une affectation » à la DRE-CN (délégation de devis, réception des travaux par le bénéficiaire).` },
-  { role: 'beneficiaire', text: 'Organisations et affectations : accepter la proposition, puis réaliser l’état des lieux de remise.' },
-  { role: 'beneficiaire', text: `Sur la fiche ${SCENARIO_VEHICLE}, désigner Boukary Compaoré comme chauffeur autorisé.` },
-  { role: 'chauffeur', text: `Choisir ${SCENARIO_VEHICLE}, faire l’inspection avant départ, puis démarrer le déplacement.` },
-  { role: 'chauffeur', text: 'Terminer le déplacement avec un kilométrage de retour cohérent (un kilométrage inférieur au départ est refusé).' },
-  { role: 'chauffeur', text: 'Déclarer une panne, avec photo facultative.' },
-  { role: 'beneficiaire', text: 'Voir l’incident et la demande de réparation, puis la confier au Garage Wendpanga.' },
-  { role: 'garage', text: 'Réceptionner le véhicule, saisir le diagnostic, puis un devis détaillé (pièces, main-d’œuvre, délai) et le soumettre.' },
-  { role: 'beneficiaire', text: 'Approuver le devis (dans la limite de la délégation ; au-delà, seul le propriétaire peut approuver).' },
-  { role: 'garage', text: 'Démarrer les travaux, puis déclarer les travaux terminés avec une facture supérieure au devis.' },
-  { role: 'beneficiaire', text: 'Le dépassement est signalé avec son montant : la réception est bloquée tant qu’il n’est pas validé.' },
-  { role: 'proprietaire', text: 'Ordres de réparation : valider le dépassement (validation complémentaire) — ou le contester. Le bénéficiaire ne le peut que si le montant facturé reste dans sa délégation.' },
-  { role: 'beneficiaire', text: 'Réceptionner les travaux : le dossier est clôturé et le véhicule est remis en service.' },
-  { role: 'centrale', text: `Fiche ${SCENARIO_VEHICLE} : historique complet (affectation, déplacement, panne, devis, facture, coûts, journal).` },
-]
-
 export default function ProfileSelect() {
   const { state, login, reset } = useStore()
   const toast = useToast()
   const nav = useNavigate()
-  const open = (p: (typeof DEMO_PROFILES)[number]) => {
+  const open = (p: { role: Role; userId: string; orgId?: string; garageId?: string }) => {
     login({ userId: p.userId, role: p.role, orgId: p.orgId, garageId: p.garageId })
     nav(ROLE_META[p.role].home)
   }
@@ -91,6 +73,23 @@ export default function ProfileSelect() {
                 <div className="text-xs text-slate-500">{p.garageId ? garageName(state, p.garageId) : p.orgId ? orgFull(state, p.orgId) : 'Plateforme FLEETWISE'}</div>
                 <p className="mt-2 flex-1 text-xs leading-relaxed text-slate-500">{m.description}</p>
                 {u && u.roles.length > 1 && <div className="mt-2 text-[11px] text-indigo-600">Compte multi-rôles : {u.roles.map((g) => grantLabel(state, g)).join(' · ')}</div>}
+                {p.role === 'beneficiaire' && (
+                  <div className="mt-2 text-[11px] text-slate-500">
+                    Deuxième responsable : {state.users.find((x) => x.id === RECEPTION_PROFILE.userId)?.name}, qui réceptionne les travaux autorisés par Mariam (séparation des tâches) —{' '}
+                    <span
+                      role="link"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        open(RECEPTION_PROFILE)
+                      }}
+                      onKeyDown={(e) => e.key === 'Enter' && (e.stopPropagation(), open(RECEPTION_PROFILE))}
+                      className="cursor-pointer font-medium text-brand-600 hover:underline"
+                    >
+                      ouvrir son profil
+                    </span>
+                  </div>
+                )}
                 <div className="mt-3 flex items-center gap-1 text-sm font-medium text-brand-600 group-hover:underline">
                   {current ? 'Reprendre ce profil' : 'Ouvrir ce profil'} <ArrowRight className="size-4" />
                 </div>
@@ -100,17 +99,29 @@ export default function ProfileSelect() {
         </div>
 
         <section className="mt-8 rounded-lg border border-line bg-white">
-          <div className="border-b border-line px-4 py-3">
-            <h2 className="text-sm font-semibold text-slate-900">Parcours de démonstration conseillé (15 étapes)</h2>
-            <p className="text-xs text-slate-500">À dérouler en changeant de profil. Il fonctionne sans modification du code ; « Réinitialiser les données » le remet à zéro.</p>
+          <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Parcours de démonstration conseillé ({SCENARIO.length} étapes)</h2>
+              <p className="text-xs text-slate-500">Le parcours guidé affiche l’étape en cours dans chaque écran et change de profil en un clic. « Réinitialiser les données » le remet à zéro.</p>
+            </div>
+            <Button
+              variant="primary"
+              icon={Compass}
+              onClick={() => {
+                setGuide({ on: true, step: 0 })
+                const p0 = PROFILE_OF[SCENARIO[0].profile]
+                login({ userId: p0.userId, role: p0.role, orgId: p0.orgId, garageId: p0.garageId })
+                nav(SCENARIO[0].path)
+              }}
+            >
+              Lancer le parcours guidé
+            </Button>
           </div>
           <ol className="divide-y divide-line">
             {SCENARIO.map((st, i) => (
               <li key={i} className="flex items-start gap-3 px-4 py-2.5 text-sm">
                 <span className="tnum mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">{i + 1}</span>
-                <span className="w-28 shrink-0 text-xs font-medium text-slate-500 sm:w-36">
-                  {ROLE_META[st.role].letter} · {ROLE_META[st.role].short}
-                </span>
+                <span className="w-28 shrink-0 text-xs font-medium text-slate-500 sm:w-44">{PROFILE_LABEL[st.profile]}</span>
                 <span className="min-w-0 text-slate-700">{st.text}</span>
               </li>
             ))}

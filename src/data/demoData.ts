@@ -25,7 +25,7 @@ import type {
 import { INSPECTION_ITEMS } from './types'
 import { DAY, addDays } from '../lib/format'
 
-export const DATA_VERSION = 6
+export const DATA_VERSION = 7
 
 // ---------- Générateur pseudo-aléatoire déterministe ----------
 function mulberry32(seed: number) {
@@ -151,6 +151,7 @@ export function buildDemoState(now = new Date()): DemoState {
     { id: 'U-012', name: 'Lassané Sana', title: 'Chef d’atelier', phone: '+226 76 00 13 46', roles: [{ role: 'garage', garageId: 'GAR-03' }], active: true },
     { id: 'U-013', name: 'Karim Dabiré', title: 'Responsable technique', phone: '+226 78 00 66 22', roles: [{ role: 'garage', garageId: 'GAR-04' }], active: true },
     { id: 'U-014', name: 'Noëlie Kinda', title: 'Gérante', phone: '+226 70 00 78 10', roles: [{ role: 'garage', garageId: 'GAR-05' }], active: true },
+    { id: 'U-015', name: 'Rasmané Tapsoba', title: 'Chef du parc automobile (responsable local)', phone: '+226 70 10 20 15', roles: [{ role: 'beneficiaire', orgId: 'ORG-EDU' }], active: true },
   ]
   // Chauffeurs : 4 à 6 par organisation, le premier de la DRE-CN porte le scénario de démonstration
   const driversByOrg: Record<string, string[]> = {}
@@ -167,6 +168,8 @@ export function buildDemoState(now = new Date()): DemoState {
     }
   })
   driversByOrg['ORG-INF'].unshift('U-002') // le responsable du MI est aussi chauffeur
+  // Un permis expiré, pour montrer le contrôle à l'autorisation et au départ
+  users.find((u) => u.id === driversByOrg['ORG-EDU'][3])!.licence = { category: 'B', expires: ago(20) }
 
   // ----- Véhicules
   const assets: Asset[] = []
@@ -264,6 +267,7 @@ export function buildDemoState(now = new Date()): DemoState {
       conditions: 'Mise à disposition pour les missions de supervision. Entretien courant à la charge du bénéficiaire, réparations validées par le propriétaire au-delà du plafond délégué.',
       delegationMax: 250_000,
       receptionBy: 'beneficiaire',
+      costBearer: 'beneficiaire',
       status,
       proposedBy: ownerManager(v.ownerOrgId),
       proposedAt,
@@ -282,7 +286,7 @@ export function buildDemoState(now = new Date()): DemoState {
         log(decided, a.decisionBy, 'Affectation acceptée', 'affectation', id, { vehicleId: v.id }, 'beneficiaire')
         const ins = inspect(v.id, a.decisionBy, ben, a.start, 'remise', Math.max(0, v.mileage - int(800, 6000)), 'État général correct, roue de secours et triangle présents.', {}, id)
         a.handoverInspectionId = ins.id
-        a.localManagerId = a.decisionBy
+        a.localManagerId = ben === 'ORG-EDU' ? 'U-015' : a.decisionBy
         log(a.start, a.decisionBy, 'État des lieux de remise enregistré', 'inspection', ins.id, { vehicleId: v.id }, 'beneficiaire')
       }
     }
@@ -401,7 +405,7 @@ export function buildDemoState(now = new Date()): DemoState {
     const lines = o.quoteLines ?? []
     const labor = o.labor ?? 0
     const quote = lines.length || labor ? lines.reduce((t, l) => t + l.qty * l.unitPrice, 0) + labor : undefined
-    const r: RepairOrder = { id, assetId: v.id, orgId: opOrg, date: ago(daysAgo), requestedBy: requester, declarant: uName(requester), description, urgency: 'normale', garageId, status, estimate: o.estimate ?? Math.round(((quote ?? 150_000) * 0.9) / 5000) * 5000, quoteLines: lines, labor, quote: ['soumis', 'confie', 'diagnostic'].includes(status) ? undefined : quote, delayDays: 3, usedParts: [], history: [], ...o }
+    const r: RepairOrder = { id, assetId: v.id, orgId: opOrg, date: ago(daysAgo), requestedBy: requester, declarant: uName(requester), description, urgency: 'normale', garageId, status, estimate: o.estimate ?? Math.round(((quote ?? 150_000) * 0.9) / 5000) * 5000, quoteLines: lines, labor, quote: ['soumis', 'confie', 'diagnostic'].includes(status) ? undefined : quote, delayDays: 3, usedParts: [], supplements: [], history: [], ...o }
     r.history = [{ date: r.date, label: 'Demande de réparation enregistrée', by: r.declarant }, ...steps.map(([label, d, by]) => ({ date: ago(d), label, by }))]
     repairs.push(r)
     log(r.date, requester, 'Demande de réparation créée', 'reparation', id, { vehicleId: v.id, orgId: opOrg })
@@ -432,7 +436,7 @@ export function buildDemoState(now = new Date()): DemoState {
   repair(san[4], 'reception', 7, 'Remplacement de la batterie et des balais d’essuie-glace', 'GAR-01', { receivedAt: ago(6), diagnosis: 'Batterie en fin de vie (test de charge négatif).', severity: 'mineure', quoteLines: [line('BAT-12V-100', 'Batterie 12V 100Ah', 1, 95_000), line('ESS-GL', 'Balais d’essuie-glace (paire)', 1, 12_000)], labor: 10_000, approved: 117_000, approvedBy: 'U-003', invoiced: 117_000, invoiceRef: 'FAC-WP-2026-118', workDone: 'Batterie et balais remplacés, système de charge contrôlé.', usedParts: [line('BAT-12V-100', 'Batterie 12V 100Ah', 1, 95_000), line('ESS-GL', 'Balais d’essuie-glace (paire)', 1, 12_000)] }, [['Dossier confié au Garage Wendpanga', 7, 'Mariam Sawadogo'], ['Devis approuvé (117 000 FCFA)', 5, 'Mariam Sawadogo'], ['Travaux démarrés', 4, G1], ['Travaux terminés, facture enregistrée (117 000 FCFA)', 1, G1]])
   // Écart facture / devis sur un véhicule du MS (Auto Service du Faso)
   setStatus(san[8], 'maintenance', 12)
-  repair(san[8], 'reception', 12, 'Amortisseurs arrière défectueux (récidive)', 'GAR-02', { receivedAt: ago(11), diagnosis: 'Amortisseurs arrière HS, silentblocs fissurés.', severity: 'moderee', quoteLines: [line('AM-TOY-AR03', 'Amortisseur arrière', 2, 68_000)], labor: 74_000, approved: 210_000, approvedBy: 'U-004', invoiced: 268_000, invoiceRef: 'FAC-ASF-0412', workDone: 'Amortisseurs et silentblocs remplacés.', usedParts: [line('AM-TOY-AR03', 'Amortisseur arrière', 2, 68_000), line('SB-AR', 'Silentblocs de pont arrière', 4, 14_500)] }, [['Dossier confié à Auto Service du Faso', 12, 'Pascal Zongo'], ['Devis approuvé (210 000 FCFA)', 10, 'Pascal Zongo'], ['Travaux démarrés', 8, G2], ['Travaux terminés — facture supérieure au devis (268 000 FCFA)', 1, G2]])
+  repair(san[8], 'en_cours', 12, 'Amortisseurs arrière défectueux (récidive)', 'GAR-02', { receivedAt: ago(11), diagnosis: 'Amortisseurs arrière HS.', severity: 'moderee', quoteLines: [line('AM-TOY-AR03', 'Amortisseur arrière', 2, 68_000)], labor: 74_000, approved: 210_000, approvedBy: 'U-004', supplements: [{ id: 'SUP-1', lines: [line('SB-AR', 'Silentblocs de pont arrière', 4, 14_500)], amount: 58_000, reason: 'Silentblocs de pont fissurés découverts au démontage : à remplacer, sinon les amortisseurs neufs s’useront en quelques semaines.', status: 'demande', requestedAt: ago(1) }] }, [['Dossier confié à Auto Service du Faso', 12, 'Pascal Zongo'], ['Devis approuvé (210 000 FCFA)', 10, 'Pascal Zongo'], ['Travaux démarrés', 8, G2], ['Supplément demandé avant travaux (58 000 FCFA) — silentblocs fissurés', 1, G2]])
   repair(san[8], 'cloture', 55, 'Amortisseurs arrière bruyants', 'GAR-02', { quoteLines: [line('AM-TOY-AR03', 'Amortisseur arrière', 2, 60_000)], labor: 55_000, approved: 175_000, approvedBy: 'U-004', invoiced: 175_000, invoiceRef: 'FAC-ASF-0331', workDone: 'Remplacement des amortisseurs arrière.' }, [['Devis approuvé (175 000 FCFA)', 53, 'Pascal Zongo'], ['Travaux terminés, facture enregistrée (175 000 FCFA)', 50, G2], ['Travaux réceptionnés — dossier clôturé', 48, 'Pascal Zongo']])
   repair(inf[1], 'refuse', 30, 'Remplacement complet de la sellerie', 'GAR-01', { quoteLines: [line('SEL-COMP', 'Sellerie complète', 1, 580_000)], labor: 200_000 }, [['Devis détaillé soumis (780 000 FCFA)', 28, G1], ['Devis refusé : intervention non prioritaire', 27, 'Issouf Ouédraogo']])
   // Panne signalée par un chauffeur de la commune, pas encore confiée
@@ -464,12 +468,15 @@ export function buildDemoState(now = new Date()): DemoState {
   }
   const incCom = incident(comV, 'Panne', 'grave', 1, 'Secteur 4 — Koudougou', 'Démarrage impossible, voyant batterie allumé', driversByOrg['ORG-COM'][1], 'ouvert', 0, rSoumis.id)
   rSoumis.incidentId = incCom.id
+  comV.safetyHold = { reason: 'Panne grave déclarée', since: ago(1), incidentId: incCom.id }
   const imm1 = agr[6]
   setStatus(imm1, 'immobilise', 21, 'Accident — en attente d’expertise')
-  incident(imm1, 'Accident', 'grave', 21, 'Route nationale 14, PK 38', 'Sortie de route sans blessé, face avant endommagée', driversByOrg['ORG-AGR'][0], 'en_traitement', 1_400_000)
+  const incImm1 = incident(imm1, 'Accident', 'grave', 21, 'Route nationale 14, PK 38', 'Sortie de route sans blessé, face avant endommagée', driversByOrg['ORG-AGR'][0], 'en_traitement', 1_400_000)
+  imm1.safetyHold = { reason: 'Accident grave — en attente d’expertise', since: ago(21), incidentId: incImm1.id }
   const imm2 = owned('ORG-ATR')[4]
   setStatus(imm2, 'immobilise', 230, 'Moteur hors service — devis supérieur à la valeur résiduelle')
-  incident(imm2, 'Immobilisation', 'grave', 230, 'Garage privé — Tampouy', 'Moteur hors service, devis de réparation supérieur à la valeur résiduelle', 'U-006', 'ouvert', 3_400_000)
+  const incImm2 = incident(imm2, 'Immobilisation', 'grave', 230, 'Garage privé — Tampouy', 'Moteur hors service, devis de réparation supérieur à la valeur résiduelle', 'U-006', 'ouvert', 3_400_000)
+  imm2.safetyHold = { reason: 'Moteur hors service', since: ago(230), incidentId: incImm2.id }
   incident(san[8], 'Panne', 'moderee', 12, 'District sanitaire de Ziniaré', 'Amortisseurs arrière à nouveau défaillants', driversByOrg['ORG-SAN'][1], 'en_traitement', 210_000, repairs.find((r) => r.assetId === san[8].id && r.status === 'reception')?.id)
   incident(inf[6], 'Crevaison', 'mineure', 26, 'Route de Kongoussi', 'Crevaison pneu arrière droit, roue de secours montée', edu[0], 'clos', 12_000)
   incident(cen[2], 'Dommage', 'mineure', 18, 'Parking du ministère', 'Rétroviseur arraché en stationnement', driversByOrg['ORG-SAN'][0], 'clos', 45_000)
@@ -477,7 +484,8 @@ export function buildDemoState(now = new Date()): DemoState {
   const imm3 = owned('ORG-SAN')[11]
   const crit = inspect(imm3.id, driversByOrg['ORG-SAN'][2], 'ORG-SAN', ago(2), 'depart', imm3.mileage, 'Freins très spongieux, pédale qui descend au plancher.', { freins: 'critique' })
   setStatus(imm3, 'immobilise', 2, 'Défaut critique à l’inspection avant départ (freins)')
-  incident(imm3, 'Défaut à l’inspection', 'grave', 2, 'District sanitaire de Tenkodogo', 'Freins défaillants signalés à l’inspection avant départ — départ bloqué', driversByOrg['ORG-SAN'][2], 'ouvert', 0)
+  const incImm3 = incident(imm3, 'Défaut à l’inspection', 'grave', 2, 'District sanitaire de Tenkodogo', 'Freins défaillants signalés à l’inspection avant départ — départ bloqué', driversByOrg['ORG-SAN'][2], 'ouvert', 0)
+  imm3.safetyHold = { reason: 'Défaut critique à l’inspection avant départ (freins)', since: ago(2), incidentId: incImm3.id }
   log(crit.date, crit.userId, 'Inspection avant départ : défaut critique (freins) — véhicule immobilisé', 'inspection', crit.id, { vehicleId: imm3.id, orgId: 'ORG-SAN' }, 'chauffeur')
   // Inspections avant départ correctes sur les derniers déplacements
   trips.slice(-12).forEach((t) => {
@@ -545,7 +553,8 @@ export function buildDemoState(now = new Date()): DemoState {
   })
   repairs.filter((r) => r.invoiced && (r.status === 'cloture' || r.status === 'reception')).forEach((r) => {
     const v = V(r.assetId)
-    expenses.push({ id: '', date: r.history[r.history.length - 1].date, assetId: r.assetId, orgId: v.ownerOrgId, category: 'Réparation', supplier: GARAGES.find((g) => g.id === r.garageId)?.name ?? '—', amount: r.invoiced ?? 0, status: r.status === 'cloture' ? 'valide' : 'attente', receipt: true, invoiceRef: r.invoiceRef ?? '—', description: r.description, repairId: r.id })
+    if (r.status !== 'cloture') return // une dépense de réparation naît à la réception des travaux
+    expenses.push({ id: '', date: r.history[r.history.length - 1].date, assetId: r.assetId, orgId: v.ownerOrgId, category: 'Réparation', supplier: GARAGES.find((g) => g.id === r.garageId)?.name ?? '—', amount: r.invoiced ?? 0, status: 'valide', receipt: true, invoiceRef: r.invoiceRef ?? '—', description: r.description, repairId: r.id, approvedBy: r.approvedBy })
   })
   expenses.sort((a, b) => a.date.localeCompare(b.date)).forEach((e, i) => (e.id = `DEP-${String(i + 1).padStart(5, '0')}`))
 
@@ -609,6 +618,9 @@ export function buildDemoState(now = new Date()): DemoState {
     exceptionalAccess: [],
   }
 }
+
+/** Deuxième responsable de la DRE-CN : il réceptionne les travaux que Mariam Sawadogo a autorisés (séparation des tâches). */
+export const RECEPTION_PROFILE = { role: 'beneficiaire' as Role, userId: 'U-015', orgId: 'ORG-EDU' }
 
 /** Les six profils de démonstration proposés sur la page d'entrée. */
 export const DEMO_PROFILES: { role: Role; userId: string; orgId?: string; garageId?: string }[] = [

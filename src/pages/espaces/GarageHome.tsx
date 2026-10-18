@@ -7,7 +7,9 @@ import { Button, Card, CardHeader, PageHeader } from '../../components/ui'
 import { RepairBadge } from '../../components/common'
 import { fcfa, fmtDate } from '../../lib/format'
 import { visibleRepairs } from '../../lib/access'
-import { garageName, repairOverrun } from '../../lib/selectors'
+import { garageName } from '../../lib/selectors'
+import { pendingSupplement } from '../../lib/workflow'
+import { TaskInbox } from '../../components/tasks'
 
 const BUCKETS: { key: string; title: string; hint: string; tone: string; test: (r: RepairOrder) => boolean }[] = [
   { key: 'rec', title: 'Véhicules à réceptionner', hint: 'Dossiers confiés, véhicule attendu', tone: 'border-t-blue-500', test: (r) => r.status === 'confie' },
@@ -15,7 +17,8 @@ const BUCKETS: { key: string; title: string; hint: string; tone: string; test: (
   { key: 'quote', title: 'Devis à préparer', hint: 'Diagnostic fait ou modification demandée', tone: 'border-t-indigo-500', test: (r) => (r.status === 'diagnostic' && !!r.diagnosis) || r.status === 'devis_recu' },
   { key: 'wait', title: 'Devis soumis', hint: 'En attente de la décision du responsable', tone: 'border-t-amber-500', test: (r) => r.status === 'validation' },
   { key: 'ok', title: 'Travaux autorisés', hint: 'Devis approuvé : à démarrer', tone: 'border-t-emerald-500', test: (r) => r.status === 'approuve' },
-  { key: 'run', title: 'Travaux en cours', hint: '', tone: 'border-t-indigo-500', test: (r) => r.status === 'en_cours' && !r.waitingParts },
+  { key: 'run', title: 'Travaux en cours', hint: '', tone: 'border-t-indigo-500', test: (r) => r.status === 'en_cours' && !r.waitingParts && !pendingSupplement(r) },
+  { key: 'sup', title: 'Supplément en attente d’accord', hint: 'Ne pas réaliser avant la décision', tone: 'border-t-amber-500', test: (r) => r.status === 'en_cours' && !!pendingSupplement(r) },
   { key: 'parts', title: 'En attente de pièces', hint: '', tone: 'border-t-amber-500', test: (r) => r.status === 'en_cours' && !!r.waitingParts },
   { key: 'done', title: 'Terminés, en attente de réception', hint: 'Facture transmise', tone: 'border-t-amber-500', test: (r) => r.status === 'reception' },
   { key: 'closed', title: 'Clôturés', hint: 'Réception validée', tone: 'border-t-slate-400', test: (r) => r.status === 'cloture' },
@@ -39,6 +42,7 @@ export default function GarageHome() {
           </Link>
         }
       />
+      <TaskInbox title="À faire par le garage" limit={5} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {BUCKETS.map((b) => {
           const list = mine.filter(b.test)
@@ -62,7 +66,7 @@ export default function GarageHome() {
                         {(r.quote !== undefined || r.invoiced !== undefined) && (
                           <div className="tnum mt-0.5 text-xs text-slate-600">
                             {r.invoiced !== undefined ? `Facturé ${fcfa(r.invoiced)}` : `Devis ${fcfa(r.quote ?? 0)}`}
-                            {repairOverrun(r) > 0 && <span className="font-medium text-red-600"> · dépassement {fcfa(repairOverrun(r))} à valider</span>}
+                            {pendingSupplement(r) && <span className="font-medium text-amber-700"> · supplément {fcfa(pendingSupplement(r)!.amount)} en attente</span>}
                           </div>
                         )}
                       </Link>

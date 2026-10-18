@@ -14,15 +14,18 @@ import type {
   OrgSettings,
   QuoteLine,
   RepairOrder,
+  Supplement,
   Role,
   RoleGrant,
   Session,
   User,
 } from '../data/types'
 import { DATA_VERSION, buildDemoState } from '../data/demoData'
-import { addDays, fcfa, num, todayIso } from '../lib/format'
+import { addDays, fcfa, fmtDate, num, todayIso } from '../lib/format'
 import { SEVERITY, STATUS_LABEL } from '../lib/selectors'
 import { ROLE_META, activeAffectation, canApproveQuote, canManageRepair, canReceiveWorks, isGarageOf, vehicleRights } from '../lib/access'
+import { costOrgId, departureBlockers, eligibleReceivers, licenceExpired, pendingSupplement, repairApprovers } from '../lib/workflow'
+import { INSPECTION_ITEMS } from '../data/types'
 
 const KEY = 'fleetwise-demo'
 
@@ -53,7 +56,8 @@ const OPEN = ['soumis', 'confie', 'diagnostic', 'devis_recu', 'validation', 'app
 const total = (lines: QuoteLine[], labor: number) => lines.reduce((t, l) => t + l.qty * l.unitPrice, 0) + labor
 
 export interface InspectionInput {
-  items: Record<InspectionItem, CheckValue>
+  /** Chaque point doit être contrôlé : un point non renseigné bloque l'enregistrement. */
+  items: Partial<Record<InspectionItem, CheckValue>>
   comment: string
   km: number
   fuelLevel?: string
@@ -104,6 +108,13 @@ function useDemoStore() {
   }
   /** Statut de service normal du véhicule (affecté s'il est mis à disposition). */
   const serviceStatus = (v: Asset): Asset['status'] => (v.holderOrgId ? 'affecte' : 'disponible')
+  /** Statut après une opération (fin de mission, réparation annulée…) : un blocage de sécurité n'est jamais effacé au passage. */
+  const releaseStatus = (v: Asset): Asset['status'] => (v.safetyHold ? 'immobilise' : serviceStatus(v))
+  const setHold = (d: DemoState, v: Asset, reason: string, incidentId?: string) => {
+    if (!v.safetyHold) audit(d, 'Interdiction de circulation (blocage de sécurité)', 'vehicule', v.id, { vehicleId: v.id, reason })
+    v.safetyHold = { reason, since: todayIso(), incidentId: incidentId ?? v.safetyHold?.incidentId }
+  }
+  const missing = (input: InspectionInput) => INSPECTION_ITEMS.filter((k) => !input.items[k])
   const hasBlocking = (d: DemoState, v: Asset, exceptRepair?: string) =>
     d.repairs.some((r) => r.assetId === v.id && r.id !== exceptRepair && OPEN.includes(r.status)) ||
     d.incidents.some((i) => i.assetId === v.id && i.status !== 'clos' && i.severity === 'grave' && !i.repairId)
@@ -179,24 +190,47 @@ function useDemoStore() {
     if (!v || !vehicleRights(s(), sess(), v).declareImmobilisation) return DENIED(sess()?.role)
     if (!reason.trim()) return ko('Le motif de l’immobilisation est obligatoire.')
     if (v.status === 'mission') return ko(`${id} est en mission : terminez le déplacement avant de l’immobiliser.`)
-    mutate((d) => setVehicleStatus(d, d.assets.find((a) => a.id === id)!, 'immobilise', reason.trim()))
+    mutate((d) => {
+      const x = d.assets.find((a) => a.id === id)!
+      setHold(d, x, reason.trim())
+      if (x.status !== 'maintenance') setVehicleStatus(d, x, 'immobilise', reason.trim())
+    })
     return ok(`${id} déclaré immobilisé`)
   }
 
-  const liftImmobilisation = (id: string): Result => {
+  /** Remise en service : résolution écrite, contrôle des six points et clôture explicite des incidents graves. */
+  const liftImmobilisation = (id: string, input: { resolution: string; inspection: InspectionInput; closeIncidentIds: string[] }): Result => {
     const v = veh(id)
-    if (!v || !vehicleRights(s(), sess(), v).declareImmobilisation) return DENIED(sess()?.role)
-    if (v.status !== 'immobilise') return ko('Le véhicule n’est pas immobilisé.')
-    if (s().repairs.some((r) => r.assetId === id && OPEN.includes(r.status))) return ko('Une réparation est encore ouverte sur ce véhicule.')
+    const se = sess()
+    if (!v || !vehicleRights(s(), se, v).declareImmobilisation) return DENIED(se?.role)
+    if (v.status !== 'immobilise' && !v.safetyHold) return ko('Le véhicule n’est pas immobilisé.')
+    const open = s().repairs.find((r) => r.assetId === id && OPEN.includes(r.status))
+    if (open) return ko(`La réparation ${open.id} est encore ouverte : la remise en service se fait à sa réception.`)
+    if (input.resolution.trim().length < 10) return ko('Décrivez précisément la résolution (10 caractères minimum) : elle est conservée dans le journal.')
+    const miss = missing(input.inspection)
+    if (miss.length) return ko(`Contrôle de remise en service incomplet : ${miss.length} point(s) non renseigné(s).`)
+    if (Object.values(input.inspection.items).includes('critique')) return ko('Le contrôle de remise en service relève un défaut critique : le véhicule reste immobilisé.')
+    if (!(input.inspection.km >= v.mileage)) return ko(`Le kilométrage relevé doit être au moins égal au kilométrage connu (${num(v.mileage)} km).`)
+    const graves = s().incidents.filter((i) => i.assetId === id && i.status !== 'clos' && i.severity === 'grave')
+    const left = graves.find((i) => !input.closeIncidentIds.includes(i.id))
+    if (left) return ko(`L’incident grave ${left.id} reste ouvert : confirmez sa résolution pour remettre le véhicule en service.`)
     mutate((d) => {
       const x = d.assets.find((a) => a.id === id)!
-      setVehicleStatus(d, x, serviceStatus(x), 'Levée de l’immobilisation')
-      d.incidents.filter((i) => i.assetId === id && i.status !== 'clos').forEach((i) => {
+      const { id: insId } = recordInspection(d, id, 'remise_service', input.inspection)
+      audit(d, 'Contrôle de remise en service enregistré', 'inspection', insId, { vehicleId: id, reason: input.resolution.trim() })
+      d.incidents.filter((i) => input.closeIncidentIds.includes(i.id) && i.status !== 'clos').forEach((i) => {
         i.status = 'clos'
-        i.history.push({ date: todayIso(), label: 'Incident clos à la remise en service', by: me()?.name ?? '—' })
+        i.history.push({ date: todayIso(), label: `Incident clos — résolution : ${input.resolution.trim()}`, by: me()?.name ?? '—' })
+        audit(d, 'Incident clos (résolution documentée)', 'incident', i.id, { vehicleId: id, reason: input.resolution.trim() })
       })
+      const before = x.safetyHold?.reason
+      x.safetyHold = undefined
+      x.mileage = input.inspection.km
+      x.mileageUpdatedAt = todayIso()
+      setVehicleStatus(d, x, serviceStatus(x), `Remise en service — ${input.resolution.trim()}`)
+      audit(d, 'Interdiction de circulation levée', 'vehicule', id, { vehicleId: id, before, after: 'Autorisé à circuler', reason: input.resolution.trim() })
     })
-    return ok(`${id} remis en service`)
+    return ok(`${id} remis en service — résolution, contrôle et clôture des incidents tracés dans le journal`)
   }
 
   const exitFleet = (id: string, reason: string): Result => {
@@ -221,6 +255,8 @@ function useDemoStore() {
     const opOrg = v.holderOrgId ?? v.ownerOrgId
     const bad = driverIds.find((id) => !s().users.find((u) => u.id === id)?.roles.some((r) => r.role === 'chauffeur' && r.orgId === opOrg))
     if (bad) return ko('Seuls les chauffeurs de l’organisation exploitante peuvent être autorisés.')
+    const expired = driverIds.map((id) => s().users.find((u) => u.id === id)).find((u) => !v.authorizedDriverIds.includes(u!.id) && licenceExpired(u))
+    if (expired) return ko(`Le permis de ${expired.name} a expiré le ${fmtDate(expired.licence!.expires)} : autorisation impossible tant qu’il n’est pas renouvelé.`)
     mutate((d) => {
       const x = d.assets.find((a) => a.id === vehicleId)!
       const name = (id: string) => d.users.find((u) => u.id === id)?.name
@@ -246,7 +282,7 @@ function useDemoStore() {
   }
 
   // ---------- Affectations ----------
-  const proposeAffectation = (input: { vehicleId: string; beneficiaryOrgId: string; start: string; end?: string; conditions: string; delegationMax: number; receptionBy: Affectation['receptionBy'] }): Result => {
+  const proposeAffectation = (input: { vehicleId: string; beneficiaryOrgId: string; start: string; end?: string; conditions: string; delegationMax: number; receptionBy: Affectation['receptionBy']; costBearer: Affectation['costBearer'] }): Result => {
     const v = veh(input.vehicleId)
     const se = sess()
     if (!v || !vehicleRights(s(), se, v).proposeAffectation) return v && se?.role === 'proprietaire' && v.ownerOrgId === se.orgId ? ko(v.holderOrgId ? `${v.id} est déjà affecté à ${orgShort(v.holderOrgId)}.` : `Une proposition est déjà en attente sur ${v.id}.`) : DENIED(se?.role)
@@ -259,7 +295,7 @@ function useDemoStore() {
     const id = seq('AFF', s().affectations)
     mutate((d) => {
       d.affectations.push({ id, ...input, ownerOrgId: v.ownerOrgId, status: 'proposee', proposedBy: se!.userId, proposedAt: todayIso() })
-      audit(d, `Affectation proposée à ${orgShort(input.beneficiaryOrgId)}`, 'affectation', id, { vehicleId: v.id, after: `Du ${input.start.slice(0, 10)}${input.end ? ` au ${input.end.slice(0, 10)}` : ''} — délégation ${fcfa(input.delegationMax)}` })
+      audit(d, `Affectation proposée à ${orgShort(input.beneficiaryOrgId)}`, 'affectation', id, { vehicleId: v.id, after: `Du ${fmtDate(input.start)}${input.end ? ` au ${fmtDate(input.end)}` : ''} — délégation ${fcfa(input.delegationMax)} — réparations payées par le ${input.costBearer === 'beneficiaire' ? 'bénéficiaire' : 'propriétaire'}` })
     })
     return ok(`Proposition ${id} envoyée à ${orgShort(input.beneficiaryOrgId)} — en attente d’acceptation`, id)
   }
@@ -296,36 +332,46 @@ function useDemoStore() {
     return ok(accept ? `Affectation ${id} acceptée — réalisez l’état des lieux de remise` : `Affectation ${id} refusée`)
   }
 
-  const recordInspection = (d: DemoState, vehicleId: string, kind: 'depart' | 'remise' | 'restitution', input: InspectionInput, affectationId?: string) => {
+  const recordInspection = (d: DemoState, vehicleId: string, kind: 'depart' | 'remise' | 'restitution' | 'remise_service', input: InspectionInput, affectationId?: string) => {
     const id = seq('INS', d.inspections)
     const critical = Object.values(input.items).includes('critique')
-    d.inspections.push({ id, vehicleId, userId: d.session!.userId, orgId: d.session!.orgId, date: todayIso(), kind, km: input.km, fuelLevel: input.fuelLevel, items: input.items, comment: input.comment, photo: input.photo, critical, affectationId })
+    d.inspections.push({ id, vehicleId, userId: d.session!.userId, orgId: d.session!.orgId, date: todayIso(), kind, km: input.km, fuelLevel: input.fuelLevel, items: input.items as Record<InspectionItem, CheckValue>, comment: input.comment, photo: input.photo, critical, affectationId })
     return { id, critical }
   }
 
-  const handover = (affId: string, input: InspectionInput): Result => {
+  const handover = (affId: string, input: InspectionInput, localManagerId?: string): Result => {
     const a = s().affectations.find((x) => x.id === affId)
     const se = sess()
     if (!a || se?.role !== 'beneficiaire' || a.beneficiaryOrgId !== se.orgId) return DENIED(se?.role)
     if (a.status !== 'acceptee') return ko('L’état des lieux de remise suit l’acceptation de l’affectation.')
+    if (a.start.slice(0, 10) > todayIso().slice(0, 10)) return ko(`L’affectation commence le ${fmtDate(a.start)} : la remise du véhicule se fera à cette date, pas avant.`)
     const v = veh(a.vehicleId)!
+    if (v.status === 'mission') return ko(`${v.id} est encore en mission chez le propriétaire : attendez son retour.`)
+    const miss = missing(input)
+    if (miss.length) return ko(`État des lieux incomplet : ${miss.length} point(s) non contrôlé(s).`)
     if (!(input.km >= v.mileage)) return ko(`Le kilométrage relevé doit être au moins égal au kilométrage connu (${num(v.mileage)} km).`)
+    const manager = localManagerId ?? se.userId
+    if (!s().users.some((u) => u.id === manager && u.roles.some((g) => g.role === 'beneficiaire' && g.orgId === se.orgId))) return ko('Le responsable local doit être un responsable de votre organisation.')
     mutate((d) => {
       const { id, critical } = recordInspection(d, a.vehicleId, 'remise', input, affId)
       const x = d.affectations.find((y) => y.id === affId)!
       const vv = d.assets.find((y) => y.id === a.vehicleId)!
       x.status = 'active'
       x.handoverInspectionId = id
-      x.localManagerId = se.userId
+      x.localManagerId = manager
       vv.holderOrgId = a.beneficiaryOrgId
       vv.affectationId = affId
-      vv.localManagerId = se.userId
+      vv.localManagerId = manager
+      // Les chauffeurs du propriétaire perdent l'autorisation : seule l'organisation bénéficiaire exploite le véhicule
+      vv.authorizedDriverIds.forEach((uid) => audit(d, `Autorisation retirée à la remise : ${d.users.find((u) => u.id === uid)?.name}`, 'vehicule', vv.id, { vehicleId: vv.id }))
       vv.authorizedDriverIds = []
+      audit(d, `Responsable local désigné : ${d.users.find((u) => u.id === manager)?.name}`, 'affectation', affId, { vehicleId: vv.id })
       vv.mileage = input.km
       vv.mileageUpdatedAt = todayIso()
       vv.site = `${d.organizations.find((o) => o.id === a.beneficiaryOrgId)?.city} — ${d.organizations.find((o) => o.id === a.beneficiaryOrgId)?.short}`
       d.documents.push({ id: seq('DOC', d.documents), assetId: a.vehicleId, type: 'État des lieux', issued: todayIso() })
       audit(d, `État des lieux de remise enregistré — affectation active${critical ? ' (défaut critique signalé)' : ''}`, 'inspection', id, { vehicleId: a.vehicleId })
+      if (critical) setHold(d, vv, 'Défaut critique à l’état des lieux de remise')
       setVehicleStatus(d, vv, critical ? 'immobilise' : 'affecte', critical ? 'Défaut critique à l’état des lieux de remise' : `Affecté à ${d.organizations.find((o) => o.id === a.beneficiaryOrgId)?.short}`)
     })
     return ok(`Affectation ${affId} active : désignez maintenant le chauffeur autorisé`)
@@ -354,6 +400,10 @@ function useDemoStore() {
     if (a.status !== 'restitution') return ko('Demandez d’abord la restitution.')
     const v = veh(a.vehicleId)!
     if (v.status === 'mission') return ko(`${v.id} est en mission : le déplacement doit être terminé avant la restitution.`)
+    const openRep = s().repairs.find((r) => r.assetId === v.id && OPEN.includes(r.status))
+    if (openRep) return ko(`La réparation ${openRep.id} est encore ouverte : clôturez-la (ou annulez-la) avant la restitution, sinon le dossier n’aurait plus de responsable.`)
+    const miss = missing(input)
+    if (miss.length) return ko(`État des lieux incomplet : ${miss.length} point(s) non contrôlé(s).`)
     if (!(input.km >= v.mileage)) return ko(`Le kilométrage relevé doit être au moins égal au kilométrage connu (${num(v.mileage)} km).`)
     mutate((d) => {
       const { id, critical } = recordInspection(d, a.vehicleId, 'restitution', input, affId)
@@ -372,6 +422,7 @@ function useDemoStore() {
       vv.site = `Retour — ${d.organizations.find((o) => o.id === vv.ownerOrgId)?.short}`
       d.documents.push({ id: seq('DOC', d.documents), assetId: a.vehicleId, type: 'État des lieux', issued: todayIso() })
       audit(d, 'État des lieux de restitution enregistré — affectation clôturée (historique conservé)', 'affectation', affId, { vehicleId: a.vehicleId })
+      if (critical) setHold(d, vv, 'Défaut critique à la restitution')
       if (vv.status === 'affecte' || critical) setVehicleStatus(d, vv, critical ? 'immobilise' : 'disponible', critical ? 'Défaut critique à la restitution' : 'Restitué au propriétaire')
     })
     return ok(`Véhicule restitué à ${orgShort(a.ownerOrgId)} — affectation clôturée`)
@@ -382,6 +433,8 @@ function useDemoStore() {
     const v = veh(vehicleId)
     const se = sess()
     if (!v || !vehicleRights(s(), se, v).drive) return ko('Vous n’êtes pas autorisé sur ce véhicule.')
+    const miss = missing(input)
+    if (miss.length) return ko(`Contrôlez les ${INSPECTION_ITEMS.length} points : ${miss.length} non renseigné(s).`)
     if (!(input.km >= v.mileage)) return ko(`Le kilométrage relevé doit être au moins égal au kilométrage connu (${num(v.mileage)} km).`)
     const critical = Object.values(input.items).includes('critique')
     const defects = Object.entries(input.items).filter(([, x]) => x !== 'ok').map(([k]) => k)
@@ -397,6 +450,7 @@ function useDemoStore() {
         const incId = seq('INC', d.incidents)
         d.incidents.unshift({ id: incId, assetId: vehicleId, orgId: vv.holderOrgId ?? vv.ownerOrgId, declaredBy: se!.userId, date: todayIso(), place: 'Inspection avant départ', type: 'Défaut à l’inspection', description: `Défaut critique : ${defects.join(', ')}. ${input.comment}`.trim(), severity: 'grave', status: 'ouvert', cost: 0, photo: input.photo, history: [{ date: todayIso(), label: 'Défaut critique signalé à l’inspection', by: me()?.name ?? '—' }] })
         audit(d, 'Incident créé automatiquement (défaut critique)', 'incident', incId, { vehicleId, orgId: vv.holderOrgId ?? vv.ownerOrgId })
+        setHold(d, vv, `Défaut critique à l’inspection avant départ (${defects.join(', ')})`, incId)
         setVehicleStatus(d, vv, 'immobilise', `Défaut critique à l’inspection avant départ (${defects.join(', ')})`)
       }
     })
@@ -412,10 +466,8 @@ function useDemoStore() {
     const v = veh(input.vehicleId)
     const se = sess()
     if (!v || se?.role !== 'chauffeur') return DENIED(se?.role)
-    if (!v.authorizedDriverIds.includes(se.userId)) return ko(`Vous n’êtes pas autorisé à conduire ${v.id}.`)
-    if (v.status === 'immobilise' || v.status === 'sorti') return ko(`${v.id} est ${v.status === 'sorti' ? 'sorti du parc' : 'immobilisé'} : aucun départ possible.`)
-    if (v.status === 'maintenance') return ko(`${v.id} est en maintenance : aucun départ possible.`)
-    if (v.status === 'mission' || s().trips.some((t) => t.vehicleId === v.id && t.status === 'en_cours')) return ko(`${v.id} est déjà en mission.`)
+    const blockers = departureBlockers(s(), v, se.userId)
+    if (blockers.length) return ko(`Départ impossible — ${blockers[0]}`)
     if (s().trips.some((t) => t.driverId === se.userId && t.status === 'en_cours')) return ko('Vous avez déjà un déplacement en cours : terminez-le avant d’en démarrer un autre.')
     if (!input.destination.trim() || !input.reason.trim()) return ko('La destination et le motif sont obligatoires.')
     if (!(input.kmStart >= v.mileage)) return ko(`Le kilométrage au départ doit être au moins égal au kilométrage connu (${num(v.mileage)} km).`)
@@ -450,9 +502,9 @@ function useDemoStore() {
       vv.mileage = Math.max(vv.mileage, kmEnd)
       vv.mileageUpdatedAt = todayIso()
       audit(d, `Retour — ${x.destination} (${num(kmEnd - x.kmStart)} km parcourus)`, 'deplacement', tripId, { vehicleId: t.vehicleId, orgId: x.orgId, before: `${x.kmStart} km`, after: `${kmEnd} km` })
-      if (vv.status === 'mission') setVehicleStatus(d, vv, serviceStatus(vv), 'Fin de déplacement')
+      if (vv.status === 'mission') setVehicleStatus(d, vv, releaseStatus(vv), vv.safetyHold ? `Fin de déplacement — interdit de circulation : ${vv.safetyHold.reason}` : 'Fin de déplacement')
     })
-    return ok(`Déplacement terminé : ${num(kmEnd - t.kmStart)} km parcourus`)
+    return ok(`Déplacement terminé : ${num(kmEnd - t.kmStart)} km parcourus${veh(t.vehicleId)?.safetyHold ? ' — le véhicule reste interdit de circulation' : ''}`)
   }
 
   const correctTrip = (tripId: string, kmEnd: number, reason: string): Result => {
@@ -486,12 +538,17 @@ function useDemoStore() {
       d.incidents.unshift({ id, assetId: v.id, orgId: opOrg, declaredBy: se!.userId, date: todayIso(), place: input.place.trim() || 'Non précisé', type: input.type, description: input.description.trim(), severity: input.severity, status: 'ouvert', cost: 0, photo: input.photo, tripId: input.tripId, repairId: needsRepair ? repairId : undefined, history: [{ date: todayIso(), label: `${input.type} déclaré${input.photo ? ' avec photo' : ''}`, by: u.name }] })
       audit(d, `${input.type} déclaré${input.type === 'Panne' ? 'e' : ''} — gravité ${input.severity}`, 'incident', id, { vehicleId: v.id, orgId: opOrg })
       if (needsRepair) {
-        d.repairs.unshift({ id: repairId, assetId: v.id, orgId: opOrg, date: todayIso(), requestedBy: se!.userId, declarant: u.name, description: input.description.trim(), urgency: input.severity === 'grave' ? 'critique' : input.severity === 'moderee' ? 'haute' : 'normale', incidentId: id, status: 'soumis', estimate: 0, quoteLines: [], labor: 0, delayDays: 0, usedParts: [], history: [{ date: todayIso(), label: `Demande de réparation créée depuis l’incident ${id}`, by: u.name }] })
+        d.repairs.unshift({ id: repairId, assetId: v.id, orgId: opOrg, date: todayIso(), requestedBy: se!.userId, declarant: u.name, description: input.description.trim(), urgency: input.severity === 'grave' ? 'critique' : input.severity === 'moderee' ? 'haute' : 'normale', incidentId: id, status: 'soumis', estimate: 0, quoteLines: [], labor: 0, delayDays: 0, usedParts: [], supplements: [], history: [{ date: todayIso(), label: `Demande de réparation créée depuis l’incident ${id}`, by: u.name }] })
         audit(d, `Demande de réparation créée (incident ${id})`, 'reparation', repairId, { vehicleId: v.id, orgId: opOrg })
       }
-      if (input.severity === 'grave' && vv.status !== 'mission') setVehicleStatus(d, vv, 'immobilise', `${input.type} grave déclaré`)
+      if (input.severity === 'grave') {
+        // Le blocage de sécurité est posé immédiatement, même en mission : la fin du déplacement ne l'effacera pas
+        setHold(d, vv, `${input.type} grave déclaré${input.type === 'Panne' ? 'e' : ''}`, id)
+        if (vv.status !== 'mission' && vv.status !== 'maintenance') setVehicleStatus(d, vv, 'immobilise', `${input.type} grave déclaré`)
+      }
     })
-    return ok(needsRepair ? `Incident ${id} déclaré — demande de réparation ${repairId} transmise au responsable` : `Incident ${id} déclaré`, id)
+    const graveMsg = input.severity === 'grave' ? (v.status === 'mission' ? ' — véhicule interdit de circulation : rentrez prudemment, aucun nouveau départ ne sera possible' : ' — véhicule immobilisé') : needsRepair ? ' — tout nouveau départ est bloqué jusqu’à la prise en charge' : ''
+    return ok(needsRepair ? `Incident ${id} déclaré — demande de réparation ${repairId} transmise au responsable${graveMsg}` : `Incident ${id} déclaré${graveMsg}`, id)
   }
 
   const setIncidentStatus = (id: string, status: Incident['status'], note?: string): Result => {
@@ -499,6 +556,8 @@ function useDemoStore() {
     const se = sess()
     const v = i && veh(i.assetId)
     if (!i || !v || !vehicleRights(s(), se, v).manageOps) return DENIED(se?.role)
+    if (status === 'clos' && v.safetyHold?.incidentId === id) return ko('Cet incident immobilise le véhicule : il se clôt par la remise en service documentée (fiche du véhicule) ou par la réception de la réparation.')
+    if (status === 'clos' && !note?.trim()) return ko('Indiquez la résolution de l’incident.')
     mutate((d) => {
       const x = d.incidents.find((y) => y.id === id)!
       audit(d, status === 'clos' ? 'Incident clos' : status === 'en_traitement' ? 'Incident pris en charge' : 'Incident rouvert', 'incident', id, { vehicleId: i.assetId, before: x.status, after: status, reason: note })
@@ -524,7 +583,7 @@ function useDemoStore() {
     if (!description.trim()) return ko('Décrivez la panne ou le besoin.')
     const id = `OR-${new Date().getUTCFullYear()}-${String(s().repairs.reduce((m, r) => Math.max(m, Number(r.id.split('-')[2]) || 0), 0) + 1).padStart(3, '0')}`
     mutate((d) => {
-      d.repairs.unshift({ id, assetId: vehicleId, orgId: v.holderOrgId ?? v.ownerOrgId, date: todayIso(), requestedBy: se!.userId, declarant: me()?.name ?? '—', description: description.trim(), urgency, status: 'soumis', estimate: 0, quoteLines: [], labor: 0, delayDays: 0, usedParts: [], history: [{ date: todayIso(), label: 'Demande de réparation créée', by: me()?.name ?? '—' }] })
+      d.repairs.unshift({ id, assetId: vehicleId, orgId: v.holderOrgId ?? v.ownerOrgId, date: todayIso(), requestedBy: se!.userId, declarant: me()?.name ?? '—', description: description.trim(), urgency, status: 'soumis', estimate: 0, quoteLines: [], labor: 0, delayDays: 0, usedParts: [], supplements: [], history: [{ date: todayIso(), label: 'Demande de réparation créée', by: me()?.name ?? '—' }] })
       audit(d, 'Demande de réparation créée', 'reparation', id, { vehicleId })
     })
     return ok(`Demande ${id} créée — confiez-la à un garage autorisé`, id)
@@ -564,7 +623,7 @@ function useDemoStore() {
       const x = repairStep(d, repairId, `Dossier annulé — ${reason.trim()}`, 'reparation', { reason: reason.trim() })
       x.status = 'annule'
       const vv = d.assets.find((y) => y.id === r.assetId)!
-      if (vv.status === 'maintenance' && !hasBlocking(d, vv, repairId)) setVehicleStatus(d, vv, serviceStatus(vv), 'Réparation annulée')
+      if (vv.status === 'maintenance' && !hasBlocking(d, vv, repairId)) setVehicleStatus(d, vv, releaseStatus(vv), 'Réparation annulée')
     })
     return ok(`Dossier ${repairId} annulé`)
   }
@@ -573,10 +632,13 @@ function useDemoStore() {
     const r = repair(repairId)
     if (!r || !isGarageOf(sess(), r)) return DENIED(sess()?.role)
     if (r.status !== 'confie') return ko('Le véhicule a déjà été réceptionné.')
+    if (veh(r.assetId)?.status === 'mission') return ko('Le véhicule est encore en mission : il doit d’abord rentrer avant d’être réceptionné au garage.')
     mutate((d) => {
       const x = repairStep(d, repairId, 'Véhicule réceptionné par le garage')
       x.status = 'diagnostic'
       x.receivedAt = todayIso()
+      const vv = d.assets.find((y) => y.id === r.assetId)!
+      if (vv.status !== 'immobilise' && vv.status !== 'maintenance') setVehicleStatus(d, vv, 'maintenance', `Au garage : ${d.garages.find((g) => g.id === r.garageId)?.name}`)
     })
     return ok('Réception du véhicule enregistrée — diagnostic à réaliser')
   }
@@ -650,7 +712,7 @@ function useDemoStore() {
       x.status = changeOnly ? 'devis_recu' : 'refuse'
       if (!changeOnly) {
         const vv = d.assets.find((y) => y.id === r.assetId)!
-        if (vv.status === 'maintenance' && !hasBlocking(d, vv, repairId)) setVehicleStatus(d, vv, serviceStatus(vv), 'Devis refusé, véhicule rendu')
+        if (vv.status === 'maintenance' && !hasBlocking(d, vv, repairId)) setVehicleStatus(d, vv, releaseStatus(vv), 'Devis refusé, véhicule rendu')
       }
     })
     return ok(changeOnly ? 'Demande de modification transmise au garage' : `Devis ${repairId} refusé`)
@@ -690,35 +752,60 @@ function useDemoStore() {
     return ok('Difficulté transmise au responsable du véhicule')
   }
 
+  /** Travaux supplémentaires découverts en cours d'intervention : le garage demande l'accord AVANT de les réaliser. */
+  const garageRequestSupplement = (repairId: string, input: { lines: QuoteLine[]; labor: number; reason: string }): Result => {
+    const r = repair(repairId)
+    if (!r || !isGarageOf(sess(), r)) return DENIED(sess()?.role)
+    if (r.status !== 'en_cours') return ko('Un supplément se demande pendant les travaux, après l’approbation du devis.')
+    if (pendingSupplement(r)) return ko('Une demande de supplément est déjà en attente de décision.')
+    if (input.reason.trim().length < 10) return ko('Justifiez le supplément (constat, risque si non réalisé) : 10 caractères minimum.')
+    const lines = input.lines.filter((l) => l.label.trim() && l.qty > 0 && l.unitPrice >= 0)
+    const amount = total(lines, input.labor)
+    if (!(amount > 0)) return ko('Le supplément doit comporter au moins une pièce ou de la main-d’œuvre chiffrée.')
+    mutate((d) => {
+      const x = repairStep(d, repairId, `Supplément demandé avant travaux (${fcfa(amount)}) — ${input.reason.trim()}`, 'devis', { after: fcfa(amount), reason: input.reason.trim() })
+      const sup: Supplement = { id: `SUP-${x.supplements.length + 1}`, lines: input.labor > 0 ? [...lines, { ref: 'MO', label: 'Main-d’œuvre supplémentaire', qty: 1, unitPrice: input.labor }] : lines, amount, reason: input.reason.trim(), status: 'demande', requestedAt: todayIso() }
+      x.supplements.push(sup)
+    })
+    return ok(`Supplément de ${fcfa(amount)} transmis pour décision — ne réalisez pas ces travaux avant l’accord`)
+  }
+
+  const decideSupplement = (repairId: string, accept: boolean, reason: string): Result => {
+    const r = repair(repairId)
+    const se = sess()
+    if (!r) return ko('Dossier introuvable')
+    if (se?.role === 'garage') return ko('Le garage ne peut pas autoriser son propre supplément.')
+    const sup = pendingSupplement(r)
+    if (!sup) return ko('Aucun supplément en attente.')
+    const newTotal = (r.approved ?? 0) + sup.amount
+    const isOwner = se?.role === 'proprietaire' && veh(r.assetId)?.ownerOrgId === se.orgId
+    if (accept && !canApproveQuote(s(), se, r, newTotal)) return se?.role === 'beneficiaire' ? ko(`Le nouveau total (${fcfa(newTotal)}) dépasse votre délégation : l’autorisation revient au propriétaire.`) : DENIED(se?.role)
+    if (!accept && !canApproveQuote(s(), se, r, 0) && !isOwner) return DENIED(se?.role)
+    if (!accept && !reason.trim()) return ko('Indiquez le motif du refus : il est transmis au garage.')
+    mutate((d) => {
+      const x = repairStep(d, repairId, accept ? `Supplément autorisé (${fcfa(sup.amount)}) — montant autorisé porté à ${fcfa(newTotal)}` : `Supplément refusé (${fcfa(sup.amount)}) — ${reason.trim()}`, 'devis', { before: fcfa(r.approved ?? 0), after: accept ? fcfa(newTotal) : fcfa(r.approved ?? 0), reason: reason.trim() || undefined })
+      const y = x.supplements.find((z) => z.id === sup.id)!
+      Object.assign(y, { status: accept ? 'autorise' : 'refuse', decidedBy: se!.userId, decidedAt: todayIso(), decisionReason: reason.trim() || undefined })
+      if (accept) x.approved = newTotal
+    })
+    return ok(accept ? `Supplément autorisé : le garage peut réaliser ces travaux (total autorisé ${fcfa(newTotal)})` : 'Supplément refusé : le garage termine les seuls travaux approuvés')
+  }
+
   const garageComplete = (repairId: string, input: { workDone: string; usedParts: QuoteLine[]; invoiced: number; invoiceRef: string; invoiceFile?: string }): Result => {
     const r = repair(repairId)
     if (!r || !isGarageOf(sess(), r)) return DENIED(sess()?.role)
     if (r.status !== 'en_cours') return ko('Les travaux doivent être en cours.')
+    if (pendingSupplement(r)) return ko('Un supplément attend la décision du responsable : attendez l’accord ou le refus avant de clôturer les travaux.')
     if (!input.workDone.trim()) return ko('Décrivez les travaux réalisés.')
     if (!(input.invoiced > 0)) return ko('Saisissez le montant de la facture.')
     if (!input.invoiceRef.trim()) return ko('Indiquez la référence de la facture.')
     const over = input.invoiced - (r.approved ?? 0)
+    if (over > 0) return ko(`La facture (${fcfa(input.invoiced)}) dépasse de ${fcfa(over)} le montant autorisé (${fcfa(r.approved ?? 0)}). Aucun travail n’est payé sans accord préalable : demandez un supplément avant de facturer.`)
     mutate((d) => {
-      const x = repairStep(d, repairId, over > 0 ? `Travaux terminés — facture ${fcfa(input.invoiced)} supérieure au devis approuvé de ${fcfa(over)}` : `Travaux terminés, facture enregistrée (${fcfa(input.invoiced)})`, 'facture', { after: fcfa(input.invoiced) })
-      Object.assign(x, { workDone: input.workDone.trim(), usedParts: input.usedParts.filter((l) => l.label.trim()), invoiced: input.invoiced, invoiceRef: input.invoiceRef.trim(), invoiceFile: input.invoiceFile, status: 'reception', waitingParts: false, extraRequested: over > 0 })
+      const x = repairStep(d, repairId, `Travaux terminés, facture enregistrée (${fcfa(input.invoiced)})`, 'facture', { after: fcfa(input.invoiced) })
+      Object.assign(x, { workDone: input.workDone.trim(), usedParts: input.usedParts.filter((l) => l.label.trim()), invoiced: input.invoiced, invoiceRef: input.invoiceRef.trim(), invoiceFile: input.invoiceFile, status: 'reception', waitingParts: false })
     })
-    return ok(over > 0 ? `Facture transmise : dépassement de ${fcfa(over)}, une validation complémentaire est demandée` : 'Travaux terminés — véhicule transmis pour réception')
-  }
-
-  const approveExtra = (repairId: string): Result => {
-    const r = repair(repairId)
-    const se = sess()
-    if (!r) return ko('Dossier introuvable')
-    if (se?.role === 'garage') return ko('Le garage ne peut pas valider son propre dépassement.')
-    if (!canApproveQuote(s(), se, r, r.invoiced ?? 0)) return se?.role === 'beneficiaire' ? ko('Le montant facturé dépasse votre délégation : la validation revient au propriétaire.') : DENIED(se?.role)
-    const over = (r.invoiced ?? 0) - (r.approved ?? 0)
-    if (r.status !== 'reception' || over <= 0) return ko('Aucun dépassement à valider.')
-    mutate((d) => {
-      const x = repairStep(d, repairId, `Dépassement de ${fcfa(over)} validé — montant autorisé porté à ${fcfa(r.invoiced ?? 0)}`, 'facture', { before: fcfa(r.approved ?? 0), after: fcfa(r.invoiced ?? 0) })
-      x.approved = r.invoiced
-      x.extraRequested = false
-    })
-    return ok(`Dépassement de ${fcfa(over)} validé`)
+    return ok('Travaux terminés — facture transmise pour la réception')
   }
 
   const contestInvoice = (repairId: string, reason: string): Result => {
@@ -742,13 +829,19 @@ function useDemoStore() {
     if (!canReceiveWorks(s(), se, r)) return DENIED(se?.role)
     if (r.status !== 'reception') return ko('Les travaux ne sont pas terminés.')
     const over = (r.invoiced ?? 0) - (r.approved ?? 0)
-    if (over > 0) return ko(`Écart non résolu de ${fcfa(over)} entre la facture et le montant approuvé : validez ou contestez le dépassement avant la réception.`)
+    if (over > 0) return ko(`Écart non résolu de ${fcfa(over)} entre la facture et le montant autorisé : contestez la facture.`)
+    if (repairApprovers(r).includes(se!.userId)) {
+      const others = eligibleReceivers(s(), r).map((u) => u.name)
+      return ko(`Séparation des tâches : vous avez autorisé la dépense de ce dossier, vous ne pouvez pas attester le service fait.${others.length ? ` Réception possible par : ${others.join(', ')}.` : ' Aucune autre personne habilitée : demandez à l’administrateur d’en désigner une.'}`)
+    }
+    const payer = costOrgId(s(), r)
     let back = false
     mutate((d) => {
-      const x = repairStep(d, repairId, 'Travaux réceptionnés — dossier clôturé')
+      const x = repairStep(d, repairId, `Travaux réceptionnés (service fait) — dossier clôturé, dépense imputée à ${orgShort(payer)}`)
       x.status = 'cloture'
+      x.receivedBy = se!.userId
       const vv = d.assets.find((y) => y.id === r.assetId)!
-      d.expenses.push({ id: seq('DEP', d.expenses, 5), date: todayIso(), assetId: r.assetId, orgId: vv.ownerOrgId, category: 'Réparation', supplier: d.garages.find((g) => g.id === r.garageId)?.name ?? '—', amount: r.invoiced ?? 0, status: 'valide', receipt: !!r.invoiceRef, invoiceRef: r.invoiceRef ?? '—', description: r.description, repairId })
+      d.expenses.push({ id: seq('DEP', d.expenses, 5), date: todayIso(), assetId: r.assetId, orgId: payer, category: 'Réparation', supplier: d.garages.find((g) => g.id === r.garageId)?.name ?? '—', amount: r.invoiced ?? 0, status: 'valide', receipt: !!r.invoiceRef, invoiceRef: r.invoiceRef ?? '—', description: r.description, repairId, approvedBy: r.approvedBy, receivedBy: se!.userId })
       d.documents.push({ id: seq('DOC', d.documents), assetId: r.assetId, type: 'Facture de réparation', issued: todayIso(), ownerOnly: true })
       const inc = d.incidents.find((i) => i.id === r.incidentId)
       if (inc && inc.status !== 'clos') {
@@ -757,26 +850,37 @@ function useDemoStore() {
         inc.history.push({ date: todayIso(), label: `Clos après réparation ${repairId}`, by: me()?.name ?? '—' })
       }
       vv.lastServiceDate = todayIso()
+      // La réception contradictoire de la réparation de l'incident en cause vaut remise en service documentée
+      if (vv.safetyHold && (!vv.safetyHold.incidentId || vv.safetyHold.incidentId === r.incidentId)) {
+        audit(d, 'Interdiction de circulation levée à la réception des travaux', 'vehicule', vv.id, { vehicleId: vv.id, before: vv.safetyHold.reason, after: 'Autorisé à circuler', reason: `Réparation ${repairId} réceptionnée` })
+        vv.safetyHold = undefined
+      }
       if ((vv.status === 'maintenance' || vv.status === 'immobilise') && !hasBlocking(d, vv, repairId)) {
-        setVehicleStatus(d, vv, serviceStatus(vv), `Remis en service après la réparation ${repairId}`)
-        back = true
+        setVehicleStatus(d, vv, releaseStatus(vv), `Remis en service après la réparation ${repairId}`)
+        back = vv.status !== 'immobilise'
       }
     })
-    return ok(back ? `Dossier ${repairId} clôturé — ${r.assetId} remis en service` : `Dossier ${repairId} clôturé (d’autres opérations bloquent encore la remise en service)`)
+    const after = veh(r.assetId)!
+    return ok(back ? `Dossier ${repairId} clôturé — dépense imputée à ${orgShort(payer)}, ${r.assetId} remis en service` : `Dossier ${repairId} clôturé — dépense imputée à ${orgShort(payer)} ; ${after.safetyHold ? 'le véhicule reste interdit de circulation (remise en service à documenter)' : `véhicule : ${STATUS_LABEL[after.status].toLowerCase()}`}`)
   }
 
   // ---------- Maintenance préventive ----------
-  const completeMaintenance = (taskId: string, km: number, cost: number): Result => {
+  const completeMaintenance = (taskId: string, km: number, cost: number, garageId: string, invoiceRef: string): Result => {
     const t = s().maintenance.find((x) => x.id === taskId)
     const v = t && veh(t.assetId)
     const se = sess()
     if (!t || !v || !vehicleRights(s(), se, v).manageOps) return DENIED(se?.role)
+    if (t.status === 'realise') return ko('Cet entretien est déjà enregistré.')
     if (!(km >= v.mileage)) return ko(`Le kilométrage doit être au moins égal au kilométrage connu (${num(v.mileage)} km).`)
+    const g = s().garages.find((x) => x.id === garageId)
+    if (!g?.validated || !(g.authorizedOrgIds.includes(v.holderOrgId ?? v.ownerOrgId) || g.authorizedOrgIds.includes(v.ownerOrgId))) return ko('Choisissez le garage autorisé qui a réalisé l’entretien.')
+    if (!(cost > 0)) return ko('Indiquez le montant de la facture.')
+    if (!invoiceRef.trim()) return ko('Indiquez la référence de la facture : la dépense sera ensuite validée par un responsable.')
     const planNext = !!(v.serviceIntervalKm || v.serviceIntervalDays)
     mutate((d) => {
       const x = d.maintenance.find((y) => y.id === taskId)!
       const vv = d.assets.find((y) => y.id === t.assetId)!
-      Object.assign(x, { status: 'realise', doneDate: todayIso(), doneKm: km, cost, by: me()?.name })
+      Object.assign(x, { status: 'realise', doneDate: todayIso(), doneKm: km, cost, by: g.name })
       vv.mileage = km
       vv.mileageUpdatedAt = todayIso()
       vv.lastServiceDate = todayIso()
@@ -788,10 +892,10 @@ function useDemoStore() {
         vv.nextServiceDate = undefined
         vv.nextServiceKm = undefined
       }
-      d.expenses.push({ id: seq('DEP', d.expenses, 5), date: todayIso(), assetId: vv.id, orgId: vv.holderOrgId ?? vv.ownerOrgId, category: 'Entretien préventif', supplier: 'Atelier ou garage agréé', amount: cost, status: 'valide', receipt: true, invoiceRef: `MNT-${taskId.slice(-4)}`, description: x.type })
+      d.expenses.push({ id: seq('DEP', d.expenses, 5), date: todayIso(), assetId: vv.id, orgId: vv.holderOrgId ?? vv.ownerOrgId, category: 'Entretien préventif', supplier: g.name, amount: cost, status: 'attente', receipt: true, invoiceRef: invoiceRef.trim(), description: x.type })
       audit(d, `${x.type} réalisé à ${num(km)} km${planNext ? ' — prochaine échéance planifiée' : ' — aucune règle : pas d’échéance calculée'}`, 'maintenance', taskId, { vehicleId: vv.id })
     })
-    return ok(planNext ? 'Entretien enregistré — prochaine échéance calculée selon le plan du véhicule' : 'Entretien enregistré — aucune règle d’intervalle : prochaine échéance non calculée')
+    return ok(`Entretien enregistré, facture en attente de validation${planNext ? ' — prochaine échéance calculée' : ' — aucune règle d’intervalle : prochaine échéance non calculée'}`)
   }
 
   const planMaintenance = (vehicleId: string, type: string, dueDate: string | undefined, dueKm: number | undefined, cost: number): Result => {
@@ -1012,8 +1116,9 @@ function useDemoStore() {
     garageStart,
     garageWaitingParts,
     garageReportIssue,
+    garageRequestSupplement,
+    decideSupplement,
     garageComplete,
-    approveExtra,
     contestInvoice,
     receiveWorks,
     completeMaintenance,
@@ -1040,6 +1145,10 @@ const Ctx = createContext<Store | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const store = useDemoStore()
+  // Tests d'acceptation automatisés : le moteur est exposé en développement uniquement (jamais dans la livraison)
+  useEffect(() => {
+    if (import.meta.env.DEV) (window as unknown as { __fleetwise: Store }).__fleetwise = store
+  })
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }
 

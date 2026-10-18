@@ -79,6 +79,9 @@ export interface Asset {
   revokedQrTokens: string[]
   photo?: string
   hue: number
+  /** Interdiction de circulation pour raison de sécurité : persistante, indépendante du statut administratif.
+   *  Seule une remise en service documentée (ou la réception de la réparation de l'incident en cause) la lève. */
+  safetyHold?: { reason: string; since: string; incidentId?: string }
 }
 
 // ---------- Affectations entre organisations ----------
@@ -96,6 +99,8 @@ export interface Affectation {
   delegationMax: number
   /** Qui réceptionne les travaux de réparation pendant l'affectation. */
   receptionBy: 'beneficiaire' | 'proprietaire'
+  /** Organisation qui supporte (paie) les réparations pendant l'affectation. */
+  costBearer: 'beneficiaire' | 'proprietaire'
   status: AffectationStatus
   proposedBy: string
   proposedAt: string
@@ -139,7 +144,7 @@ export interface Inspection {
   userId: string
   orgId?: string
   date: string
-  kind: 'depart' | 'remise' | 'restitution'
+  kind: 'depart' | 'remise' | 'restitution' | 'remise_service'
   km: number
   fuelLevel?: string
   items: Record<InspectionItem, CheckValue>
@@ -181,6 +186,9 @@ export interface Expense {
   invoiceRef: string
   description: string
   repairId?: string
+  /** Réparations : qui a autorisé la dépense et qui a attesté le service fait (séparation des tâches). */
+  approvedBy?: string
+  receivedBy?: string
 }
 
 // ---------- Réparations ----------
@@ -208,6 +216,19 @@ export interface QuoteLine {
   label: string
   qty: number
   unitPrice: number
+}
+
+/** Travaux supplémentaires découverts pendant l'intervention : demandés et autorisés AVANT d'être réalisés. */
+export interface Supplement {
+  id: string
+  lines: QuoteLine[]
+  amount: number
+  reason: string
+  status: 'demande' | 'autorise' | 'refuse'
+  requestedAt: string
+  decidedBy?: string
+  decidedAt?: string
+  decisionReason?: string
 }
 
 export interface RepairOrder {
@@ -238,7 +259,8 @@ export interface RepairOrder {
   invoiceRef?: string
   invoiceFile?: string
   waitingParts?: boolean
-  extraRequested?: boolean
+  supplements: Supplement[]
+  receivedBy?: string
   garageNote?: string
   history: HistoryEntry[]
 }

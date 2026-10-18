@@ -4,7 +4,7 @@ import { Lock, QrCode, ScanLine, Search } from 'lucide-react'
 import { useStore } from '../../store/store'
 import { Button, Card, CardHeader, Input, PageHeader } from '../../components/ui'
 import { QrImage, RepairBadge, Simulated } from '../../components/common'
-import { visibleRepairs } from '../../lib/access'
+import { GARAGE_ACTIVE, visibleRepairs } from '../../lib/access'
 
 type Outcome = { kind: 'ok'; vehicleId: string } | { kind: 'denied' } | { kind: 'revoked' } | { kind: 'unknown' }
 
@@ -14,8 +14,9 @@ export default function GarageLookup() {
   const sess = state.session!
   const [q, setQ] = useState('')
   const [res, setRes] = useState<Outcome>()
-  const mine = visibleRepairs(state, sess)
-  const confided = [...new Set(mine.filter((r) => !['cloture', 'refuse', 'annule'].includes(r.status)).map((r) => r.assetId))].map((id) => state.assets.find((a) => a.id === id)!)
+  // Seuls les dossiers en cours ouvrent l'accès : un dossier clôturé ne donne plus droit à la fiche
+  const mine = visibleRepairs(state, sess).filter((r) => GARAGE_ACTIVE.includes(r.status))
+  const confided = [...new Set(mine.map((r) => r.assetId))].map((id) => state.assets.find((a) => a.id === id)!)
   // Une étiquette d'un véhicule non confié, pour montrer le refus d'accès
   const other = state.assets.find((a) => !mine.some((r) => r.assetId === a.id) && a.status !== 'sorti')
 
@@ -43,7 +44,7 @@ export default function GarageLookup() {
             </div>
             {res?.kind === 'denied' && (
               <div className="flex items-start gap-2 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-800 ring-1 ring-red-600/20 ring-inset">
-                <Lock className="mt-0.5 size-4 shrink-0" /> Accès refusé : ce véhicule n’est pas confié à votre garage. Aucune information n’est affichée.
+                <Lock className="mt-0.5 size-4 shrink-0" /> Accès refusé : aucun dossier en cours ne confie ce véhicule à votre garage. Aucune information n’est affichée.
               </div>
             )}
             {res?.kind === 'revoked' && <div className="rounded-md bg-amber-50 px-3 py-2.5 text-sm text-amber-800 ring-1 ring-amber-600/20 ring-inset">Ce QR code a été révoqué et remplacé : demandez l’étiquette à jour au responsable du véhicule.</div>}
