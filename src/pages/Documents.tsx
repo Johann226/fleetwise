@@ -9,9 +9,10 @@ import { DataTable, FilterBar } from '../components/DataTable'
 import { AssetLink, ExportButton, SearchInput } from '../components/common'
 import { DAY, addDays, fmtDate, fromInputDate, num, toInputDate, todayIso } from '../lib/format'
 import { DOC_LABEL, DOC_TONE, assetMap, docStatus } from '../lib/selectors'
+import { vehicleRights, visibleDocuments, visibleVehicles } from '../lib/access'
 import type { DocStatus } from '../lib/selectors'
 
-const DOC_TYPES: DocType[] = ['Carte grise', 'Assurance', 'Visite technique', 'Garantie', "Facture d'achat", 'Contrat', 'Rapport de maintenance', 'Facture de réparation']
+const DOC_TYPES: DocType[] = ['Carte grise', 'Assurance', 'Visite technique', 'Garantie', "Facture d'achat", 'Contrat', 'Rapport de maintenance', 'Facture de réparation', 'État des lieux']
 const VALIDITY: Partial<Record<DocType, number>> = { Assurance: 365, 'Visite technique': 180, Garantie: 1095, Contrat: 365 }
 
 export default function Documents() {
@@ -25,8 +26,11 @@ export default function Documents() {
   const [renew, setRenew] = useState<AssetDocument | null>(null)
   const [adding, setAdding] = useState(false)
   const am = useMemo(() => assetMap(state), [state])
+  const sess = state.session!
+  const canEdit = (assetId: string) => { const v = am.get(assetId); return !!v && vehicleRights(state, sess, v).edit }
+  const docs = useMemo(() => visibleDocuments(state, sess), [state, sess])
 
-  const withStatus = useMemo(() => state.documents.map((d) => ({ d, s: docStatus(d) })), [state.documents])
+  const withStatus = useMemo(() => docs.map((d) => ({ d, s: docStatus(d) })), [docs])
   const count = (s: DocStatus) => withStatus.filter((x) => x.s === s).length
   const setStatut = (s: string) => {
     setTab('tous')
@@ -45,17 +49,19 @@ export default function Documents() {
     <>
       <PageHeader
         title="Documents et échéances"
-        description="Cartes grises, assurances, visites techniques, garanties, contrats et factures — avec alerte avant expiration."
+        description="Cartes grises, assurances, visites techniques, contrats et états des lieux — avec alerte avant expiration. Seule l’organisation propriétaire met à jour les documents."
         actions={
           <>
             <ExportButton
               filename="documents"
-              headers={['Référence', 'Document', 'Actif', 'Émission', 'Expiration', 'Statut']}
+              headers={['Référence', 'Document', 'Véhicule', 'Émission', 'Expiration', 'Statut']}
               rows={() => rows.map(({ d, s }) => [d.id, d.type, d.assetId, fmtDate(d.issued), fmtDate(d.expires), DOC_LABEL[s]])}
             />
-            <Button variant="primary" icon={FilePlus2} onClick={() => setAdding(true)}>
-              Ajouter un document
-            </Button>
+            {sess.role === 'proprietaire' && (
+              <Button variant="primary" icon={FilePlus2} onClick={() => setAdding(true)}>
+                Ajouter un document
+              </Button>
+            )}
           </>
         }
       />
@@ -71,13 +77,13 @@ export default function Documents() {
           onChange={setTab}
           tabs={[
             { id: 'echeances', label: 'Échéances à surveiller', count: withStatus.filter((x) => x.s !== 'valide').length },
-            { id: 'tous', label: 'Tous les documents', count: state.documents.length },
+            { id: 'tous', label: 'Tous les documents', count: docs.length },
           ]}
         />
       </div>
       <Card className="mt-4">
         <FilterBar>
-          <SearchInput value={q} onChange={setQ} placeholder="Actif, immatriculation, document…" />
+          <SearchInput value={q} onChange={setQ} placeholder="Véhicule, immatriculation, document…" />
           <Select value={type} onChange={(e) => setType(e.target.value)} className="sm:w-48">
             <option value="">Tous les types</option>
             {DOC_TYPES.map((t) => (
@@ -103,7 +109,7 @@ export default function Documents() {
           emptyText={tab === 'echeances' ? 'Aucune échéance à surveiller.' : undefined}
           columns={[
             { key: 'type', header: 'Document', sort: (x) => x.d.type, render: (x) => <span><span className="font-medium text-slate-800">{x.d.type}</span><span className="block text-xs text-slate-500">{x.d.id}</span></span> },
-            { key: 'asset', header: 'Actif', sort: (x) => x.d.assetId, render: (x) => <AssetLink asset={am.get(x.d.assetId)} id={x.d.assetId} /> },
+            { key: 'asset', header: 'Véhicule', sort: (x) => x.d.assetId, render: (x) => <AssetLink asset={am.get(x.d.assetId)} id={x.d.assetId} /> },
             { key: 'issued', header: 'Émission', sort: (x) => x.d.issued ?? '', hideOnMobile: true, render: (x) => fmtDate(x.d.issued) },
             {
               key: 'exp',
@@ -125,7 +131,7 @@ export default function Documents() {
               header: 'Action',
               align: 'right',
               render: (x) =>
-                x.s === 'valide' ? (
+                !canEdit(x.d.assetId) ? null : x.s === 'valide' ? (
                   <Button size="sm" variant="ghost" icon={RefreshCw} onClick={() => setRenew(x.d)}>
                     Mettre à jour
                   </Button>
@@ -146,7 +152,7 @@ export default function Documents() {
               </div>
               <div className="flex flex-col items-end gap-1">
                 <Badge tone={DOC_TONE[x.s]}>{DOC_LABEL[x.s]}</Badge>
-                {x.s !== 'valide' && (
+                {x.s !== 'valide' && canEdit(x.d.assetId) && (
                   <button className="text-xs font-medium text-brand-600" onClick={() => setRenew(x.d)}>
                     {x.s === 'manquant' ? 'Enregistrer' : 'Renouveler'}
                   </button>
@@ -171,7 +177,8 @@ function RenewModal({ doc, onClose }: { doc: AssetDocument; onClose: () => void 
   const [expires, setExpires] = useState(validity ? toInputDate(addDays(todayIso(), validity)) : '')
   const save = () => {
     if (expires && expires <= issued) return toast.error('La date d’expiration doit être postérieure à la date d’émission.')
-    renewDocument(doc.id, fromInputDate(issued), expires ? fromInputDate(expires) : undefined)
+    const r = renewDocument(doc.id, fromInputDate(issued), expires ? fromInputDate(expires) : undefined)
+    if (!r.ok) return toast.error(r.message)
     toast.success(`${doc.type} de ${doc.assetId} mis à jour${expires ? ` — valide jusqu’au ${fmtDate(fromInputDate(expires))}` : ''}`)
     onClose()
   }
@@ -195,19 +202,20 @@ function AddModal({ onClose }: { onClose: () => void }) {
   const [f, setF] = useState({ assetId: '', type: 'Assurance' as DocType, issued: toInputDate(todayIso()), expires: toInputDate(addDays(todayIso(), 365)) })
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }))
   const save = () => {
-    if (!f.assetId) return toast.error('Sélectionnez un actif.')
+    if (!f.assetId) return toast.error('Sélectionnez un véhicule.')
     if (f.expires && f.expires <= f.issued) return toast.error('La date d’expiration doit être postérieure à la date d’émission.')
-    addDocument({ assetId: f.assetId, type: f.type, issued: fromInputDate(f.issued), expires: f.expires ? fromInputDate(f.expires) : undefined })
+    const r = addDocument({ assetId: f.assetId, type: f.type, issued: fromInputDate(f.issued), expires: f.expires ? fromInputDate(f.expires) : undefined, ownerOnly: f.type === "Facture d'achat" || f.type === 'Facture de réparation' })
+    if (!r.ok) return toast.error(r.message)
     toast.success(`${f.type} ajouté à ${f.assetId}`)
     onClose()
   }
   return (
     <Modal open onClose={onClose} title="Ajouter un document" subtitle="Aucun fichier réel n’est stocké : la pièce est simulée." footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Ajouter</Button></>}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Actif" className="sm:col-span-2">
+        <Field label="Véhicule" className="sm:col-span-2">
           <Select value={f.assetId} onChange={(e) => set('assetId', e.target.value)}>
-            <option value="">Sélectionner un actif…</option>
-            {state.assets.map((a) => (
+            <option value="">Sélectionner un véhicule…</option>
+            {visibleVehicles(state, state.session).filter((a) => a.status !== 'sorti').map((a) => (
               <option key={a.id} value={a.id}>
                 {a.id} — {a.brand} {a.model}
               </option>

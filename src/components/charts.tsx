@@ -11,6 +11,7 @@ export const STATUS_COLOR: Record<string, string> = {
   mission: '#6366f1',
   maintenance: '#f59e0b',
   immobilise: '#dc2626',
+  sorti: '#94a3b8',
 }
 
 export const axisFcfa = (v: number) => compactFcfa(v)

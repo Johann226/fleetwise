@@ -1,26 +1,27 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Ban, Car, CheckCircle2, Construction, Plus, Wrench, Zap } from 'lucide-react'
-import type { AssetKind, AssetStatus } from '../data/types'
+import { ArrowLeftRight, Ban, Car, CheckCircle2, Plus, Upload, Wrench } from 'lucide-react'
+import type { Asset, AssetStatus } from '../data/types'
 import { useStore } from '../store/store'
 import { AssetThumb, Badge, Button, Card, Kpi, PageHeader, Select } from '../components/ui'
 import { DataTable, FilterBar } from '../components/DataTable'
 import type { Column } from '../components/DataTable'
-import { AssetStatusBadge, ExportButton, SearchInput } from '../components/common'
-import { AssetForm } from '../components/forms'
+import { AssetStatusBadge, ExportButton, MaintBadge, SearchInput } from '../components/common'
+import { VehicleForm } from '../components/forms'
 import { fcfa, fmtDate, num } from '../lib/format'
-import { STATUS_LABEL, assetPath, costByAsset, isOverdue } from '../lib/selectors'
-import type { Asset } from '../data/types'
+import { visibleExpenses, visibleVehicles } from '../lib/access'
+import { MAINT_LABEL, STATUS_LABEL, assetPath, orgName, userName, vehicleMaint, ytdOf } from '../lib/selectors'
 
 const STATUSES = Object.keys(STATUS_LABEL) as AssetStatus[]
 
-export default function Fleet({ kind }: { kind: AssetKind }) {
+export default function Fleet() {
   const { state } = useStore()
   const nav = useNavigate()
+  const sess = state.session!
+  const role = sess.role
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState('')
   const [adding, setAdding] = useState(false)
-  const isVeh = kind === 'vehicule'
 
   const filter = (key: string) => params.get(key) ?? ''
   const setFilter = (key: string, v: string) => {
@@ -30,134 +31,135 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
     setParams(next, { replace: true })
   }
 
-  const all = useMemo(() => state.assets.filter((a) => a.kind === kind), [state.assets, kind])
-  const costs = useMemo(() => costByAsset(state), [state])
-  const drivers = useMemo(() => new Map(state.drivers.map((d) => [d.id, d])), [state.drivers])
+  const all = useMemo(() => visibleVehicles(state, sess), [state, sess])
+  const costs = useMemo(() => {
+    const m = new Map<string, number>()
+    ytdOf(visibleExpenses(state, sess)).forEach((e) => m.set(e.assetId, (m.get(e.assetId) ?? 0) + e.amount))
+    return m
+  }, [state, sess])
   const opts = (f: (a: Asset) => string | undefined) => [...new Set(all.map(f).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'fr'))
 
   const rows = useMemo(() => {
-    const filter = (key: string) => params.get(key) ?? ''
     const t = q.trim().toLowerCase()
+    const f = (key: string) => params.get(key) ?? ''
     return all.filter(
       (a) =>
-        (!filter('statut') || a.status === filter('statut')) &&
-        (!filter('categorie') || a.category === filter('categorie')) &&
-        (!filter('marque') || a.brand === filter('marque')) &&
-        (!filter('site') || a.site === filter('site')) &&
-        (!filter('responsable') || a.responsibleId === filter('responsable')) &&
-        (!t || [a.id, a.plate, a.brand, a.model, a.category, a.site, a.service, drivers.get(a.responsibleId ?? '')?.name].some((v) => v?.toLowerCase().includes(t))),
+        (f('statut') ? a.status === f('statut') : a.status !== 'sorti') &&
+        (!f('categorie') || a.category === f('categorie')) &&
+        (!f('proprietaire') || a.ownerOrgId === f('proprietaire')) &&
+        (!f('beneficiaire') || (f('beneficiaire') === 'aucun' ? !a.holderOrgId : a.holderOrgId === f('beneficiaire'))) &&
+        (!f('entretien') || vehicleMaint(a) === f('entretien')) &&
+        (!t || [a.id, a.plate, a.inventoryCode, a.vin, a.brand, a.model, a.category, a.site].some((v) => v?.toLowerCase().includes(t))),
     )
-  }, [all, q, params, drivers])
+  }, [all, q, params])
 
   const count = (s: AssetStatus) => all.filter((a) => a.status === s).length
-  const meter = (a: Asset) => (isVeh ? a.mileage : a.hours) ?? 0
-  const unit = isVeh ? 'km' : 'h'
-  const nextMeter = (a: Asset) => (isVeh ? a.nextServiceKm : a.nextServiceHours)
+  const showFinance = role !== 'garage'
 
   const columns: Column<Asset>[] = [
     {
       key: 'id',
-      header: 'ID interne',
+      header: 'Véhicule',
       sort: (a) => a.id,
       render: (a) => (
         <div className="flex items-center gap-2.5">
-          <AssetThumb hue={a.hue} kind={a.kind} category={a.category} photo={a.photo} size="sm" />
-          <span className="font-medium text-slate-900">{a.id}</span>
+          <AssetThumb hue={a.hue} category={a.category} photo={a.photo} size="sm" />
+          <span className="min-w-0">
+            <span className="block font-medium text-slate-900">{a.id}</span>
+            <span className="block text-xs text-slate-500">{a.inventoryCode || 'Code d’inventaire non saisi'}</span>
+          </span>
         </div>
       ),
     },
-    ...(isVeh ? [{ key: 'plate', header: 'Immatriculation', sort: (a: Asset) => a.plate ?? '', render: (a: Asset) => <span className="font-mono text-xs">{a.plate}</span> }] : []),
+    { key: 'plate', header: 'Immatriculation', sort: (a) => a.plate, render: (a) => <span className="font-mono text-xs">{a.plate}</span> },
     { key: 'model', header: 'Marque et modèle', sort: (a) => `${a.brand} ${a.model}`, render: (a) => `${a.brand} ${a.model}` },
-    { key: 'cat', header: 'Catégorie', sort: (a) => a.category, render: (a) => (a.kva ? `${a.category} · ${a.kva} kVA` : a.category) },
-    { key: 'meter', header: isVeh ? 'Kilométrage' : 'Heures moteur', align: 'right', sort: meter, render: (a) => `${num(meter(a))} ${unit}` },
-    { key: 'site', header: isVeh ? 'Site ou service' : 'Site ou chantier', sort: (a) => a.site, hideOnMobile: true, render: (a) => <span title={a.service}>{a.site}</span> },
-    { key: 'resp', header: 'Responsable', sort: (a) => drivers.get(a.responsibleId ?? '')?.name ?? '', hideOnMobile: true, render: (a) => drivers.get(a.responsibleId ?? '')?.name ?? '—' },
+    { key: 'owner', header: 'Propriétaire', sort: (a) => orgName(state, a.ownerOrgId), render: (a) => orgName(state, a.ownerOrgId) },
+    { key: 'holder', header: 'Bénéficiaire', sort: (a) => orgName(state, a.holderOrgId), render: (a) => (a.holderOrgId ? <span className="text-brand-600">{orgName(state, a.holderOrgId)}</span> : <span className="text-slate-400">—</span>) },
+    { key: 'km', header: 'Kilométrage', align: 'right', sort: (a) => a.mileage, render: (a) => `${num(a.mileage)} km` },
+    { key: 'driver', header: 'Chauffeur autorisé', hideOnMobile: true, sort: (a) => userName(state, a.authorizedDriverIds[0]), render: (a) => (a.authorizedDriverIds.length ? `${userName(state, a.authorizedDriverIds[0])}${a.authorizedDriverIds.length > 1 ? ` +${a.authorizedDriverIds.length - 1}` : ''}` : '—') },
     { key: 'status', header: 'Statut', sort: (a) => a.status, render: (a) => <AssetStatusBadge status={a.status} /> },
-    { key: 'last', header: 'Dernière intervention', sort: (a) => a.lastServiceDate, hideOnMobile: true, render: (a) => fmtDate(a.lastServiceDate) },
-    {
-      key: 'next',
-      header: 'Prochaine échéance',
-      sort: (a) => a.nextServiceDate,
-      render: (a) => (
-        <span className={isOverdue(a) ? 'font-medium text-red-600' : ''}>
-          {fmtDate(a.nextServiceDate)}
-          {nextMeter(a) ? <span className="block text-xs text-slate-500">ou {num(nextMeter(a)!)} {unit}</span> : null}
-        </span>
-      ),
-    },
-    { key: 'cost', header: 'Coût annuel cumulé', align: 'right', sort: (a) => costs.get(a.id) ?? 0, render: (a) => <span className="font-medium">{fcfa(costs.get(a.id) ?? 0)}</span> },
+    { key: 'next', header: 'Prochain entretien', sort: (a) => a.nextServiceDate ?? '9', render: (a) => <div className="flex flex-col items-start gap-0.5"><MaintBadge status={vehicleMaint(a)} /><span className="text-xs text-slate-500">{fmtDate(a.nextServiceDate)}{a.nextServiceKm ? ` · ${num(a.nextServiceKm)} km` : ''}</span></div> },
+    ...(showFinance ? [{ key: 'cost', header: 'Dépenses (année)', align: 'right' as const, hideOnMobile: true, sort: (a: Asset) => costs.get(a.id) ?? 0, render: (a: Asset) => fcfa(costs.get(a.id) ?? 0) }] : []),
   ]
 
-  const exportRows = () =>
-    rows.map((a) => [a.id, a.plate ?? '', `${a.brand} ${a.model}`, a.category, a.kva ?? '', meter(a), a.site, a.service, drivers.get(a.responsibleId ?? '')?.name ?? '', STATUS_LABEL[a.status], fmtDate(a.lastServiceDate), fmtDate(a.nextServiceDate), nextMeter(a) ?? '', costs.get(a.id) ?? 0])
+  const exportRows = () => rows.map((a) => [a.id, a.inventoryCode, a.plate, a.vin, `${a.brand} ${a.model}`, a.category, a.year, orgName(state, a.ownerOrgId), orgName(state, a.holderOrgId), a.mileage, fmtDate(a.mileageUpdatedAt), STATUS_LABEL[a.status], MAINT_LABEL[vehicleMaint(a)], fmtDate(a.nextServiceDate), a.nextServiceKm ?? '', a.authorizedDriverIds.map((id) => userName(state, id)).join(', '), costs.get(a.id) ?? 0])
 
-  const gensets = all.filter((a) => a.category === 'Groupe électrogène')
+  const title = role === 'beneficiaire' ? 'Véhicules mis à disposition' : role === 'proprietaire' ? `Parc de ${orgName(state, sess.orgId)}` : 'Parc automobile'
+  const desc = role === 'beneficiaire' ? 'Véhicules reçus en affectation : vous les exploitez, la propriété reste à l’organisation d’origine.' : role === 'proprietaire' ? 'Véhicules dont votre organisation est propriétaire, y compris ceux mis à disposition d’autres organisations.' : 'Registre consolidé de toutes les organisations.'
 
   return (
     <>
       <PageHeader
-        title={isVeh ? 'Parc automobile' : 'Équipements et engins'}
-        description={isVeh ? 'Registre des véhicules : identification, affectation, statut, échéances et coûts.' : 'Engins de terrassement et de bitumage, groupes électrogènes, compresseurs et tours d’éclairage suivis dans la même plateforme.'}
+        title={title}
+        description={desc}
         actions={
           <>
-            <ExportButton
-              filename={isVeh ? 'parc-automobile' : 'equipements'}
-              headers={['ID', 'Immatriculation', 'Marque et modèle', 'Catégorie', 'kVA', isVeh ? 'Kilométrage' : 'Heures moteur', 'Site', 'Service', 'Responsable', 'Statut', 'Dernière intervention', 'Prochaine échéance', isVeh ? 'Échéance km' : 'Échéance heures', 'Coût annuel (FCFA)']}
-              rows={exportRows}
-            />
-            <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>
-              {isVeh ? 'Ajouter un véhicule' : 'Ajouter un équipement'}
-            </Button>
+            <ExportButton filename="parc-automobile" headers={['ID interne', 'Code d’inventaire', 'Immatriculation', 'VIN', 'Marque et modèle', 'Catégorie', 'Année', 'Propriétaire', 'Bénéficiaire', 'Kilométrage', 'Relevé du', 'Statut', 'Entretien', 'Prochain entretien', 'Échéance km', 'Chauffeurs autorisés', 'Dépenses année (FCFA)']} rows={exportRows} />
+            {role === 'proprietaire' && (
+              <>
+                <Button icon={Upload} onClick={() => nav('/import')}>
+                  Importer
+                </Button>
+                <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>
+                  Enregistrer un véhicule
+                </Button>
+              </>
+            )}
           </>
         }
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Kpi icon={isVeh ? Car : Construction} label={isVeh ? 'Véhicules' : 'Équipements'} value={num(all.length)} onClick={() => setFilter('statut', '')} />
+        <Kpi icon={Car} label="Véhicules" value={num(all.filter((a) => a.status !== 'sorti').length)} hint={count('sorti') ? `${count('sorti')} sorti(s) du parc` : undefined} onClick={() => setFilter('statut', '')} />
         <Kpi icon={CheckCircle2} tone="green" label="Disponibles" value={num(count('disponible'))} onClick={() => setFilter('statut', 'disponible')} />
-        <Kpi icon={isVeh ? Car : Construction} tone="blue" label="Affectés / en mission" value={num(count('affecte') + count('mission'))} onClick={() => setFilter('statut', 'affecte')} />
+        <Kpi icon={ArrowLeftRight} tone="blue" label="Affectés / en mission" value={num(count('affecte') + count('mission'))} onClick={() => setFilter('statut', 'affecte')} />
         <Kpi icon={Wrench} tone="orange" label="En maintenance" value={num(count('maintenance'))} onClick={() => setFilter('statut', 'maintenance')} />
-        {isVeh ? (
-          <Kpi icon={Ban} tone="red" label="Immobilisés" value={num(count('immobilise'))} onClick={() => setFilter('statut', 'immobilise')} />
-        ) : (
-          <Kpi icon={Zap} tone="indigo" label="Groupes électrogènes" value={num(gensets.length)} hint={`${num(gensets.reduce((t, a) => t + (a.kva ?? 0), 0))} kVA installés`} onClick={() => setFilter('categorie', 'Groupe électrogène')} />
-        )}
+        <Kpi icon={Ban} tone="red" label="Immobilisés" value={num(count('immobilise'))} onClick={() => setFilter('statut', 'immobilise')} />
       </div>
 
       <Card className="mt-4">
         <FilterBar>
-          <SearchInput value={q} onChange={setQ} placeholder={isVeh ? 'ID, immatriculation, modèle…' : 'ID, modèle, chantier…'} />
+          <SearchInput value={q} onChange={setQ} placeholder="ID, immatriculation, code, VIN…" />
           <Select value={filter('statut')} onChange={(e) => setFilter('statut', e.target.value)} className="sm:w-48">
-            <option value="">Tous les statuts</option>
+            <option value="">Tous les statuts (hors sortis)</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {STATUS_LABEL[s]} ({count(s)})
               </option>
             ))}
           </Select>
-          <Select value={filter('categorie')} onChange={(e) => setFilter('categorie', e.target.value)} className="sm:w-48">
+          <Select value={filter('categorie')} onChange={(e) => setFilter('categorie', e.target.value)} className="sm:w-44">
             <option value="">Toutes catégories</option>
             {opts((a) => a.category).map((c) => (
               <option key={c}>{c}</option>
             ))}
           </Select>
-          <Select value={filter('marque')} onChange={(e) => setFilter('marque', e.target.value)} className="sm:w-44">
-            <option value="">Toutes marques</option>
-            {opts((a) => a.brand).map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </Select>
-          <Select value={filter('site')} onChange={(e) => setFilter('site', e.target.value)} className="sm:w-56">
-            <option value="">Tous les sites</option>
-            {opts((a) => a.site).map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </Select>
-          <Select value={filter('responsable')} onChange={(e) => setFilter('responsable', e.target.value)} className="sm:w-52">
-            <option value="">Tous responsables</option>
-            {opts((a) => a.responsibleId).map((id) => (
-              <option key={id} value={id}>
-                {drivers.get(id)?.name ?? id}
+          {role === 'centrale' && (
+            <Select value={filter('proprietaire')} onChange={(e) => setFilter('proprietaire', e.target.value)} className="sm:w-44">
+              <option value="">Tous propriétaires</option>
+              {opts((a) => a.ownerOrgId).map((id) => (
+                <option key={id} value={id}>
+                  {orgName(state, id)}
+                </option>
+              ))}
+            </Select>
+          )}
+          {role !== 'beneficiaire' && (
+            <Select value={filter('beneficiaire')} onChange={(e) => setFilter('beneficiaire', e.target.value)} className="sm:w-48">
+              <option value="">Avec ou sans affectation</option>
+              <option value="aucun">Sans affectation</option>
+              {opts((a) => a.holderOrgId).map((id) => (
+                <option key={id} value={id}>
+                  Affecté à {orgName(state, id)}
+                </option>
+              ))}
+            </Select>
+          )}
+          <Select value={filter('entretien')} onChange={(e) => setFilter('entretien', e.target.value)} className="sm:w-40">
+            <option value="">Tout entretien</option>
+            {(['retard', 'proche', 'a_venir'] as const).map((m) => (
+              <option key={m} value={m}>
+                {MAINT_LABEL[m]}
               </option>
             ))}
           </Select>
@@ -174,8 +176,7 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
             </Button>
           )}
           <span className="tnum text-xs text-slate-500 sm:ml-auto">
-            {rows.length} {isVeh ? 'véhicule' : 'équipement'}
-            {rows.length > 1 ? 's' : ''}
+            {rows.length} véhicule{rows.length > 1 ? 's' : ''}
           </span>
         </FilterBar>
         <DataTable
@@ -184,24 +185,25 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
           rowKey={(a) => a.id}
           onRowClick={(a) => nav(assetPath(a))}
           initialSort={{ key: 'id', dir: 'asc' }}
+          emptyText={all.length ? 'Aucun véhicule ne correspond à ces filtres.' : 'Aucun véhicule dans votre périmètre.'}
           mobileCard={(a) => (
             <div className="flex items-start gap-3">
-              <AssetThumb hue={a.hue} kind={a.kind} category={a.category} photo={a.photo} />
+              <AssetThumb hue={a.hue} category={a.category} photo={a.photo} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium text-slate-900">{a.id}</span>
                   <AssetStatusBadge status={a.status} />
                 </div>
-                <div className="text-sm text-slate-600">
-                  {a.brand} {a.model} · {a.plate ?? a.category}
+                <div className="truncate text-sm text-slate-600">
+                  {a.brand} {a.model} · {a.plate}
                 </div>
                 <div className="tnum mt-1 flex flex-wrap gap-x-3 text-xs text-slate-500">
+                  <span>{num(a.mileage)} km</span>
                   <span>
-                    {num(meter(a))} {unit}
+                    {orgName(state, a.ownerOrgId)}
+                    {a.holderOrgId && ` → ${orgName(state, a.holderOrgId)}`}
                   </span>
-                  <span>{a.site}</span>
-                  <span>{fcfa(costs.get(a.id) ?? 0)}</span>
-                  {isOverdue(a) && <Badge tone="red">Échéance dépassée</Badge>}
+                  {vehicleMaint(a) === 'retard' && <Badge tone="red">Entretien en retard</Badge>}
                 </div>
               </div>
             </div>
@@ -209,7 +211,7 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
         />
       </Card>
 
-      {adding && <AssetForm open onClose={() => setAdding(false)} kind={kind} />}
+      {adding && <VehicleForm open onClose={() => setAdding(false)} onSaved={(id) => nav(`/parc/${id}`)} />}
     </>
   )
 }

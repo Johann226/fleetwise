@@ -1,59 +1,155 @@
-export type ProfileId = 'A' | 'B' | 'C'
+// Modèle de données FLEETWISE V2 : multi-organisations, multi-rôles, centré sur le véhicule automobile.
 
-export type AssetKind = 'vehicule' | 'equipement'
-export type AssetStatus = 'disponible' | 'affecte' | 'mission' | 'maintenance' | 'immobilise'
+// ---------- Organisations, comptes et rôles ----------
+export type OrgType = 'centrale' | 'administration' | 'agence' | 'collectivite'
+
+export interface Organization {
+  id: string
+  name: string
+  short: string
+  type: OrgType
+  city: string
+  active: boolean
+}
+
+export type Role = 'centrale' | 'proprietaire' | 'beneficiaire' | 'chauffeur' | 'garage' | 'admin'
+
+export interface RoleGrant {
+  role: Role
+  orgId?: string
+  garageId?: string
+}
+
+export interface User {
+  id: string
+  name: string
+  title: string
+  phone: string
+  roles: RoleGrant[]
+  active: boolean
+  licence?: { category: string; expires: string }
+}
+
+/** Contexte de travail actif : un seul rôle à la fois, même pour un compte qui en cumule plusieurs. */
+export interface Session {
+  userId: string
+  role: Role
+  orgId?: string
+  garageId?: string
+}
+
+// ---------- Véhicules ----------
+export type AssetStatus = 'disponible' | 'affecte' | 'mission' | 'maintenance' | 'immobilise' | 'sorti'
 
 export interface Asset {
   id: string
-  kind: AssetKind
+  kind: 'vehicule'
+  /** Code officiel d'inventaire saisi par l'organisation propriétaire (référence conservée telle quelle). */
+  inventoryCode: string
+  vin: string
+  plate: string
   category: string
   brand: string
   model: string
   year: number
   fuel: 'Gasoil' | 'Essence'
-  plate?: string
-  mileage?: number
-  hours?: number
-  kva?: number
+  seats: number
+  color: string
+  mileage: number
+  mileageUpdatedAt: string
+  ownerOrgId: string
+  /** Organisation bénéficiaire d'une affectation active (la propriété ne change pas). */
+  holderOrgId?: string
+  affectationId?: string
+  localManagerId?: string
+  authorizedDriverIds: string[]
   site: string
-  service: string
-  responsibleId?: string
   status: AssetStatus
   statusSince: string
+  statusReason?: string
   acquisitionValue: number
   acquisitionDate: string
   lastServiceDate: string
-  nextServiceDate: string
+  nextServiceDate?: string
   nextServiceKm?: number
-  nextServiceHours?: number
-  hue: number
+  serviceIntervalKm?: number
+  serviceIntervalDays?: number
+  /** Jeton opaque porté par le QR code : il ne contient aucune donnée du véhicule. */
+  qrToken: string
+  revokedQrTokens: string[]
   photo?: string
+  hue: number
 }
 
-export interface Driver {
-  id: string
-  name: string
-  role: string
-  service: string
-  phone: string
-  status: 'actif' | 'en_mission' | 'conge'
-  assetId?: string
-}
+// ---------- Affectations entre organisations ----------
+export type AffectationStatus = 'proposee' | 'refusee' | 'annulee' | 'acceptee' | 'active' | 'restitution' | 'cloturee'
 
-export type AssignmentMode = 'personne' | 'service' | 'pool' | 'chantier'
-
-export interface Assignment {
+export interface Affectation {
   id: string
-  assetId: string
-  driverId?: string
-  mode: AssignmentMode
-  service: string
-  site: string
+  vehicleId: string
+  ownerOrgId: string
+  beneficiaryOrgId: string
   start: string
   end?: string
-  reason: string
+  conditions: string
+  /** Plafond (FCFA) sous lequel le bénéficiaire peut approuver un devis. */
+  delegationMax: number
+  /** Qui réceptionne les travaux de réparation pendant l'affectation. */
+  receptionBy: 'beneficiaire' | 'proprietaire'
+  status: AffectationStatus
+  proposedBy: string
+  proposedAt: string
+  decisionBy?: string
+  decisionAt?: string
+  decisionReason?: string
+  handoverInspectionId?: string
+  returnInspectionId?: string
+  localManagerId?: string
+  restitutionRequestedBy?: string
+  restitutionReason?: string
+  closedAt?: string
 }
 
+// ---------- Déplacements et inspections ----------
+export interface Trip {
+  id: string
+  vehicleId: string
+  driverId: string
+  orgId: string
+  start: string
+  kmStart: number
+  destination: string
+  reason: string
+  passengers: number
+  end?: string
+  kmEnd?: number
+  observations?: string
+  incidentId?: string
+  inspectionId?: string
+  status: 'en_cours' | 'terminee'
+}
+
+export type CheckValue = 'ok' | 'defaut' | 'critique'
+export const INSPECTION_ITEMS = ['pneus', 'feux', 'freins', 'carrosserie', 'equipements', 'niveaux'] as const
+export type InspectionItem = (typeof INSPECTION_ITEMS)[number]
+
+export interface Inspection {
+  id: string
+  vehicleId: string
+  userId: string
+  orgId?: string
+  date: string
+  kind: 'depart' | 'remise' | 'restitution'
+  km: number
+  fuelLevel?: string
+  items: Record<InspectionItem, CheckValue>
+  comment: string
+  photo?: string
+  critical: boolean
+  affectationId?: string
+}
+
+// ---------- Dépenses ----------
 export type ExpenseCategory =
   | 'Carburant'
   | 'Réparation'
@@ -72,6 +168,8 @@ export interface Expense {
   id: string
   date: string
   assetId: string
+  /** Organisation qui règle la dépense : elle seule (avec la centrale) la consulte. */
+  orgId: string
   category: ExpenseCategory
   supplier: string
   quantity?: number
@@ -85,18 +183,19 @@ export interface Expense {
   repairId?: string
 }
 
+// ---------- Réparations ----------
 export type RepairStatus =
-  | 'brouillon'
-  | 'soumis'
-  | 'diagnostic'
-  | 'devis_recu'
-  | 'validation'
+  | 'soumis' // panne signalée, pas encore confiée à un garage
+  | 'confie' // confié à un garage, véhicule attendu
+  | 'diagnostic' // véhicule reçu par le garage, diagnostic en cours
+  | 'devis_recu' // modification demandée, devis à reprendre par le garage
+  | 'validation' // devis soumis, en attente d'approbation
   | 'approuve'
   | 'en_cours'
-  | 'reception'
-  | 'termine'
+  | 'reception' // travaux terminés et facturés, en attente de réception
   | 'cloture'
   | 'refuse'
+  | 'annule'
 
 export interface HistoryEntry {
   date: string
@@ -104,28 +203,43 @@ export interface HistoryEntry {
   by: string
 }
 
-export interface RepairPart {
-  partId: string
+export interface QuoteLine {
+  ref: string
+  label: string
   qty: number
+  unitPrice: number
 }
 
 export interface RepairOrder {
   id: string
   assetId: string
+  orgId: string
   date: string
+  requestedBy: string
   declarant: string
   description: string
   urgency: 'faible' | 'normale' | 'haute' | 'critique'
+  incidentId?: string
   garageId?: string
   status: RepairStatus
+  receivedAt?: string
+  diagnosis?: string
+  severity?: 'mineure' | 'moderee' | 'grave'
   estimate: number
-  quote?: number
-  approved?: number
-  invoiced?: number
+  quoteLines: QuoteLine[]
   labor: number
-  parts: RepairPart[]
+  quote?: number
   delayDays: number
+  approved?: number
+  approvedBy?: string
+  usedParts: QuoteLine[]
+  workDone?: string
+  invoiced?: number
+  invoiceRef?: string
+  invoiceFile?: string
+  waitingParts?: boolean
   extraRequested?: boolean
+  garageNote?: string
   history: HistoryEntry[]
 }
 
@@ -135,34 +249,14 @@ export interface Garage {
   location: string
   phone: string
   specialties: string[]
-  categories: string[]
   validated: boolean
+  authorizedOrgIds: string[]
   rating: number
   avgDelay: number
 }
 
-export interface Part {
-  id: string
-  ref: string
-  name: string
-  category: string
-  compat: string
-  qty: number
-  min: number
-  unitPrice: number
-  supplier: string
-  depot: string
-}
-
-export type DocType =
-  | 'Carte grise'
-  | 'Assurance'
-  | 'Visite technique'
-  | 'Garantie'
-  | "Facture d'achat"
-  | 'Contrat'
-  | 'Rapport de maintenance'
-  | 'Facture de réparation'
+// ---------- Documents, incidents, maintenance ----------
+export type DocType = 'Carte grise' | 'Assurance' | 'Visite technique' | 'Garantie' | "Facture d'achat" | 'Contrat' | 'Rapport de maintenance' | 'Facture de réparation' | 'État des lieux'
 
 export interface AssetDocument {
   id: string
@@ -171,90 +265,82 @@ export interface AssetDocument {
   issued?: string
   expires?: string
   missing?: boolean
+  /** Document interne à l'organisation propriétaire (non visible du bénéficiaire). */
+  ownerOnly?: boolean
 }
 
 export interface Incident {
   id: string
   assetId: string
+  orgId: string
+  declaredBy: string
   date: string
   place: string
-  type: 'Accident' | 'Panne majeure' | 'Dommage' | 'Crevaison' | 'Immobilisation' | 'Incident de chantier'
+  type: 'Accident' | 'Panne' | 'Dommage' | 'Crevaison' | 'Immobilisation' | 'Défaut à l’inspection'
   description: string
   severity: 'mineure' | 'moderee' | 'grave'
   status: 'ouvert' | 'en_traitement' | 'clos'
   cost: number
+  photo?: string
   repairId?: string
+  tripId?: string
   history: HistoryEntry[]
 }
-
-export type MissionStatus = 'demande' | 'approuvee' | 'refusee' | 'en_cours' | 'terminee' | 'cloturee'
-
-export interface Mission {
-  id: string
-  requester: string
-  assetId?: string
-  destination: string
-  reason: string
-  start: string
-  end: string
-  status: MissionStatus
-  driverId?: string
-  kmStart?: number
-  kmEnd?: number
-}
-
-export type MaintenanceTrigger = 'date' | 'km' | 'heures'
 
 export interface MaintenanceTask {
   id: string
   assetId: string
   type: string
-  trigger: MaintenanceTrigger
-  dueDate: string
-  dueMeter?: number
-  responsible: string
-  status: 'planifie' | 'en_cours' | 'realise'
+  dueDate?: string
+  dueKm?: number
+  status: 'planifie' | 'realise'
   doneDate?: string
+  doneKm?: number
   cost: number
+  by?: string
 }
 
-export interface MaintenanceRule {
-  id: string
-  label: string
-  appliesTo: AssetKind
-  trigger: MaintenanceTrigger
-  interval: number
-}
+// ---------- Journal d'activité (ajout seul, jamais réécrit) ----------
+export type AuditEntity = 'vehicule' | 'affectation' | 'deplacement' | 'inspection' | 'incident' | 'reparation' | 'devis' | 'facture' | 'maintenance' | 'document' | 'compte' | 'organisation' | 'garage' | 'acces' | 'import'
 
-export interface Activity {
+export interface AuditEntry {
   id: string
   date: string
-  label: string
-  kind: 'maintenance' | 'repair' | 'assignment' | 'expense' | 'inspection' | 'service'
-  link?: string
+  userId: string
+  userName: string
+  role: Role | 'systeme'
+  orgId?: string
+  action: string
+  entity: AuditEntity
+  entityId: string
+  vehicleId?: string
+  before?: string
+  after?: string
+  reason?: string
 }
 
 export interface OrgSettings {
-  profile: ProfileId
-  orgName: string
-  orgType: string
+  platformName: string
   logo?: string
 }
 
 export interface DemoState {
   version: number
   settings: OrgSettings
+  session?: Session
+  organizations: Organization[]
+  users: User[]
   assets: Asset[]
-  drivers: Driver[]
-  assignments: Assignment[]
+  affectations: Affectation[]
+  trips: Trip[]
+  inspections: Inspection[]
   expenses: Expense[]
   repairs: RepairOrder[]
   garages: Garage[]
-  parts: Part[]
   documents: AssetDocument[]
   incidents: Incident[]
-  missions: Mission[]
   maintenance: MaintenanceTask[]
-  rules: MaintenanceRule[]
-  activity: Activity[]
+  audit: AuditEntry[]
+  /** Accès exceptionnels accordés à l'administrateur (tracés dans le journal). */
+  exceptionalAccess: { vehicleId: string; userId: string; reason: string; date: string }[]
 }

@@ -232,7 +232,7 @@ export function Timeline({ items }: { items: { date: string; label: ReactNode; b
   )
 }
 
-export function AssetThumb({ hue, kind, category, photo, size = 'md' }: { hue: number; kind: 'vehicule' | 'equipement'; category: string; photo?: string; size?: 'sm' | 'md' | 'lg' }) {
+export function AssetThumb({ hue, kind = 'vehicule', category, photo, size = 'md' }: { hue: number; kind?: 'vehicule' | 'equipement'; category: string; photo?: string; size?: 'sm' | 'md' | 'lg' }) {
   const src = photoFor({ photo, category })
   if (src)
     return (
