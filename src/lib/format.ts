@@ -40,5 +40,7 @@ export const fromInputDate = (v: string) => new Date(`${v}T08:00:00Z`).toISOStri
 
 export const pct = (n: number) => `${n > 0 ? '+' : ''}${num1(n)} %`
 
-// Aperçu en ligne (build:apercu) : page autonome où les téléchargements et l'impression sont bloqués par l'hébergeur
+// Page autonome (build:apercu, build:livraison) : routeur en mémoire, tout le code et les photos dans un seul fichier
 export const APERCU = import.meta.env.VITE_APERCU === '1'
+// Aperçu hébergé (build:apercu) : téléchargements et impression bloqués par l'hébergeur, boutons masqués
+export const SANDBOX = import.meta.env.VITE_SANDBOX === '1'

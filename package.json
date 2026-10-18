@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:apercu": "VITE_APERCU=1 vite build && node scripts/apercu.mjs",
+    "build:apercu": "VITE_APERCU=1 VITE_SANDBOX=1 vite build && node scripts/apercu.mjs",
+    "build:livraison": "VITE_APERCU=1 vite build && node scripts/apercu.mjs --document",
     "lint": "oxlint",
     "preview": "vite preview"
   },

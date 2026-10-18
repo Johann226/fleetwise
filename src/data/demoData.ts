@@ -262,6 +262,11 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
   }
 
   // --- Actifs
+  // Date d'acquisition dans l'année de mise en service, jamais postérieure à aujourd'hui
+  const acquired = (year: number) => {
+    const d = new Date(Date.UTC(year, int(0, 11), int(1, 28)))
+    return (d.getTime() > now.getTime() - 20 * DAY ? new Date(now.getTime() - int(20, 200) * DAY) : d).toISOString()
+  }
   const assets: Asset[] = []
   const expandMix = (mix: Record<string, number>, total: number) => {
     const keys = Object.keys(mix)
@@ -292,7 +297,7 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
 
   vehicleSeq.forEach((key, i) => {
     const m = pick(VEHICLE_MODELS[key] ?? VEHICLE_MODELS.hilux)
-    const year = int(2014, 2025)
+    const year = profile === 'C' ? Math.min(now.getUTCFullYear(), int(2023, 2026)) : int(2014, 2025)
     const ageYears = now.getUTCFullYear() - year + 0.5
     const mileage = Math.round((m.kmPerYear * ageYears * (0.7 + rnd() * 0.6)) / 10) * 10
     const last = ago(int(10, 160))
@@ -311,7 +316,7 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
       status: 'disponible',
       statusSince: ago(int(1, 40)),
       acquisitionValue: Math.round((m.value * (0.85 + rnd() * 0.3)) / 50_000) * 50_000,
-      acquisitionDate: new Date(Date.UTC(year, int(0, 11), int(1, 28))).toISOString(),
+      acquisitionDate: acquired(year),
       lastServiceDate: last,
       nextServiceDate: addDays(last, 180),
       nextServiceKm: Math.ceil((mileage + int(1500, 9000)) / 500) * 500,
@@ -323,7 +328,7 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
   const equipmentSeq = expandMix(cfg.equipmentMix, cfg.equipments)
   equipmentSeq.forEach((key, i) => {
     const m = pick(EQUIPMENT_MODELS[key])
-    const year = int(2013, 2024)
+    const year = profile === 'C' ? Math.min(now.getUTCFullYear(), int(2024, 2026)) : int(2013, 2024)
     const hours = Math.round(m.kmPerYear * (now.getUTCFullYear() - year + 0.5) * (0.7 + rnd() * 0.5))
     const last = ago(int(15, 120))
     const kva = m.category === 'Groupe électrogène' ? pick([60, 100, 150, 250, 275, 400]) : undefined
@@ -342,7 +347,7 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
       status: 'disponible',
       statusSince: ago(int(1, 40)),
       acquisitionValue: Math.round((m.value * (0.85 + rnd() * 0.3)) / 50_000) * 50_000,
-      acquisitionDate: new Date(Date.UTC(year, int(0, 11), int(1, 28))).toISOString(),
+      acquisitionDate: acquired(year),
       lastServiceDate: last,
       nextServiceDate: addDays(last, 180),
       nextServiceHours: Math.ceil((hours + int(40, 240)) / 10) * 10,

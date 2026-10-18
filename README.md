@@ -21,8 +21,13 @@ Autres commandes :
 npm run build      # vérification TypeScript + build de production dans dist/
 npm run preview    # sert le build de production
 npm run lint       # oxlint
-npm run build:apercu  # page HTML autonome (une seule page, photos incluses) : dist-apercu/fleetwise-apercu.html
+npm run build:livraison  # fichier unique livraison/fleetwise-demo.html (photos incluses)
+npm run build:apercu     # variante pour l'aperçu hébergé (export CSV et impression masqués)
 ```
+
+### Présenter sans installation
+
+Le fichier **`livraison/fleetwise-demo.html`** contient toute l’application (code, données et photos). Il s’ouvre d’un double-clic dans Chrome, Edge, Firefox ou Safari, y compris hors connexion (la police Inter est alors remplacée par la police système). L’export CSV et l’impression y fonctionnent. Les manipulations sont conservées dans le navigateur ; **Paramètres de démo → Réinitialiser** remet les données à zéro avant une présentation.
 
 ## Stack
 
