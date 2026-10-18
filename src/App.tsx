@@ -1,122 +1,57 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Link, Route, Routes } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { Empty } from './components/ui'
+import Dashboard from './pages/Dashboard'
+import Fleet from './pages/Fleet'
+import AssetDetail from './pages/AssetDetail'
+import Drivers from './pages/Drivers'
+import Missions from './pages/Missions'
+import Expenses from './pages/Expenses'
+import Maintenance from './pages/Maintenance'
+import Repairs from './pages/Repairs'
+import RepairDetail from './pages/RepairDetail'
+import Garages from './pages/Garages'
+import Stocks from './pages/Stocks'
+import Documents from './pages/Documents'
+import Incidents from './pages/Incidents'
+import Reports from './pages/Reports'
+import SettingsPage from './pages/Settings'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Dashboard />} />
+        <Route path="parc" element={<Fleet kind="vehicule" />} />
+        <Route path="parc/:id" element={<AssetDetail />} />
+        <Route path="equipements" element={<Fleet kind="equipement" />} />
+        <Route path="equipements/:id" element={<AssetDetail />} />
+        <Route path="conducteurs" element={<Drivers />} />
+        <Route path="missions" element={<Missions />} />
+        <Route path="depenses" element={<Expenses />} />
+        <Route path="maintenance" element={<Maintenance />} />
+        <Route path="reparations" element={<Repairs />} />
+        <Route path="reparations/:id" element={<RepairDetail />} />
+        <Route path="garages" element={<Garages />} />
+        <Route path="stocks" element={<Stocks />} />
+        <Route path="documents" element={<Documents />} />
+        <Route path="incidents" element={<Incidents />} />
+        <Route path="rapports" element={<Reports />} />
+        <Route path="parametres" element={<SettingsPage />} />
+        <Route
+          path="*"
+          element={
+            <div className="py-10">
+              <Empty title="Page introuvable" text="Cette adresse n’existe pas dans la démonstration." />
+              <div className="text-center">
+                <Link to="/" className="text-sm font-medium text-brand-600 hover:underline">
+                  Revenir au tableau de bord
+                </Link>
+              </div>
+            </div>
+          }
+        />
+      </Route>
+    </Routes>
   )
 }
-
-export default App
