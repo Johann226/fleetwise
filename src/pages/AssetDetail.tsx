@@ -8,12 +8,11 @@ import { DataTable } from '../components/DataTable'
 import { AssetStatusBadge, RepairBadge, Stat } from '../components/common'
 import { AssetForm, AssignForm, ExpenseForm, MeterForm, RepairForm } from '../components/forms'
 import { fcfa, fmtDate, num, num1 } from '../lib/format'
-import { DOC_LABEL, DOC_TONE, VALIDATION_LABEL, VALIDATION_TONE, docStatus, isMaintenanceCat, isOverdue, meterOf, meterUnit, sum, ytd } from '../lib/selectors'
+import { DOC_LABEL, MODE_LABEL, DOC_TONE, VALIDATION_LABEL, VALIDATION_TONE, docStatus, isMaintenanceCat, isOverdue, meterOf, meterUnit, sum, ytd } from '../lib/selectors'
 
 type Tab = 'depenses' | 'reparations' | 'carburant' | 'maintenance' | 'affectations' | 'missions' | 'incidents' | 'documents'
 type ModalKind = 'edit' | 'meter' | 'panne' | 'ordre' | 'expense' | 'assign' | null
 
-const MODE_LABEL = { personne: 'Personne', service: 'Service partagé', pool: 'Pool', chantier: 'Chantier temporaire' }
 const MISSION_LABEL = { demande: 'Demande', approuvee: 'Approuvée', refusee: 'Refusée', en_cours: 'En cours', terminee: 'Terminée', cloturee: 'Clôturée' }
 const SEVERITY = { mineure: ['Mineure', 'gray'], moderee: ['Modérée', 'orange'], grave: ['Grave', 'red'] } as const
 
@@ -36,7 +35,10 @@ function AssetView({ id }: { id: string }) {
     const fuelY = y.filter((e) => e.category === 'Carburant')
     const meters = y.map((e) => e.meter).filter((m): m is number => m !== undefined)
     const usage = meters.length > 1 ? Math.max(...meters) - Math.min(...meters) : 0
-    const liters = fuelY.reduce((t, e) => t + (e.quantity ?? 0), 0)
+    // Litres consommés entre le premier et le dernier plein : le dernier plein n'est pas encore consommé
+    const fuelMeters = [...fuelY].filter((e) => e.meter !== undefined).sort((x, z) => x.date.localeCompare(z.date))
+    const fuelUsage = fuelMeters.length > 1 ? (fuelMeters[fuelMeters.length - 1].meter ?? 0) - (fuelMeters[0].meter ?? 0) : 0
+    const consumed = fuelMeters.slice(0, -1).reduce((t, e) => t + (e.quantity ?? 0), 0)
     return {
       expenses,
       fuel,
@@ -44,7 +46,7 @@ function AssetView({ id }: { id: string }) {
       fuelY: sum(fuelY),
       maintY: sum(y.filter((e) => isMaintenanceCat(e.category))),
       usage,
-      liters,
+      rate: fuelUsage > 0 ? (consumed / fuelUsage) * (a.kind === 'vehicule' ? 100 : 1) : 0,
       repairs: state.repairs.filter((r) => r.assetId === a.id).sort((x, z) => z.date.localeCompare(x.date)),
       assignments: state.assignments.filter((x) => x.assetId === a.id).sort((x, z) => z.start.localeCompare(x.start)),
       missions: state.missions.filter((m) => m.assetId === a.id).sort((x, z) => z.start.localeCompare(x.start)),
@@ -73,7 +75,7 @@ function AssetView({ id }: { id: string }) {
   const overdue = isOverdue(a)
   const openRepair = data.repairs.find((r) => !['cloture', 'refuse', 'brouillon', 'termine'].includes(r.status))
   const perUnit = data.usage > 0 ? data.total / data.usage : 0
-  const consumption = data.usage > 0 ? (isVeh ? (data.liters / data.usage) * 100 : data.liters / data.usage) : 0
+  const consumption = data.rate
   const backTo = isVeh ? '/parc' : '/equipements'
 
   const identity: [string, ReactNode][] = isVeh
@@ -227,8 +229,8 @@ function AssetView({ id }: { id: string }) {
               { key: 'date', header: 'Date', sort: (e) => e.date, render: (e) => fmtDate(e.date) },
               { key: 'id', header: 'Référence', render: (e) => e.id },
               { key: 'cat', header: 'Catégorie', sort: (e) => e.category, render: (e) => e.category },
-              { key: 'sup', header: 'Fournisseur', hideOnMobile: true, render: (e) => e.supplier },
-              { key: 'desc', header: 'Description', hideOnMobile: true, render: (e) => (e.repairId ? <Link className="text-brand-600 hover:underline" to={`/reparations/${e.repairId}`}>{e.description}</Link> : e.description) },
+              { key: 'sup', header: 'Fournisseur', hideOnMobile: true, className: 'max-w-48 truncate', render: (e) => e.supplier },
+              { key: 'desc', header: 'Description', hideOnMobile: true, className: 'max-w-56 truncate', render: (e) => (e.repairId ? <Link className="text-brand-600 hover:underline" to={`/reparations/${e.repairId}`}>{e.description}</Link> : e.description) },
               { key: 'amount', header: 'Montant', align: 'right', sort: (e) => e.amount, render: (e) => <span className="font-medium">{fcfa(e.amount)}</span> },
               { key: 'st', header: 'Validation', render: (e) => <Badge tone={VALIDATION_TONE[e.status]}>{VALIDATION_LABEL[e.status]}</Badge> },
             ]}

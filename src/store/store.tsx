@@ -177,7 +177,23 @@ function useDemoStore() {
       const short = r0.parts.map((p) => ({ p, part: ref.current.parts.find((x) => x.id === p.partId) })).find(({ p, part }) => part && part.qty < p.qty)
       if (short?.part) return { ok: false, message: `Stock insuffisant : ${short.part.name} (${short.part.qty} en stock, ${short.p.qty} requis).` }
     }
-    let message = 'Opération enregistrée dans la démonstration'
+    // Le message est calculé ici : l'updater de mutate() peut s'exécuter après le retour de la fonction
+    const overrun = (r0.invoiced ?? 0) - (r0.approved ?? 0)
+    const message = {
+      submit: 'Ordre soumis',
+      diagnose: 'Prise en charge pour diagnostic enregistrée',
+      quote: 'Devis enregistré et soumis à validation',
+      sendValidation: 'Devis soumis à validation',
+      approve: `Devis ${r0.id} approuvé (${fcfa(r0.quote ?? r0.estimate)})`,
+      refuse: `Devis ${r0.id} refusé`,
+      requestChange: 'Demande de modification transmise au garage (simulation)',
+      start: r0.parts.length ? 'Réparation démarrée, pièces sorties du stock' : 'Réparation démarrée',
+      complete: action.type === 'complete' && action.invoiced > (r0.approved ?? 0) ? 'Travaux enregistrés — la facture dépasse le montant approuvé' : 'Travaux enregistrés, en attente de réception',
+      accept: `Réception validée — ${r0.assetId} remis en service`,
+      close: `Ordre ${r0.id} clôturé, dépense ajoutée à l’historique`,
+      requestExtra: `Validation complémentaire demandée pour l’écart de ${fcfa(overrun)}`,
+      approveExtra: `Écart de ${fcfa(overrun)} approuvé`,
+    }[action.type]
     mutate((d) => {
       const r = d.repairs.find((x) => x.id === id)!
       const a = d.assets.find((x) => x.id === r.assetId)
@@ -197,7 +213,6 @@ function useDemoStore() {
           if (action.garageId) r.garageId = action.garageId
           if (action.delayDays) r.delayDays = action.delayDays
           h(`Devis reçu (${fcfa(action.quote)}) et soumis à validation`)
-          message = 'Devis enregistré et soumis à validation'
           break
         case 'sendValidation':
           r.status = 'validation'
@@ -207,20 +222,17 @@ function useDemoStore() {
           r.status = 'approuve'
           r.approved = r.quote ?? r.estimate
           h(`Devis approuvé (${fcfa(r.approved)})`)
-          message = `Devis ${r.id} approuvé`
           log(d, `Réparation approuvée : ${r.id} (${fcfa(r.approved)})`, 'repair', `/reparations/${r.id}`)
           break
         case 'refuse':
           r.status = 'refuse'
           h(`Devis refusé — ${action.reason}`)
           if (a && a.status === 'maintenance') Object.assign(a, { status: 'disponible', statusSince: todayIso() })
-          message = `Devis ${r.id} refusé`
           log(d, `Devis refusé : ${r.id}`, 'repair', `/reparations/${r.id}`)
           break
         case 'requestChange':
           r.status = 'devis_recu'
           h(`Modification du devis demandée — ${action.reason}`)
-          message = 'Demande de modification transmise au garage (simulation)'
           break
         case 'start':
           r.status = 'en_cours'
@@ -229,14 +241,14 @@ function useDemoStore() {
             if (part) part.qty -= p.qty
           })
           h(r.parts.length ? `Réparation démarrée — ${r.parts.length} référence(s) sortie(s) du stock` : 'Réparation démarrée')
+          if (r.parts.length)
+            log(d, `Sortie de stock pour ${r.id} : ${r.parts.map((p) => `${p.qty} × ${d.parts.find((x) => x.id === p.partId)?.name ?? p.partId}`).join(', ')}`, 'expense', '/stocks')
           if (a) Object.assign(a, { status: 'maintenance', statusSince: todayIso() })
-          message = 'Réparation démarrée, stock mis à jour'
           break
         case 'complete':
           r.status = 'reception'
           r.invoiced = action.invoiced
           h(`Travaux terminés : ${action.work} — facture ${fcfa(action.invoiced)}`)
-          message = action.invoiced > (r.approved ?? 0) ? 'Travaux enregistrés — la facture dépasse le montant approuvé' : 'Travaux enregistrés, en attente de réception'
           break
         case 'accept':
           r.status = 'termine'
@@ -257,20 +269,17 @@ function useDemoStore() {
           }
           d.documents.push({ id: seq('DOC', d.documents), assetId: r.assetId, type: 'Facture de réparation', issued: todayIso() })
           if (a && a.status !== 'disponible' && a.status !== 'affecte') Object.assign(a, { status: 'disponible', statusSince: todayIso() })
-          message = `Ordre ${r.id} clôturé, dépense ajoutée à l’historique`
           log(d, `Ordre ${r.id} clôturé (${fcfa(r.invoiced ?? 0)})`, 'repair', `/reparations/${r.id}`)
           break
         }
         case 'requestExtra':
           r.extraRequested = true
           h(`Validation complémentaire demandée pour l’écart de ${fcfa((r.invoiced ?? 0) - (r.approved ?? 0))}`)
-          message = 'Demande de validation complémentaire envoyée'
           break
         case 'approveExtra':
           h(`Écart approuvé : montant approuvé porté à ${fcfa(r.invoiced ?? 0)}`)
           r.approved = r.invoiced
           r.extraRequested = false
-          message = 'Écart approuvé'
           break
       }
     })

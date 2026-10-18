@@ -68,6 +68,15 @@ export default function Dashboard() {
         }
       />
 
+      <div className="-mt-2 mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+        <span>Priorités du profil :</span>
+        {profile.highlights.map((h) => (
+          <span key={h} className="rounded-full bg-white px-2 py-0.5 text-slate-600 ring-1 ring-line">
+            {h}
+          </span>
+        ))}
+      </div>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi icon={Car} label="Véhicules" value={num(d.vehicles)} hint={`${profile.orgType}`} onClick={() => nav('/parc')} />
         <Kpi icon={Construction} label="Engins et équipements" value={num(d.equipments)} hint="Groupes, engins, pompes…" onClick={() => nav('/equipements')} />

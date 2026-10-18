@@ -164,13 +164,13 @@ export function PageHeader({ title, description, actions }: { title: string; des
 export function Kpi({ label, value, hint, icon: Icon, tone = 'blue', onClick }: { label: string; value: ReactNode; hint?: ReactNode; icon: LucideIcon; tone?: Tone; onClick?: () => void }) {
   const C = onClick ? 'button' : 'div'
   return (
-    <C onClick={onClick} className={clsx('flex w-full items-start gap-3 rounded-lg border border-line bg-white p-4 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)]', onClick && 'transition hover:border-brand-500/40 hover:shadow-sm')}>
-      <div className={clsx('grid size-9 shrink-0 place-items-center rounded-md', toneBg[tone], toneText[tone])}>
+    <C onClick={onClick} className={clsx('flex w-full items-start gap-2.5 rounded-lg border border-line bg-white p-3 text-left sm:gap-3 sm:p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]', onClick && 'transition hover:border-brand-500/40 hover:shadow-sm')}>
+      <div className={clsx('grid size-8 shrink-0 place-items-center rounded-md sm:size-9', toneBg[tone], toneText[tone])}>
         <Icon className="size-4.5" />
       </div>
       <div className="min-w-0">
-        <div className="truncate text-xs font-medium text-slate-500">{label}</div>
-        <div className="tnum mt-0.5 truncate text-lg font-semibold text-slate-900">{value}</div>
+        <div className="text-xs leading-tight font-medium text-slate-500 sm:truncate">{label}</div>
+        <div className="tnum mt-0.5 text-[15px] leading-snug font-semibold text-slate-900 sm:truncate sm:text-lg">{value}</div>
         {hint && <div className="mt-0.5 truncate text-xs text-slate-500">{hint}</div>}
       </div>
     </C>

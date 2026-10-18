@@ -151,12 +151,14 @@ function RepairView({ id }: { id: string }) {
         <div className="space-y-4 lg:col-span-2">
           <Card>
             <CardHeader title="Contrôle du coût" subtitle="Estimé → devis → approuvé → facturé" />
-            <div className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-4">
               <Stat label="Coût estimé" value={fcfa(r.estimate)} />
               <Stat label="Devis" value={r.quote !== undefined ? fcfa(r.quote) : '—'} />
               <Stat label="Approuvé" value={r.approved !== undefined ? fcfa(r.approved) : '—'} tone={r.approved !== undefined ? 'green' : undefined} />
               <Stat label="Facturé" value={r.invoiced !== undefined ? fcfa(r.invoiced) : '—'} tone={overrun > 0 ? 'red' : undefined} />
-              <Stat label={r.invoiced !== undefined ? 'Écart facturé / approuvé' : 'Écart devis / estimé'} value={gap ? `${gap > 0 ? '+' : ''}${fcfa(gap)} (${gapPct > 0 ? '+' : ''}${num1(gapPct)} %)` : '—'} tone={gap > 0 ? (r.invoiced !== undefined ? 'red' : 'orange') : gap < 0 ? 'green' : undefined} />
+              <div className="col-span-2 sm:col-span-4">
+                <Stat label={r.invoiced !== undefined ? 'Écart facturé / approuvé' : 'Écart devis / estimé'} value={gap ? `${gap > 0 ? '+' : ''}${fcfa(gap)} (${gapPct > 0 ? '+' : ''}${num1(gapPct)} %)` : '—'} tone={gap > 0 ? (r.invoiced !== undefined ? 'red' : 'orange') : gap < 0 ? 'green' : undefined} />
+              </div>
             </div>
             <div className="border-t border-line px-4 py-3">
               <DL

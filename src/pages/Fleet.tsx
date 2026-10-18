@@ -36,6 +36,7 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
   const opts = (f: (a: Asset) => string | undefined) => [...new Set(all.map(f).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'fr'))
 
   const rows = useMemo(() => {
+    const filter = (key: string) => params.get(key) ?? ''
     const t = q.trim().toLowerCase()
     return all.filter(
       (a) =>

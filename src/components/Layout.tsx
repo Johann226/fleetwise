@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { clsx } from 'clsx'
 import {
@@ -203,8 +203,8 @@ export function Layout() {
   useEffect(() => window.scrollTo(0, 0), [loc.pathname])
   const initials = state.settings.orgName.split(/\s+/).filter((w) => /^[A-ZÀ-Ý]/.test(w)).map((w) => w[0]).join('').slice(0, 2)
   return (
-    <div className="min-h-full lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
+    <div className="min-h-full lg:pl-64 print:pl-0">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block print:hidden">
         <Sidebar />
       </aside>
       {mobile && (
@@ -217,7 +217,7 @@ export function Layout() {
           </button>
         </div>
       )}
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur lg:px-6">
+      <header className="sticky top-0 z-20 flex h-14 print:hidden items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur lg:px-6">
         <button className="grid size-9 place-items-center rounded-md text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMobile(true)} aria-label="Ouvrir le menu">
           <Menu className="size-5" />
         </button>
@@ -236,10 +236,13 @@ export function Layout() {
         </div>
       </header>
       <main className="mx-auto max-w-[1440px] px-4 py-5 lg:px-6 lg:py-6">
-        <div className="mb-4 sm:hidden">
+        <div className="mb-4 sm:hidden print:hidden">
           <GlobalSearch />
         </div>
-        <Outlet />
+        <div className="mb-3 rounded-md bg-amber-50 px-3 py-1.5 text-center text-[11px] font-medium text-amber-700 ring-1 ring-amber-600/20 ring-inset lg:hidden print:block">Démonstration — données fictives</div>
+        <Suspense fallback={<div className="py-16 text-center text-sm text-slate-400">Chargement…</div>}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )

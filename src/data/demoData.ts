@@ -20,7 +20,7 @@ import type {
 } from './types'
 import { DAY, addDays } from '../lib/format'
 
-export const DATA_VERSION = 3
+export const DATA_VERSION = 4
 
 // ---------- Générateur pseudo-aléatoire déterministe ----------
 function mulberry32(seed: number) {
@@ -162,6 +162,8 @@ export const GARAGES: Garage[] = [
 
 const FUEL_STATIONS = ['Station Faso Énergie — Ouaga 2000', 'Station Sahel Carburants — Kossodo', 'Station Wend-Kuuni — Tampouy', 'Station du Kadiogo — Pissy']
 const FUEL_PRICE = { Gasoil: 675, Essence: 850 }
+// Consommation de référence : L/100 km pour les véhicules, L/h pour les équipements
+const FUEL_RATE: Record<string, number> = { 'Pick-up': 11, '4x4': 13, Berline: 7.5, SUV: 8.5, Minibus: 12, Fourgon: 11, Camion: 34, Moto: 3, 'Groupe électrogène': 9, Bulldozer: 22, Niveleuse: 16, Compacteur: 11, Excavatrice: 17, Chargeuse: 14, Pompe: 1.2, Compresseur: 6 }
 
 const PARTS_BASE: Omit<Part, 'id' | 'qty'>[] = [
   { ref: 'FH-TOY-0412', name: 'Filtre à huile Toyota', category: 'Filtres', compat: 'Hilux, Land Cruiser, Hiace', min: 12, unitPrice: 8_500, supplier: 'CFAO Pièces (démo)', depot: 'Dépôt central' },
@@ -352,7 +354,7 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
     a.nextServiceKm = Math.max(500, Math.floor(((a.mileage ?? 0) - 800 - i * 400) / 500) * 500)
     a.lastServiceDate = addDays(a.nextServiceDate, -180)
   })
-  const genset = assets.find((a) => a.category === 'Groupe électrogène' && a.id === eqp(2).id) ?? eqp(2)
+  const genset = assets.find((a) => a.category === 'Groupe électrogène' && a.status !== 'immobilise' && a.status !== 'maintenance') ?? eqp(2)
   genset.nextServiceDate = ago(4)
   genset.nextServiceHours = Math.floor(((genset.hours ?? 0) - 35) / 10) * 10
 
@@ -403,12 +405,6 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
   const expenses: Expense[] = []
   let expSeq = 1
   const expId = () => `DEP-${String(expSeq++).padStart(5, '0')}`
-  const meterAt = (a: Asset, dayOffset: number) => {
-    const daily = a.kind === 'vehicule' ? (a.mileage ?? 0) / Math.max(1, (now.getTime() - new Date(a.acquisitionDate).getTime()) / DAY) : 6
-    const current = a.kind === 'vehicule' ? (a.mileage ?? 0) : (a.hours ?? 0)
-    return Math.max(0, Math.round(current - daily * dayOffset))
-  }
-
   const fuelRaw: Expense[] = []
   assets.forEach((a, ai) => {
     const per30 = a.kind === 'vehicule' ? (a.category === 'Moto' ? 2 : a.category === 'Camion' ? 5 : 3) : a.category === 'Pompe' ? 1 : 4
@@ -416,7 +412,7 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
     for (let k = 0; k < n; k++) {
       const d = Math.floor(((k + rnd()) / n) * daysYtd)
       const offset = daysYtd - d
-      const liters = a.category === 'Moto' ? int(5, 9) : a.kind === 'equipement' ? int(60, 220) : a.category === 'Camion' ? int(180, 320) : int(40, 75)
+      const liters = a.category === 'Moto' ? int(4, 8) : a.kind === 'equipement' ? int(40, 120) : a.category === 'Camion' ? int(110, 200) : int(28, 50)
       const price = FUEL_PRICE[a.fuel]
       fuelRaw.push({
         id: '',
@@ -426,7 +422,6 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
         supplier: FUEL_STATIONS[(ai + k) % FUEL_STATIONS.length],
         quantity: liters,
         unitPrice: price,
-        meter: meterAt(a, offset),
         amount: liters * price,
         status: offset < 4 && k % 2 === 0 ? 'attente' : 'valide',
         receipt: rnd() > 0.06,
@@ -435,11 +430,20 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
       })
     }
   })
-  const fuelSum = fuelRaw.reduce((s, e) => s + e.amount, 0)
-  const fuelScale = cfg.fuelTarget / fuelSum
-  fuelRaw.forEach((e) => {
-    e.quantity = Math.max(1, Math.round((e.quantity ?? 0) * fuelScale))
+  // Mise à l'échelle sur l'objectif du profil : on garde des pleins de taille réaliste et on en réduit le nombre
+  const fuelScale = cfg.fuelTarget / fuelRaw.reduce((s, e) => s + e.amount, 0)
+  const kept: Expense[] = []
+  assets.forEach((a) => {
+    const list = fuelRaw.filter((e) => e.assetId === a.id)
+    const keep = list.filter((_, k) => Math.floor((k + 1) * fuelScale) > Math.floor(k * fuelScale))
+    kept.push(...(keep.length >= 2 ? keep : [list[0], list[list.length - 1]].filter((e, i, arr) => e && arr.indexOf(e) === i)))
+  })
+  const adjust = cfg.fuelTarget / kept.reduce((s, e) => s + e.amount, 0)
+  fuelRaw.length = 0
+  kept.forEach((e) => {
+    e.quantity = Math.max(1, Math.round((e.quantity ?? 0) * adjust))
     e.amount = (e.quantity ?? 0) * (e.unitPrice ?? 0)
+    fuelRaw.push(e)
   })
   // Anomalie de consommation illustrative sur VEH-0019 : pleins plus fréquents le mois dernier
   const anomaly = veh(19)
@@ -453,7 +457,6 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
       supplier: FUEL_STATIONS[k % FUEL_STATIONS.length],
       quantity: 70,
       unitPrice: FUEL_PRICE[anomaly.fuel],
-      meter: meterAt(anomaly, offset),
       amount: 70 * FUEL_PRICE[anomaly.fuel],
       status: 'valide',
       receipt: k !== 2,
@@ -461,6 +464,20 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
       description: 'Approvisionnement complémentaire',
     })
   }
+
+  // Compteurs aux pleins : déduits des litres et d'une consommation de référence par catégorie (L/100 km ou L/h)
+  assets.forEach((a) => {
+    const rate = FUEL_RATE[a.category] ?? (a.kind === 'vehicule' ? 11 : 10)
+    const list = fuelRaw.filter((e) => e.assetId === a.id).sort((x, y) => x.date.localeCompare(y.date))
+    let m = (a.kind === 'vehicule' ? (a.mileage ?? 0) : (a.hours ?? 0)) - int(0, a.kind === 'vehicule' ? 300 : 12)
+    for (let k = list.length - 1; k >= 0; k--) {
+      list[k].meter = Math.max(0, Math.round(m))
+      const prev = list[k - 1]
+      if (!prev) break
+      const efficiency = prev.description === 'Approvisionnement complémentaire' ? 0.4 : 0.92 + rnd() * 0.16
+      m -= ((prev.quantity ?? 0) / rate) * (a.kind === 'vehicule' ? 100 : 1) * efficiency
+    }
+  })
 
   // Maintenance
   const maintRaw: Expense[] = []
@@ -486,7 +503,6 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
         assetId: a.id,
         category: cat,
         supplier: cat === 'Pneumatiques' || cat === 'Batterie' ? 'Pneus & Services' : a.kind === 'equipement' ? 'Centre Technique Ouaga' : pick(GARAGES.slice(0, 3)).name,
-        meter: meterAt(a, offset),
         amount: Math.round((40_000 + rnd() * 160_000) * weight),
         status: offset < 6 && k % 2 === 0 ? 'attente' : 'valide',
         receipt: rnd() > 0.08,
@@ -589,6 +605,21 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
     }
   })
   otherRaw.push({ id: '', date: ago(2), assetId: veh(17).id, category: 'Autres dépenses', supplier: 'Dépannage Express (démo)', amount: 85_000, status: 'attente', receipt: true, invoiceRef: 'REM-0412', description: 'Remorquage vers le garage' })
+
+  // Compteurs des autres dépenses : interpolés sur la chronologie des pleins de l'actif
+  ;[...maintRaw, ...otherRaw].forEach((e) => {
+    const a = assets.find((x) => x.id === e.assetId)!
+    const pts = fuelRaw.filter((f) => f.assetId === e.assetId && f.meter !== undefined).sort((x, y) => x.date.localeCompare(y.date))
+    if (pts.length < 2) return
+    const t = (iso: string) => new Date(iso).getTime()
+    const first = pts[0]
+    const last = pts[pts.length - 1]
+    const perMs = ((last.meter ?? 0) - (first.meter ?? 0)) / Math.max(DAY, t(last.date) - t(first.date))
+    const next = pts.find((f) => f.date >= e.date)
+    const prev = [...pts].reverse().find((f) => f.date <= e.date)
+    const v = prev && next && prev !== next ? (prev.meter ?? 0) + (((next.meter ?? 0) - (prev.meter ?? 0)) * (t(e.date) - t(prev.date))) / Math.max(1, t(next.date) - t(prev.date)) : (prev ?? next ?? last).meter! + perMs * (t(e.date) - t((prev ?? next ?? last).date))
+    e.meter = Math.max(0, Math.min(a.kind === 'vehicule' ? (a.mileage ?? 0) : (a.hours ?? 0), Math.round(v)))
+  })
 
   ;[...fuelRaw, ...maintRaw, ...otherRaw]
     .sort((a, b) => a.date.localeCompare(b.date))

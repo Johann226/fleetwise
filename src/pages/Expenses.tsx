@@ -241,7 +241,7 @@ function ExpenseDrawer({ e, onClose }: { e: Expense; onClose: () => void }) {
 
 function FuelModule() {
   const { state } = useStore()
-  const [period, setPeriod] = useState<PeriodKey>('90')
+  const [period, setPeriod] = useState<PeriodKey>('annee')
   const [kind, setKind] = useState<'' | 'vehicule' | 'equipement'>('')
   const am = useMemo(() => assetMap(state), [state])
 
@@ -254,11 +254,13 @@ function FuelModule() {
     fuel.forEach((e) => per.set(e.assetId, [...(per.get(e.assetId) ?? []), e]))
     const rows = [...per.entries()].map(([id, list]) => {
       const a = am.get(id)!
-      const meters = list.map((e) => e.meter).filter((m): m is number => m !== undefined)
-      const usage = meters.length > 1 ? Math.max(...meters) - Math.min(...meters) : 0
+      const pts = list.filter((e) => e.meter !== undefined).sort((x, y) => x.date.localeCompare(y.date))
+      const usage = pts.length > 1 ? (pts[pts.length - 1].meter ?? 0) - (pts[0].meter ?? 0) : 0
       const l = list.reduce((t, e) => t + (e.quantity ?? 0), 0)
       const amt = sum(list)
-      const rate = usage > 0 ? (a.kind === 'vehicule' ? (l / usage) * 100 : l / usage) : 0
+      // Le dernier plein n'est pas encore consommé sur la distance mesurée
+      const consumed = pts.slice(0, -1).reduce((t, e) => t + (e.quantity ?? 0), 0)
+      const rate = usage > 0 ? (a.kind === 'vehicule' ? (consumed / usage) * 100 : consumed / usage) : 0
       return { id, a, fills: list.length, liters: l, amount: amt, usage, rate, costPerUnit: usage > 0 ? amt / usage : 0, flag: false, ratio: 0 }
     })
     // Signal de consommation atypique : taux > 1,4 × la médiane de la catégorie (au moins 3 actifs comparables)
@@ -313,7 +315,7 @@ function FuelModule() {
                     {r.id} — {r.a.brand} {r.a.model}
                   </Link>
                   <span className="block text-xs text-slate-500">
-                    {num1(r.rate)} {r.a.kind === 'vehicule' ? 'L/100 km' : 'L/h'}, soit {num1(r.ratio)} × la médiane des {r.a.category.toLowerCase()}s
+                    {num1(r.rate)} {r.a.kind === 'vehicule' ? 'L/100 km' : 'L/h'}, soit {num1(r.ratio)} × la médiane de la catégorie « {r.a.category} »
                   </span>
                 </span>
                 <span className="tnum text-slate-600">{fcfa(r.amount)}</span>
