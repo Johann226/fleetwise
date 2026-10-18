@@ -4,6 +4,7 @@ import { clsx } from 'clsx'
 import { X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Tone } from '../lib/selectors'
+import { photoFor } from '../lib/photos'
 
 // ---------- Boutons ----------
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
@@ -231,7 +232,14 @@ export function Timeline({ items }: { items: { date: string; label: ReactNode; b
   )
 }
 
-export function AssetThumb({ hue, kind, category, size = 'md' }: { hue: number; kind: 'vehicule' | 'equipement'; category: string; size?: 'sm' | 'md' | 'lg' }) {
+export function AssetThumb({ hue, kind, category, photo, size = 'md' }: { hue: number; kind: 'vehicule' | 'equipement'; category: string; photo?: string; size?: 'sm' | 'md' | 'lg' }) {
+  const src = photoFor({ photo, category })
+  if (src)
+    return (
+      <div className={clsx('shrink-0 overflow-hidden bg-white', size === 'lg' ? 'aspect-[900/620] w-full rounded-md ring-1 ring-line' : size === 'sm' ? 'h-9 w-13 rounded ring-1 ring-line' : 'h-11 w-16 rounded-md ring-1 ring-line')}>
+        <img src={src} alt={`${category} — photo d’illustration`} className="h-full w-full object-contain" loading="lazy" />
+      </div>
+    )
   const dims = size === 'lg' ? 'h-28 w-full' : size === 'sm' ? 'size-8' : 'size-10'
   const initials = category.split(/[\s-]/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
   return (

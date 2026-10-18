@@ -61,7 +61,7 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
       sort: (a) => a.id,
       render: (a) => (
         <div className="flex items-center gap-2.5">
-          <AssetThumb hue={a.hue} kind={a.kind} category={a.category} size="sm" />
+          <AssetThumb hue={a.hue} kind={a.kind} category={a.category} photo={a.photo} size="sm" />
           <span className="font-medium text-slate-900">{a.id}</span>
         </div>
       ),
@@ -97,7 +97,7 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
     <>
       <PageHeader
         title={isVeh ? 'Parc automobile' : 'Équipements et engins'}
-        description={isVeh ? 'Registre des véhicules : identification, affectation, statut, échéances et coûts.' : 'Groupes électrogènes, engins de chantier, pompes et compresseurs suivis dans la même plateforme.'}
+        description={isVeh ? 'Registre des véhicules : identification, affectation, statut, échéances et coûts.' : 'Engins de terrassement et de bitumage, groupes électrogènes, compresseurs et tours d’éclairage suivis dans la même plateforme.'}
         actions={
           <>
             <ExportButton
@@ -127,7 +127,7 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
       <Card className="mt-4">
         <FilterBar>
           <SearchInput value={q} onChange={setQ} placeholder={isVeh ? 'ID, immatriculation, modèle…' : 'ID, modèle, chantier…'} />
-          <Select value={filter('statut')} onChange={(e) => setFilter('statut', e.target.value)} className="sm:w-40">
+          <Select value={filter('statut')} onChange={(e) => setFilter('statut', e.target.value)} className="sm:w-48">
             <option value="">Tous les statuts</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -135,25 +135,25 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
               </option>
             ))}
           </Select>
-          <Select value={filter('categorie')} onChange={(e) => setFilter('categorie', e.target.value)} className="sm:w-40">
+          <Select value={filter('categorie')} onChange={(e) => setFilter('categorie', e.target.value)} className="sm:w-48">
             <option value="">Toutes catégories</option>
             {opts((a) => a.category).map((c) => (
               <option key={c}>{c}</option>
             ))}
           </Select>
-          <Select value={filter('marque')} onChange={(e) => setFilter('marque', e.target.value)} className="sm:w-36">
+          <Select value={filter('marque')} onChange={(e) => setFilter('marque', e.target.value)} className="sm:w-44">
             <option value="">Toutes marques</option>
             {opts((a) => a.brand).map((c) => (
               <option key={c}>{c}</option>
             ))}
           </Select>
-          <Select value={filter('site')} onChange={(e) => setFilter('site', e.target.value)} className="sm:w-44">
+          <Select value={filter('site')} onChange={(e) => setFilter('site', e.target.value)} className="sm:w-56">
             <option value="">Tous les sites</option>
             {opts((a) => a.site).map((c) => (
               <option key={c}>{c}</option>
             ))}
           </Select>
-          <Select value={filter('responsable')} onChange={(e) => setFilter('responsable', e.target.value)} className="sm:w-44">
+          <Select value={filter('responsable')} onChange={(e) => setFilter('responsable', e.target.value)} className="sm:w-52">
             <option value="">Tous responsables</option>
             {opts((a) => a.responsibleId).map((id) => (
               <option key={id} value={id}>
@@ -186,7 +186,7 @@ export default function Fleet({ kind }: { kind: AssetKind }) {
           initialSort={{ key: 'id', dir: 'asc' }}
           mobileCard={(a) => (
             <div className="flex items-start gap-3">
-              <AssetThumb hue={a.hue} kind={a.kind} category={a.category} />
+              <AssetThumb hue={a.hue} kind={a.kind} category={a.category} photo={a.photo} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium text-slate-900">{a.id}</span>

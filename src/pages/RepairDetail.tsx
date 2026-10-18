@@ -147,7 +147,7 @@ function RepairView({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card>
             <CardHeader title="Contrôle du coût" subtitle="Estimé → devis → approuvé → facturé" />
@@ -212,7 +212,7 @@ function RepairView({ id }: { id: string }) {
             <CardHeader title="Actif concerné" />
             {a ? (
               <Link to={assetPath(a)} className="flex items-center gap-3 p-4 hover:bg-slate-50">
-                <AssetThumb hue={a.hue} kind={a.kind} category={a.category} />
+                <AssetThumb hue={a.hue} kind={a.kind} category={a.category} photo={a.photo} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium text-slate-900">{a.id}</span>
                   <span className="block truncate text-xs text-slate-500">
@@ -333,7 +333,7 @@ function QuoteModal({ r, onClose }: { r: RepairOrder; onClose: () => void }) {
   }
   return (
     <Modal open wide onClose={onClose} title="Saisir le devis du garage" subtitle={`${r.id} — estimation initiale ${fcfa(r.estimate)}`} footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Enregistrer et soumettre à validation</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Garage" className="sm:col-span-3">
           <Select value={garageId} onChange={(e) => setGarageId(e.target.value)}>
             <option value="">Sélectionner…</option>

@@ -46,6 +46,12 @@ export default function Dashboard() {
       series: monthlySeries(state).map((r) => ({ ...r, mois: MONTHS[r.m] })),
       statusCounts,
       byCat: [...byCat.entries()].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 7),
+      bySite: [...new Set(state.assets.map((a) => a.site))].map((site) => {
+        const list = state.assets.filter((a) => a.site === site)
+        const row: Record<string, string | number> = { site, total: list.length, dispo: Math.round((list.filter((a) => ['disponible', 'affecte', 'mission'].includes(a.status)).length / Math.max(1, list.length)) * 100) }
+        ;(['disponible', 'affecte', 'mission', 'maintenance', 'immobilise'] as const).forEach((st) => (row[st] = list.filter((a) => a.status === st).length))
+        return row
+      }),
       top5: [...byAsset.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, value]) => ({ id, value, a: am.get(id) })),
     }
   }, [state, period])
@@ -79,7 +85,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi icon={Car} label="Véhicules" value={num(d.vehicles)} hint={`${profile.orgType}`} onClick={() => nav('/parc')} />
-        <Kpi icon={Construction} label="Engins et équipements" value={num(d.equipments)} hint="Groupes, engins, pompes…" onClick={() => nav('/equipements')} />
+        <Kpi icon={Construction} label="Engins et équipements" value={num(d.equipments)} hint="Engins, groupes, compresseurs…" onClick={() => nav('/equipements')} />
         <Kpi icon={CheckCircle2} tone="green" label="Actifs disponibles" value={num(d.available)} hint={`${d.operational} opérationnels au total`} onClick={() => nav('/parc?statut=disponible')} />
         <Kpi icon={Wrench} tone="orange" label="En maintenance" value={num(d.maintenance)} hint={`${d.immobilized} immobilisés`} onClick={() => nav('/parc?statut=maintenance')} />
         <Kpi icon={Ban} tone="red" label="Actifs immobilisés" value={num(d.immobilized)} hint="Pannes et sinistres" onClick={() => nav('/parc?statut=immobilise')} />
@@ -88,7 +94,7 @@ export default function Dashboard() {
         <Kpi icon={Fuel} label="Carburant cumulé (année)" value={fcfa(d.fuelYtd)} hint="Véhicules et équipements" onClick={() => nav('/depenses?categorie=Carburant')} />
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader title="Actions à traiter" subtitle="Éléments nécessitant une décision ou une intervention" action={<span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">{alerts.length}</span>} />
           <ul className="divide-y divide-line">
@@ -138,7 +144,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader title="Évolution mensuelle des dépenses de maintenance" subtitle="Année en cours, en FCFA" />
           <div className="p-3">
@@ -171,7 +177,33 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <Card className="mt-4">
+        <CardHeader title={`Disponibilité des actifs par ${state.settings.profile === 'C' ? 'brigade' : 'site'}`} subtitle="Véhicules et équipements, statut actuel — cliquez sur une barre pour ouvrir la liste" />
+        <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-[1fr_260px]">
+          <ChartBox height={Math.max(200, d.bySite.length * 44 + 40)}>
+            <BarChart data={d.bySite} layout="vertical" margin={{ top: 0, right: 16, left: 8, bottom: 0 }} onClick={(e) => { const site = (e as unknown as { activeLabel?: string })?.activeLabel; if (site) nav(`/parc?site=${encodeURIComponent(site)}`) }} className="cursor-pointer">
+              <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
+              <YAxis type="category" dataKey="site" width={170} tickLine={false} axisLine={false} />
+              <Tooltip content={<FcfaTooltip unit="actifs" />} cursor={{ fill: '#f1f5f9' }} />
+              <Legend iconType="circle" iconSize={8} />
+              {(['disponible', 'affecte', 'mission', 'maintenance', 'immobilise'] as const).map((st, i, arr) => (
+                <Bar key={st} dataKey={st} name={STATUS_LABEL[st]} stackId="s" fill={STATUS_COLOR[st]} radius={i === arr.length - 1 ? [0, 3, 3, 0] : 0} />
+              ))}
+            </BarChart>
+          </ChartBox>
+          <ul className="divide-y divide-line self-start rounded-md border border-line">
+            {[...d.bySite].sort((a, b) => Number(a.dispo) - Number(b.dispo)).map((r) => (
+              <li key={String(r.site)} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+                <span className="min-w-0 truncate text-slate-700">{r.site}</span>
+                <span className={clsx('tnum shrink-0 font-semibold', Number(r.dispo) < 75 ? 'text-amber-600' : 'text-emerald-600')}>{r.dispo} %</span>
+              </li>
+            ))}
+            <li className="px-3 py-2 text-[11px] text-slate-500">Taux d’actifs opérationnels (disponibles, affectés ou en mission)</li>
+          </ul>
+        </div>
+      </Card>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader title="Actifs par statut" subtitle={`${state.assets.length} actifs suivis`} />
           <div className="p-3">

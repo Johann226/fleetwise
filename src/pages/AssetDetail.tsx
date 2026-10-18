@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Gauge, Pencil, Printer, Receipt, UserPlus, Wrench } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useStore } from '../store/store'
+import { PHOTO_CREDITS, photoKey } from '../lib/photos'
 import { AssetThumb, Badge, Button, Card, CardHeader, DL, Empty, Tabs } from '../components/ui'
 import { DataTable } from '../components/DataTable'
 import { AssetStatusBadge, RepairBadge, Stat } from '../components/common'
@@ -15,6 +16,17 @@ type ModalKind = 'edit' | 'meter' | 'panne' | 'ordre' | 'expense' | 'assign' | n
 
 const MISSION_LABEL = { demande: 'Demande', approuvee: 'Approuvée', refusee: 'Refusée', en_cours: 'En cours', terminee: 'Terminée', cloturee: 'Clôturée' }
 const SEVERITY = { mineure: ['Mineure', 'gray'], moderee: ['Modérée', 'orange'], grave: ['Grave', 'red'] } as const
+
+function PhotoCaption({ photo, category }: { photo?: string; category: string }) {
+  const key = photoKey({ photo, category })
+  const c = key ? PHOTO_CREDITS[key] : undefined
+  if (!c) return <p className="mt-1 text-center text-[11px] text-slate-400">Illustration générique</p>
+  return (
+    <p className="mt-1 text-center text-[10.5px] leading-tight text-slate-400">
+      Photo d’illustration (modèle équivalent) · {c.author}, {c.license}
+    </p>
+  )
+}
 
 export default function AssetDetail() {
   const { id } = useParams()
@@ -136,9 +148,9 @@ function AssetView({ id }: { id: string }) {
 
       <Card className="mb-4">
         <div className="flex flex-col gap-4 p-4 md:flex-row">
-          <div className="md:w-56">
-            <AssetThumb hue={a.hue} kind={a.kind} category={a.category} size="lg" />
-            <p className="mt-1 text-center text-[11px] text-slate-400">Illustration générique</p>
+          <div className="md:w-72">
+            <AssetThumb hue={a.hue} kind={a.kind} category={a.category} photo={a.photo} size="lg" />
+            <PhotoCaption photo={a.photo} category={a.category} />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -189,7 +201,7 @@ function AssetView({ id }: { id: string }) {
         </div>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader title={isVeh ? 'Identité du véhicule' : isGenset ? 'Fiche groupe électrogène' : 'Fiche engin'} subtitle={isVeh ? undefined : 'Structure commune à tous les actifs, champs adaptés au type'} />
           <div className="p-4">

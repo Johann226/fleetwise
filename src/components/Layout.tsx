@@ -25,6 +25,7 @@ import {
 import { useStore } from '../store/store'
 import { assetLabel, buildAlerts } from '../lib/selectors'
 import { toneText } from './ui'
+import { Welcome, welcomeSeen } from './Welcome'
 
 const NAV = [
   { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
@@ -199,6 +200,7 @@ function Notifications() {
 export function Layout() {
   const { state } = useStore()
   const [mobile, setMobile] = useState(false)
+  const [welcome, setWelcome] = useState(() => !welcomeSeen())
   const loc = useLocation()
   useEffect(() => window.scrollTo(0, 0), [loc.pathname])
   const initials = state.settings.orgName.split(/\s+/).filter((w) => /^[A-ZÀ-Ý]/.test(w)).map((w) => w[0]).join('').slice(0, 2)
@@ -240,6 +242,7 @@ export function Layout() {
           <GlobalSearch />
         </div>
         <div className="mb-3 rounded-md bg-amber-50 px-3 py-1.5 text-center text-[11px] font-medium text-amber-700 ring-1 ring-amber-600/20 ring-inset lg:hidden print:block">Démonstration — données fictives</div>
+        {welcome && <Welcome onClose={() => setWelcome(false)} />}
         <Suspense fallback={<div className="py-16 text-center text-sm text-slate-400">Chargement…</div>}>
           <Outlet />
         </Suspense>

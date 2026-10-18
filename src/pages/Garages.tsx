@@ -38,7 +38,7 @@ export default function Garages() {
         <Kpi icon={Star} tone="orange" label="Note moyenne" value={`${num1(state.garages.reduce((t, g) => t + g.rating, 0) / state.garages.length)} / 5`} />
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {state.garages.map((g) => {
           const s = stats.get(g.id)!
           return (
@@ -246,7 +246,7 @@ function GarageActionModal({ g, kind, onClose }: { g: Garage; kind: 'devis' | 'a
             </Select>
           </Field>
           {kind === 'saisie' && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Montant du devis (FCFA)">
                 <Input type="number" min={0} value={quote} onChange={(e) => setQuote(e.target.value)} />
               </Field>

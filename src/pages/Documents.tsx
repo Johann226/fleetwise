@@ -177,7 +177,7 @@ function RenewModal({ doc, onClose }: { doc: AssetDocument; onClose: () => void 
   }
   return (
     <Modal open onClose={onClose} title={doc.missing ? `Enregistrer : ${doc.type}` : `Renouveler : ${doc.type}`} subtitle={`${doc.assetId} — pièce justificative fictive`} footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Enregistrer</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Date d’émission">
           <Input type="date" value={issued} onChange={(e) => setIssued(e.target.value)} />
         </Field>
@@ -203,7 +203,7 @@ function AddModal({ onClose }: { onClose: () => void }) {
   }
   return (
     <Modal open onClose={onClose} title="Ajouter un document" subtitle="Aucun fichier réel n’est stocké : la pièce est simulée." footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Ajouter</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Actif" className="sm:col-span-2">
           <Select value={f.assetId} onChange={(e) => set('assetId', e.target.value)}>
             <option value="">Sélectionner un actif…</option>

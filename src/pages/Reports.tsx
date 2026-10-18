@@ -47,6 +47,7 @@ function usage(list: Expense[]) {
 }
 
 function buildReports(s: DemoState, period: Period, ok: (a?: Asset) => boolean, groupBy: 'site' | 'service'): Report[] {
+  const siteWord = s.settings.profile === 'C' ? 'brigade' : 'site'
   const am = assetMap(s)
   const E = inPeriod(s, period).filter((e) => ok(am.get(e.assetId)))
   const assets = s.assets.filter((a) => ok(a))
@@ -215,10 +216,10 @@ function buildReports(s: DemoState, period: Period, ok: (a?: Asset) => boolean, 
     },
     {
       id: 'sites',
-      title: groupBy === 'site' ? 'Dépenses par site' : 'Dépenses par service',
+      title: groupBy === 'site' ? `Dépenses par ${siteWord}` : 'Dépenses par service',
       desc: 'Rattachement selon le site ou le service actuel de chaque actif.',
       cols: [
-        { key: 'k', header: groupBy === 'site' ? 'Site' : 'Service', fmt: 'text' },
+        { key: 'k', header: groupBy === 'site' ? (siteWord === 'brigade' ? 'Brigade' : 'Site') : 'Service', fmt: 'text' },
         { key: 'assets', header: 'Actifs', fmt: 'num' },
         { key: 'fuel', header: 'Carburant', fmt: 'fcfa' },
         { key: 'maint', header: 'Maintenance', fmt: 'fcfa' },
@@ -469,7 +470,7 @@ export default function Reports() {
 
       <Card className="mb-4">
         <CardHeader title={<span className="flex items-center gap-2"><Lightbulb className="size-4 text-amber-500" /> Points d’attention</span>} subtitle="Calculés par des règles simples (moyennes, seuils, comparaisons de dates) sur les données fictives — il ne s’agit pas d’une intelligence artificielle." />
-        <ul className="grid gap-px bg-line md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-px bg-line md:grid-cols-2">
           {insights.map((i) => (
             <li key={i.id} className="bg-white">
               <Link to={i.to ?? '#'} className="flex h-full gap-3 px-4 py-3 hover:bg-slate-50">
@@ -487,7 +488,7 @@ export default function Reports() {
         </ul>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_1fr]">
         <div className="lg:hidden">
           <Select value={r.id} onChange={(e) => setCurrent(e.target.value)}>
             {reports.map((x, i) => (
@@ -516,7 +517,7 @@ export default function Reports() {
               <div className="flex items-center gap-2">
                 {r.id === 'sites' && (
                   <Select value={groupBy} onChange={(e) => setGroupBy(e.target.value as 'site' | 'service')} className="h-8 w-32 text-xs">
-                    <option value="site">Par site</option>
+                    <option value="site">{state.settings.profile === 'C' ? 'Par brigade' : 'Par site'}</option>
                     <option value="service">Par service</option>
                   </Select>
                 )}

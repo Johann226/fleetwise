@@ -228,7 +228,7 @@ function MissionForm({ onClose }: { onClose: () => void }) {
   }
   return (
     <Modal open wide onClose={onClose} title="Nouvelle demande de réservation" subtitle="La demande est soumise à validation. Le contrôle des chevauchements est automatique." footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Envoyer la demande</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Demandeur">
           <Input value={f.requester} onChange={(e) => set('requester', e.target.value)} />
         </Field>

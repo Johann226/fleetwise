@@ -71,7 +71,7 @@ export function RepairForm({ open, onClose, assetId, mode = 'ordre' }: { open: b
         </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Véhicule ou équipement" className="sm:col-span-2">
           {assetId ? <Input value={`${a?.id} — ${assetLabel(a)}`} disabled /> : <AssetSelect value={f.assetId} onChange={(v) => set('assetId', v)} />}
         </Field>
@@ -167,7 +167,7 @@ export function ExpenseForm({ open, onClose, assetId, category }: { open: boolea
   }
   return (
     <Modal open={open} onClose={onClose} wide title="Ajouter une dépense" subtitle="La dépense est immédiatement rattachée à l’historique de l’actif et aux rapports." footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Enregistrer la dépense</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Actif concerné" className="sm:col-span-2">
           {assetId ? <Input value={`${a?.id} — ${assetLabel(a)}`} disabled /> : <AssetSelect value={f.assetId} onChange={(v) => set('assetId', v)} />}
         </Field>
@@ -240,7 +240,7 @@ export function MeterForm({ open, onClose, assetId }: { open: boolean; onClose: 
   }
   return (
     <Modal open={open} onClose={onClose} title={a?.kind === 'vehicule' ? 'Enregistrer un relevé kilométrique' : 'Enregistrer un relevé d’heures moteur'} subtitle={`${assetId} — valeur actuelle : ${num(current ?? 0)} ${unit}`} footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Enregistrer</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={`Nouveau relevé (${unit})`}>
           <Input type="number" value={v} onChange={(e) => setV(e.target.value)} />
         </Field>
@@ -269,7 +269,7 @@ export function AssignForm({ open, onClose, assetId, driverId }: { open: boolean
   }
   return (
     <Modal open={open} onClose={onClose} wide title="Nouvelle affectation" subtitle="L’affectation précédente de l’actif est automatiquement clôturée." footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Valider l’affectation</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Véhicule ou équipement" className="sm:col-span-2">
           {assetId ? <Input value={`${a0?.id} — ${assetLabel(a0)}`} disabled /> : <AssetSelect value={f.assetId} onChange={(v) => set('assetId', v)} />}
         </Field>
@@ -320,8 +320,8 @@ export function AssignForm({ open, onClose, assetId, driverId }: { open: boolean
 }
 
 // ---------- Actif (ajout / modification) ----------
-export const VEHICLE_CATEGORIES = ['Pick-up', '4x4', 'Berline', 'SUV', 'Minibus', 'Fourgon', 'Camion', 'Moto']
-export const EQUIPMENT_CATEGORIES = ['Groupe électrogène', 'Bulldozer', 'Niveleuse', 'Compacteur', 'Excavatrice', 'Chargeuse', 'Pompe', 'Compresseur']
+export const VEHICLE_CATEGORIES = ['Pick-up', 'Pick-up 4x4', '4x4', 'Berline', 'SUV', 'Minibus', 'Autobus', 'Fourgon', 'Camion', 'Camion-benne', 'Camion-citerne', 'Camion-grue', 'Porte-char', 'Camion atelier', 'Bétonnière', 'Répandeuse', 'Moto']
+export const EQUIPMENT_CATEGORIES = ['Groupe électrogène', 'Bulldozer', 'Niveleuse', 'Compacteur', 'Rouleau tandem', 'Rouleau pneumatique', 'Excavatrice', 'Chargeuse', 'Chargeuse-pelleteuse', 'Finisseur', 'Balayeuse', 'Foreuse', 'Pompe', 'Compresseur', 'Tour d’éclairage']
 
 export function AssetForm({ open, onClose, kind, asset }: { open: boolean; onClose: () => void; kind: AssetKind; asset?: Asset }) {
   const { state, profile, addAsset, updateAsset } = useStore()
@@ -390,7 +390,7 @@ export function AssetForm({ open, onClose, kind, asset }: { open: boolean; onClo
   const title = asset ? `Modifier ${asset.id}` : isVeh ? 'Ajouter un véhicule' : 'Ajouter un équipement'
   return (
     <Modal open={open} onClose={onClose} wide title={title} subtitle={asset ? 'Les modifications sont visibles immédiatement dans tous les écrans.' : 'L’identifiant interne est attribué automatiquement.'} footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>{asset ? 'Enregistrer' : 'Ajouter'}</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Catégorie">
           <Select value={f.category} onChange={(e) => set('category', e.target.value)}>
             {cats.map((c) => (

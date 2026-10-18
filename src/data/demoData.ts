@@ -20,7 +20,7 @@ import type {
 } from './types'
 import { DAY, addDays } from '../lib/format'
 
-export const DATA_VERSION = 4
+export const DATA_VERSION = 5
 
 // ---------- Générateur pseudo-aléatoire déterministe ----------
 function mulberry32(seed: number) {
@@ -50,17 +50,17 @@ interface ProfileConfig {
 
 export const PROFILES: Record<ProfileId, ProfileConfig> = {
   A: {
-    orgName: 'Direction Générale des Services Techniques',
-    orgType: 'Organisation publique',
-    vehicles: 64,
-    equipments: 10,
-    fuelTarget: 14_200_000,
-    maintenanceTarget: 9_800_000,
-    sites: ['Parc central Ouagadougou', 'DR Centre', 'DR Hauts-Bassins', 'DR Nord', 'DR Est'],
-    services: ['Cabinet', 'Direction administrative et financière', 'Direction des études', 'Direction des travaux', 'Service du matériel'],
-    vehicleMix: { corolla: 6, landcruiser: 4, hilux: 5, l200: 3, duster: 3, patrol: 2, hiace: 2, h1: 1, moto: 4, camion: 1 },
-    equipmentMix: { groupe: 7, pompe: 2, compresseur: 1 },
-    highlights: ['Parc central', 'Validations hiérarchiques', 'Contrôle documentaire', 'Traçabilité', 'Reporting par direction'],
+    orgName: 'Parc automobile de l’État — Démonstration',
+    orgType: 'Administration publique',
+    vehicles: 120,
+    equipments: 12,
+    fuelTarget: 165_000_000,
+    maintenanceTarget: 88_000_000,
+    sites: ['Parc central — Ouagadougou', 'Garage administratif — Ouaga 2000', 'Antenne de Bobo-Dioulasso', 'Antenne de Koudougou', 'Antenne de Kaya', 'Antenne de Fada N’Gourma'],
+    services: ['Présidence et Primature', 'Économie et Finances', 'Infrastructures', 'Santé', 'Éducation nationale', 'Administration territoriale', 'Agriculture'],
+    vehicleMix: { hilux: 20, landcruiser: 12, prado: 10, lc79: 10, corolla: 14, fortuner: 8, hiace: 6, coaster: 4, l200: 8, patrol: 4, duster: 6, h1: 4, moto: 12, camion: 2 },
+    equipmentMix: { groupe: 12 },
+    highlights: ['Inventaire du parc de l’État', 'Affectation par ministère', 'Immobilisations et réforme', 'Contrôle documentaire', 'Traçabilité des dépenses'],
   },
   B: {
     orgName: 'Faso Bâtiments & Infrastructures',
@@ -72,21 +72,21 @@ export const PROFILES: Record<ProfileId, ProfileConfig> = {
     sites: ['Siège Ouaga 2000', 'Dépôt Kossodo', 'Chantier Ouaga–Kaya', 'Chantier Bobo-Dioulasso', 'Agence Koudougou'],
     services: ['Direction générale', 'Travaux', 'Logistique', 'Commercial', 'Topographie'],
     vehicleMix: { hilux: 7, landcruiser: 3, corolla: 2, hiace: 2, l200: 4, patrol: 1, duster: 2, h1: 2, camion: 4, moto: 3 },
-    equipmentMix: { groupe: 5, bulldozer: 2, niveleuse: 2, compacteur: 3, excavatrice: 3, chargeuse: 3, pompe: 3, compresseur: 3 },
+    equipmentMix: { groupe: 6, bulldozer: 2, niveleuse: 2, compacteur: 3, excavatrice: 3, chargeuse: 2, tractopelle: 1, compresseur: 3, eclairage: 2 },
     highlights: ['Maîtrise des coûts', 'Disponibilité des véhicules', 'Rentabilité des actifs', 'Suivi des chantiers'],
   },
   C: {
     orgName: 'Faso Mêbo — Démonstration',
-    orgType: 'Organisation de chantier',
-    vehicles: 48,
-    equipments: 36,
-    fuelTarget: 24_300_000,
-    maintenanceTarget: 15_900_000,
-    sites: ['Base logistique Ouaga', 'Chantier Secteur 30', 'Chantier Bas-fond Kossodo', 'Chantier Route de Saaba', 'Chantier Pabré'],
-    services: ['Coordination', 'Travaux', 'Logistique', 'Maintenance', 'Approvisionnement'],
-    vehicleMix: { camion: 9, hilux: 6, l200: 3, landcruiser: 2, hiace: 2, moto: 3, h1: 1 },
-    equipmentMix: { groupe: 8, bulldozer: 5, niveleuse: 3, compacteur: 6, excavatrice: 5, chargeuse: 5, pompe: 2, compresseur: 2 },
-    highlights: ['Camions et engins', 'Affectations par site', 'Heures moteur', 'Groupes électrogènes', 'Maintenance et carburant'],
+    orgType: 'Agence publique de travaux routiers',
+    vehicles: 72,
+    equipments: 100,
+    fuelTarget: 760_000_000,
+    maintenanceTarget: 285_000_000,
+    sites: ['Base logistique — Ouagadougou', 'Brigade Nakambé', 'Brigade Djôrô', 'Brigade Nando', 'Brigade Tannounyan'],
+    services: ['Direction technique', 'Terrassement', 'Revêtement et bitumage', 'Logistique et transport', 'Maintenance des engins'],
+    vehicleMix: { hilux: 10, lc79: 12, landcruiser: 2, benne: 18, citerne: 7, grue: 4, portechar: 5, atelier: 4, betonniere: 4, repandeuse: 3, moto: 3 },
+    equipmentMix: { bulldozer: 16, niveleuse: 10, excavatrice: 10, chargeuse: 8, tractopelle: 4, compacteur: 10, tandem: 8, pneu: 8, finisseur: 4, balayeuse: 4, compresseur: 5, groupe: 6, eclairage: 7 },
+    highlights: ['Engins par brigade', 'Disponibilité des engins', 'Heures moteur', 'Carburant des chantiers', 'Maintenance et pièces'],
   },
 }
 
@@ -98,53 +98,73 @@ interface Model {
   fuel: 'Gasoil' | 'Essence'
   value: number
   kmPerYear: number
+  photo: string
 }
 
 const VEHICLE_MODELS: Record<string, Model[]> = {
-  hilux: [{ brand: 'Toyota', model: 'Hilux', category: 'Pick-up', fuel: 'Gasoil', value: 23_500_000, kmPerYear: 32_000 }],
-  landcruiser: [{ brand: 'Toyota', model: 'Land Cruiser', category: '4x4', fuel: 'Gasoil', value: 46_000_000, kmPerYear: 28_000 }],
-  corolla: [{ brand: 'Toyota', model: 'Corolla', category: 'Berline', fuel: 'Essence', value: 15_500_000, kmPerYear: 22_000 }],
-  hiace: [{ brand: 'Toyota', model: 'Hiace', category: 'Minibus', fuel: 'Gasoil', value: 26_000_000, kmPerYear: 35_000 }],
-  l200: [{ brand: 'Mitsubishi', model: 'L200', category: 'Pick-up', fuel: 'Gasoil', value: 19_800_000, kmPerYear: 30_000 }],
-  patrol: [{ brand: 'Nissan', model: 'Patrol', category: '4x4', fuel: 'Gasoil', value: 41_000_000, kmPerYear: 26_000 }],
-  duster: [{ brand: 'Renault', model: 'Duster', category: 'SUV', fuel: 'Essence', value: 12_900_000, kmPerYear: 24_000 }],
-  h1: [{ brand: 'Hyundai', model: 'H-1', category: 'Fourgon', fuel: 'Gasoil', value: 18_500_000, kmPerYear: 30_000 }],
+  hilux: [{ brand: 'Toyota', model: 'Hilux double cabine', category: 'Pick-up', fuel: 'Gasoil', value: 23_500_000, kmPerYear: 32_000, photo: 'hilux' }],
+  lc79: [{ brand: 'Toyota', model: 'Land Cruiser 79 simple cabine', category: 'Pick-up 4x4', fuel: 'Gasoil', value: 34_000_000, kmPerYear: 30_000, photo: 'lc79' }],
+  landcruiser: [{ brand: 'Toyota', model: 'Land Cruiser 300', category: '4x4', fuel: 'Gasoil', value: 62_000_000, kmPerYear: 28_000, photo: 'landcruiser' }],
+  prado: [{ brand: 'Toyota', model: 'Land Cruiser Prado', category: '4x4', fuel: 'Gasoil', value: 45_000_000, kmPerYear: 26_000, photo: 'prado' }],
+  corolla: [{ brand: 'Toyota', model: 'Corolla', category: 'Berline', fuel: 'Essence', value: 15_500_000, kmPerYear: 22_000, photo: 'corolla' }],
+  fortuner: [{ brand: 'Toyota', model: 'Fortuner', category: 'SUV', fuel: 'Gasoil', value: 32_000_000, kmPerYear: 25_000, photo: 'fortuner' }],
+  hiace: [{ brand: 'Toyota', model: 'Hiace', category: 'Minibus', fuel: 'Gasoil', value: 26_000_000, kmPerYear: 35_000, photo: 'hiace' }],
+  coaster: [{ brand: 'Toyota', model: 'Coaster', category: 'Autobus', fuel: 'Gasoil', value: 48_000_000, kmPerYear: 40_000, photo: 'coaster' }],
+  l200: [{ brand: 'Mitsubishi', model: 'L200 simple cabine', category: 'Pick-up', fuel: 'Gasoil', value: 19_800_000, kmPerYear: 30_000, photo: 'l200' }],
+  patrol: [{ brand: 'Nissan', model: 'Patrol', category: '4x4', fuel: 'Gasoil', value: 41_000_000, kmPerYear: 26_000, photo: 'patrol' }],
+  duster: [{ brand: 'Renault', model: 'Duster', category: 'SUV', fuel: 'Essence', value: 12_900_000, kmPerYear: 24_000, photo: 'duster' }],
+  h1: [{ brand: 'Hyundai', model: 'H-1 (Grand Starex)', category: 'Fourgon', fuel: 'Gasoil', value: 18_500_000, kmPerYear: 30_000, photo: 'h1' }],
   camion: [
-    { brand: 'Mercedes-Benz', model: 'Actros 3341', category: 'Camion', fuel: 'Gasoil', value: 62_000_000, kmPerYear: 48_000 },
-    { brand: 'Renault Trucks', model: 'Kerax 380', category: 'Camion', fuel: 'Gasoil', value: 55_000_000, kmPerYear: 42_000 },
-    { brand: 'Sinotruk', model: 'Howo benne', category: 'Camion', fuel: 'Gasoil', value: 38_000_000, kmPerYear: 40_000 },
+    { brand: 'Mercedes-Benz', model: 'Actros 2653', category: 'Camion', fuel: 'Gasoil', value: 62_000_000, kmPerYear: 48_000, photo: 'actros' },
+    { brand: 'Renault Trucks', model: 'Kerax 460', category: 'Camion', fuel: 'Gasoil', value: 55_000_000, kmPerYear: 42_000, photo: 'kerax' },
+    { brand: 'Sinotruk', model: 'Howo 336 benne', category: 'Camion', fuel: 'Gasoil', value: 38_000_000, kmPerYear: 40_000, photo: 'howo' },
   ],
+  benne: [
+    { brand: 'Sinotruk', model: 'Howo 371 benne 6x4', category: 'Camion-benne', fuel: 'Gasoil', value: 42_000_000, kmPerYear: 42_000, photo: 'howo' },
+    { brand: 'Renault Trucks', model: 'Kerax benne 6x4', category: 'Camion-benne', fuel: 'Gasoil', value: 58_000_000, kmPerYear: 40_000, photo: 'kerax' },
+  ],
+  citerne: [{ brand: 'Isuzu', model: 'Giga citerne 20 000 L', category: 'Camion-citerne', fuel: 'Gasoil', value: 45_000_000, kmPerYear: 38_000, photo: 'citerne' }],
+  grue: [{ brand: 'DAF', model: 'CF grue auxiliaire', category: 'Camion-grue', fuel: 'Gasoil', value: 75_000_000, kmPerYear: 25_000, photo: 'grue' }],
+  portechar: [{ brand: 'Tracteur', model: '6x4 + porte-char surbaissé 60 t', category: 'Porte-char', fuel: 'Gasoil', value: 92_000_000, kmPerYear: 35_000, photo: 'portechar' }],
+  atelier: [{ brand: 'Mercedes-Benz', model: 'Atego 4x4 atelier mobile', category: 'Camion atelier', fuel: 'Gasoil', value: 55_000_000, kmPerYear: 28_000, photo: 'atelier' }],
+  betonniere: [{ brand: 'CAMC', model: 'Toupie 10 m³', category: 'Bétonnière', fuel: 'Gasoil', value: 48_000_000, kmPerYear: 30_000, photo: 'betonniere' }],
+  repandeuse: [{ brand: 'Weiro', model: 'répandeuse automotrice de liant', category: 'Répandeuse', fuel: 'Gasoil', value: 68_000_000, kmPerYear: 22_000, photo: 'repandeuse' }],
   moto: [
-    { brand: 'Yamaha', model: 'AG 100', category: 'Moto', fuel: 'Essence', value: 1_350_000, kmPerYear: 14_000 },
-    { brand: 'Honda', model: 'XL 125', category: 'Moto', fuel: 'Essence', value: 1_550_000, kmPerYear: 15_000 },
+    { brand: 'Yamaha', model: 'AG 200', category: 'Moto', fuel: 'Essence', value: 2_450_000, kmPerYear: 14_000, photo: 'moto' },
+    { brand: 'Honda', model: 'XL 125 V Varadero', category: 'Moto', fuel: 'Essence', value: 1_550_000, kmPerYear: 15_000, photo: 'moto2' },
   ],
 }
 
 const EQUIPMENT_MODELS: Record<string, Model[]> = {
   groupe: [
-    { brand: 'SDMO', model: 'J88K', category: 'Groupe électrogène', fuel: 'Gasoil', value: 9_500_000, kmPerYear: 1_800 },
-    { brand: 'Perkins', model: '1104C-44TAG2', category: 'Groupe électrogène', fuel: 'Gasoil', value: 14_000_000, kmPerYear: 2_400 },
-    { brand: 'Cummins', model: 'C275 D5', category: 'Groupe électrogène', fuel: 'Gasoil', value: 28_000_000, kmPerYear: 2_900 },
+    { brand: 'Kirloskar', model: 'groupe insonorisé', category: 'Groupe électrogène', fuel: 'Gasoil', value: 12_500_000, kmPerYear: 2_400, photo: 'groupe2' },
+    { brand: 'SDMO', model: 'J88K insonorisé', category: 'Groupe électrogène', fuel: 'Gasoil', value: 9_500_000, kmPerYear: 1_800, photo: 'groupe2' },
+    { brand: 'Cummins', model: 'C275 D5 sur remorque', category: 'Groupe électrogène', fuel: 'Gasoil', value: 28_000_000, kmPerYear: 2_900, photo: 'groupe' },
   ],
   bulldozer: [
-    { brand: 'Caterpillar', model: 'D6R', category: 'Bulldozer', fuel: 'Gasoil', value: 180_000_000, kmPerYear: 1_500 },
-    { brand: 'Komatsu', model: 'D65EX', category: 'Bulldozer', fuel: 'Gasoil', value: 165_000_000, kmPerYear: 1_400 },
+    { brand: 'Caterpillar', model: 'D6T', category: 'Bulldozer', fuel: 'Gasoil', value: 180_000_000, kmPerYear: 1_500, photo: 'bulldozer' },
+    { brand: 'Shantui', model: 'SD17', category: 'Bulldozer', fuel: 'Gasoil', value: 120_000_000, kmPerYear: 1_500, photo: 'bulldozer2' },
   ],
-  niveleuse: [{ brand: 'Caterpillar', model: '140K', category: 'Niveleuse', fuel: 'Gasoil', value: 150_000_000, kmPerYear: 1_300 }],
+  niveleuse: [
+    { brand: 'Caterpillar', model: '140K', category: 'Niveleuse', fuel: 'Gasoil', value: 150_000_000, kmPerYear: 1_300, photo: 'niveleuse' },
+    { brand: 'Caterpillar', model: '120K', category: 'Niveleuse', fuel: 'Gasoil', value: 118_000_000, kmPerYear: 1_300, photo: 'niveleuse' },
+  ],
   compacteur: [
-    { brand: 'Bomag', model: 'BW 213 D', category: 'Compacteur', fuel: 'Gasoil', value: 72_000_000, kmPerYear: 1_200 },
-    { brand: 'Dynapac', model: 'CA2500D', category: 'Compacteur', fuel: 'Gasoil', value: 68_000_000, kmPerYear: 1_200 },
+    { brand: 'Bomag', model: 'BW 213 DH', category: 'Compacteur', fuel: 'Gasoil', value: 72_000_000, kmPerYear: 1_200, photo: 'compacteur' },
+    { brand: 'Bomag', model: 'BW 213 D-5', category: 'Compacteur', fuel: 'Gasoil', value: 68_000_000, kmPerYear: 1_200, photo: 'compacteur' },
   ],
+  tandem: [{ brand: 'Hamm', model: 'HD CompactLine tandem', category: 'Rouleau tandem', fuel: 'Gasoil', value: 64_000_000, kmPerYear: 1_100, photo: 'tandem' }],
+  pneu: [{ brand: 'Bomag', model: 'BW 27 RH pneumatique', category: 'Rouleau pneumatique', fuel: 'Gasoil', value: 60_000_000, kmPerYear: 1_100, photo: 'pneu' }],
   excavatrice: [
-    { brand: 'Caterpillar', model: '320 GC', category: 'Excavatrice', fuel: 'Gasoil', value: 125_000_000, kmPerYear: 1_600 },
-    { brand: 'Hyundai', model: 'HX220', category: 'Excavatrice', fuel: 'Gasoil', value: 98_000_000, kmPerYear: 1_600 },
+    { brand: 'Caterpillar', model: '320 GC', category: 'Excavatrice', fuel: 'Gasoil', value: 125_000_000, kmPerYear: 1_600, photo: 'excavatrice' },
+    { brand: 'Caterpillar', model: '323 GC', category: 'Excavatrice', fuel: 'Gasoil', value: 138_000_000, kmPerYear: 1_600, photo: 'excavatrice' },
   ],
-  chargeuse: [
-    { brand: 'Caterpillar', model: '950 GC', category: 'Chargeuse', fuel: 'Gasoil', value: 115_000_000, kmPerYear: 1_500 },
-    { brand: 'JCB', model: '3CX', category: 'Chargeuse', fuel: 'Gasoil', value: 48_000_000, kmPerYear: 1_400 },
-  ],
-  pompe: [{ brand: 'Honda', model: 'WB30 XT', category: 'Pompe', fuel: 'Essence', value: 650_000, kmPerYear: 700 }],
-  compresseur: [{ brand: 'Atlas Copco', model: 'XAS 97', category: 'Compresseur', fuel: 'Gasoil', value: 21_000_000, kmPerYear: 900 }],
+  chargeuse: [{ brand: 'Kawasaki', model: '80ZV chargeuse sur pneus', category: 'Chargeuse', fuel: 'Gasoil', value: 115_000_000, kmPerYear: 1_500, photo: 'chargeuse' }],
+  tractopelle: [{ brand: 'JCB', model: '3CX', category: 'Chargeuse-pelleteuse', fuel: 'Gasoil', value: 48_000_000, kmPerYear: 1_400, photo: 'tractopelle' }],
+  finisseur: [{ brand: 'Vögele', model: 'Super 1800-3', category: 'Finisseur', fuel: 'Gasoil', value: 210_000_000, kmPerYear: 1_000, photo: 'finisseur' }],
+  balayeuse: [{ brand: 'Elgin', model: 'Broom Bear', category: 'Balayeuse', fuel: 'Gasoil', value: 28_000_000, kmPerYear: 900, photo: 'balayeuse' }],
+  compresseur: [{ brand: 'Atlas Copco', model: 'XAS 37', category: 'Compresseur', fuel: 'Gasoil', value: 21_000_000, kmPerYear: 900, photo: 'compresseur' }],
+  eclairage: [{ brand: 'Magnum', model: 'MLT tour d’éclairage', category: 'Tour d’éclairage', fuel: 'Gasoil', value: 9_000_000, kmPerYear: 1_800, photo: 'eclairage' }],
 }
 
 const FIRST = ['Issouf', 'Aminata', 'Boukary', 'Salif', 'Mariam', 'Adama', 'Rasmané', 'Fatimata', 'Moussa', 'Awa', 'Hamidou', 'Clarisse', 'Wendkouni', 'Ousmane', 'Alizèta', 'Souleymane', 'Pascal', 'Habibou', 'Inoussa', 'Rokia', 'Daouda', 'Estelle', 'Lassané', 'Bintou', 'Karim', 'Noëlie', 'Seydou', 'Pélagie', 'Abdoulaye', 'Judith']
@@ -152,18 +172,31 @@ const LAST = ['Ouédraogo', 'Sawadogo', 'Kaboré', 'Compaoré', 'Traoré', 'Zong
 const ROLES = ['Chauffeur', 'Chauffeur', 'Chauffeur', 'Chauffeur poids lourd', 'Conducteur d’engins', 'Chef de chantier', 'Responsable logistique', 'Technicien', 'Chef de service']
 
 export const GARAGES: Garage[] = [
-  { id: 'GAR-01', name: 'Garage Wendpanga', location: 'Ouagadougou, Gounghin', phone: '+226 70 00 41 12', specialties: ['Mécanique générale', 'Diagnostic électronique'], categories: ['Pick-up', '4x4', 'Berline', 'SUV'], validated: true, rating: 4.6, avgDelay: 3 },
-  { id: 'GAR-02', name: 'Auto Service du Faso', location: 'Ouagadougou, Zone du Bois', phone: '+226 70 00 52 87', specialties: ['Entretien', 'Climatisation', 'Freinage'], categories: ['Berline', 'SUV', 'Minibus', 'Fourgon'], validated: true, rating: 4.2, avgDelay: 2 },
-  { id: 'GAR-03', name: 'Garage Horizon', location: 'Bobo-Dioulasso, Accart-Ville', phone: '+226 76 00 13 45', specialties: ['Mécanique générale', 'Carrosserie'], categories: ['Pick-up', '4x4', 'Camion'], validated: true, rating: 3.9, avgDelay: 5 },
-  { id: 'GAR-04', name: 'Centre Technique Ouaga', location: 'Ouagadougou, Kossodo', phone: '+226 78 00 66 21', specialties: ['Poids lourds', 'Engins de chantier', 'Hydraulique'], categories: ['Camion', 'Bulldozer', 'Niveleuse', 'Compacteur', 'Excavatrice', 'Chargeuse'], validated: true, rating: 4.4, avgDelay: 6 },
-  { id: 'GAR-05', name: 'Pneus & Services', location: 'Ouagadougou, Tampouy', phone: '+226 70 00 78 09', specialties: ['Pneumatiques', 'Géométrie', 'Batteries'], categories: ['Pick-up', '4x4', 'Berline', 'SUV', 'Minibus', 'Camion', 'Moto'], validated: true, rating: 4.1, avgDelay: 1 },
-  { id: 'GAR-06', name: 'Atelier Mécanique Central', location: 'Ouagadougou, Larlé', phone: '+226 75 00 30 58', specialties: ['Groupes électrogènes', 'Moteurs diesel', 'Électricité'], categories: ['Groupe électrogène', 'Pompe', 'Compresseur', 'Moto'], validated: false, rating: 3.7, avgDelay: 4 },
+  { id: 'GAR-01', name: 'Garage Wendpanga', location: 'Ouagadougou, Gounghin', phone: '+226 70 00 41 12', specialties: ['Mécanique générale', 'Diagnostic électronique'], categories: ['Pick-up', 'Pick-up 4x4', '4x4', 'Berline', 'SUV'], validated: true, rating: 4.6, avgDelay: 3 },
+  { id: 'GAR-02', name: 'Auto Service du Faso', location: 'Ouagadougou, Zone du Bois', phone: '+226 70 00 52 87', specialties: ['Entretien', 'Climatisation', 'Freinage'], categories: ['Berline', 'SUV', 'Minibus', 'Autobus', 'Fourgon'], validated: true, rating: 4.2, avgDelay: 2 },
+  { id: 'GAR-03', name: 'Garage Horizon', location: 'Bobo-Dioulasso, Accart-Ville', phone: '+226 76 00 13 45', specialties: ['Mécanique générale', 'Carrosserie'], categories: ['Pick-up', 'Pick-up 4x4', '4x4', 'Camion', 'Camion-benne', 'Camion-citerne', 'Porte-char'], validated: true, rating: 3.9, avgDelay: 5 },
+  { id: 'GAR-04', name: 'Centre Technique Ouaga', location: 'Ouagadougou, Kossodo', phone: '+226 78 00 66 21', specialties: ['Poids lourds', 'Engins de chantier', 'Hydraulique'], categories: ['Camion', 'Camion-benne', 'Camion-grue', 'Camion atelier', 'Bétonnière', 'Répandeuse', 'Bulldozer', 'Niveleuse', 'Compacteur', 'Rouleau tandem', 'Rouleau pneumatique', 'Excavatrice', 'Chargeuse', 'Chargeuse-pelleteuse', 'Finisseur', 'Balayeuse', 'Foreuse'], validated: true, rating: 4.4, avgDelay: 6 },
+  { id: 'GAR-05', name: 'Pneus & Services', location: 'Ouagadougou, Tampouy', phone: '+226 70 00 78 09', specialties: ['Pneumatiques', 'Géométrie', 'Batteries'], categories: ['Pick-up', 'Pick-up 4x4', '4x4', 'Berline', 'SUV', 'Minibus', 'Autobus', 'Camion', 'Camion-benne', 'Moto'], validated: true, rating: 4.1, avgDelay: 1 },
+  { id: 'GAR-06', name: 'Atelier Mécanique Central', location: 'Ouagadougou, Larlé', phone: '+226 75 00 30 58', specialties: ['Groupes électrogènes', 'Moteurs diesel', 'Électricité'], categories: ['Groupe électrogène', 'Pompe', 'Compresseur', 'Tour d’éclairage', 'Moto'], validated: false, rating: 3.7, avgDelay: 4 },
 ]
 
 const FUEL_STATIONS = ['Station Faso Énergie — Ouaga 2000', 'Station Sahel Carburants — Kossodo', 'Station Wend-Kuuni — Tampouy', 'Station du Kadiogo — Pissy']
 const FUEL_PRICE = { Gasoil: 675, Essence: 850 }
 // Consommation de référence : L/100 km pour les véhicules, L/h pour les équipements
-const FUEL_RATE: Record<string, number> = { 'Pick-up': 11, '4x4': 13, Berline: 7.5, SUV: 8.5, Minibus: 12, Fourgon: 11, Camion: 34, Moto: 3, 'Groupe électrogène': 9, Bulldozer: 22, Niveleuse: 16, Compacteur: 11, Excavatrice: 17, Chargeuse: 14, Pompe: 1.2, Compresseur: 6 }
+const FUEL_RATE: Record<string, number> = {
+  'Pick-up': 11, 'Pick-up 4x4': 12.5, '4x4': 13, Berline: 7.5, SUV: 8.5, Minibus: 12, Autobus: 20, Fourgon: 11, Camion: 34, Moto: 3,
+  'Camion-benne': 38, 'Camion-citerne': 36, 'Camion-grue': 35, 'Porte-char': 45, 'Camion atelier': 22, Bétonnière: 40, Répandeuse: 36,
+  'Groupe électrogène': 9, Bulldozer: 22, Niveleuse: 16, Compacteur: 11, 'Rouleau tandem': 9, 'Rouleau pneumatique': 10, Excavatrice: 17,
+  Chargeuse: 14, 'Chargeuse-pelleteuse': 8, Finisseur: 16, Balayeuse: 6, Foreuse: 14, Pompe: 1.2, Compresseur: 6, 'Tour d’éclairage': 1.5,
+}
+// Usage annuel théorique (km pour les véhicules, heures pour les équipements) et taille d'un plein (L)
+const VEHICLE_USAGE: Record<string, number> = { Moto: 14_000, Berline: 22_000, Autobus: 40_000, Camion: 45_000, 'Camion-benne': 42_000, 'Camion-citerne': 38_000, 'Porte-char': 35_000, 'Camion-grue': 25_000, 'Camion atelier': 28_000, Bétonnière: 30_000, Répandeuse: 22_000 }
+const EQUIPMENT_USAGE: Record<string, number> = { 'Groupe électrogène': 2_400, 'Tour d’éclairage': 1_800, Pompe: 700, Compresseur: 900, Foreuse: 900, Balayeuse: 900, Finisseur: 1_000 }
+const FILL_SIZE: Record<string, number> = {
+  Moto: 8, Berline: 45, SUV: 55, Fourgon: 60, Minibus: 65, 'Pick-up': 65, 'Pick-up 4x4': 80, '4x4': 85, Autobus: 95, Camion: 260, 'Camion-benne': 280, 'Camion-citerne': 260, 'Camion-grue': 220,
+  'Porte-char': 380, 'Camion atelier': 160, Bétonnière: 250, Répandeuse: 220, 'Groupe électrogène': 160, Bulldozer: 320, Niveleuse: 220, Compacteur: 150, 'Rouleau tandem': 110, 'Rouleau pneumatique': 130,
+  Excavatrice: 260, Chargeuse: 230, 'Chargeuse-pelleteuse': 90, Finisseur: 200, Balayeuse: 60, Foreuse: 160, Pompe: 20, Compresseur: 100, 'Tour d’éclairage': 45,
+}
 
 const PARTS_BASE: Omit<Part, 'id' | 'qty'>[] = [
   { ref: 'FH-TOY-0412', name: 'Filtre à huile Toyota', category: 'Filtres', compat: 'Hilux, Land Cruiser, Hiace', min: 12, unitPrice: 8_500, supplier: 'CFAO Pièces (démo)', depot: 'Dépôt central' },
@@ -283,6 +316,7 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
       nextServiceDate: addDays(last, 180),
       nextServiceKm: Math.ceil((mileage + int(1500, 9000)) / 500) * 500,
       hue: (i * 47) % 360,
+      photo: m.photo,
     })
   })
 
@@ -313,6 +347,7 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
       nextServiceDate: addDays(last, 180),
       nextServiceHours: Math.ceil((hours + int(40, 240)) / 10) * 10,
       hue: (i * 83 + 20) % 360,
+      photo: m.photo,
     })
   })
 
@@ -334,6 +369,9 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
   setStatus(veh(41), 'immobilise', 5)
   setStatus(veh(17), 'immobilise', 3)
   setStatus(eqp(Math.min(9, cfg.equipments)), 'immobilise', 6)
+  // Profil A : véhicules immobilisés de longue date dans des garages privés (à examiner pour réforme)
+  const longImmob = profile === 'A' ? [52, 67, 88].map(veh) : []
+  longImmob.forEach((a, i) => setStatus(a, 'immobilise', 215 + i * 85))
 
   // Missions en cours et affectations
   const free = () => assets.filter((a) => a.status === 'disponible')
@@ -405,45 +443,40 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
   const expenses: Expense[] = []
   let expSeq = 1
   const expId = () => `DEP-${String(expSeq++).padStart(5, '0')}`
+  // Carburant : volume annuel théorique par actif (consommation de référence × usage), mis à l'échelle sur
+  // l'objectif du profil, puis découpé en pleins de taille réaliste pour la catégorie
   const fuelRaw: Expense[] = []
-  assets.forEach((a, ai) => {
-    const per30 = a.kind === 'vehicule' ? (a.category === 'Moto' ? 2 : a.category === 'Camion' ? 5 : 3) : a.category === 'Pompe' ? 1 : 4
-    const n = Math.max(1, Math.round((per30 * daysYtd) / 30))
+  const yearShare = daysYtd / 365
+  const usageOf = (a: Asset) => (VEHICLE_USAGE[a.category] ?? EQUIPMENT_USAGE[a.category] ?? (a.kind === 'vehicule' ? 30_000 : 1_200)) * (0.75 + rnd() * 0.5)
+  const theoretical = assets.map((a) => {
+    const rate = FUEL_RATE[a.category] ?? (a.kind === 'vehicule' ? 11 : 10)
+    const liters = rate * usageOf(a) * (a.kind === 'vehicule' ? 0.01 : 1) * yearShare
+    return { a, liters }
+  })
+  const fuelScale = cfg.fuelTarget / theoretical.reduce((t, x) => t + x.liters * FUEL_PRICE[x.a.fuel], 0)
+  theoretical.forEach(({ a, liters }, ai) => {
+    const total = liters * fuelScale
+    const size = FILL_SIZE[a.category] ?? (a.kind === 'vehicule' ? 60 : 150)
+    const n = Math.max(2, Math.round(total / size))
+    const price = FUEL_PRICE[a.fuel]
     for (let k = 0; k < n; k++) {
-      const d = Math.floor(((k + rnd()) / n) * daysYtd)
-      const offset = daysYtd - d
-      const liters = a.category === 'Moto' ? int(4, 8) : a.kind === 'equipement' ? int(40, 120) : a.category === 'Camion' ? int(110, 200) : int(28, 50)
-      const price = FUEL_PRICE[a.fuel]
+      const offset = Math.max(1, Math.round(daysYtd - ((k + 0.15 + rnd() * 0.7) / n) * (daysYtd - 1)))
+      const qty = Math.max(1, Math.round((total / n) * (0.85 + rnd() * 0.3)))
       fuelRaw.push({
         id: '',
         date: ago(offset),
         assetId: a.id,
         category: 'Carburant',
         supplier: FUEL_STATIONS[(ai + k) % FUEL_STATIONS.length],
-        quantity: liters,
+        quantity: qty,
         unitPrice: price,
-        amount: liters * price,
+        amount: qty * price,
         status: offset < 4 && k % 2 === 0 ? 'attente' : 'valide',
         receipt: rnd() > 0.06,
         invoiceRef: `BC-${String(int(10000, 99999))}`,
         description: `Approvisionnement ${a.fuel.toLowerCase()}`,
       })
     }
-  })
-  // Mise à l'échelle sur l'objectif du profil : on garde des pleins de taille réaliste et on en réduit le nombre
-  const fuelScale = cfg.fuelTarget / fuelRaw.reduce((s, e) => s + e.amount, 0)
-  const kept: Expense[] = []
-  assets.forEach((a) => {
-    const list = fuelRaw.filter((e) => e.assetId === a.id)
-    const keep = list.filter((_, k) => Math.floor((k + 1) * fuelScale) > Math.floor(k * fuelScale))
-    kept.push(...(keep.length >= 2 ? keep : [list[0], list[list.length - 1]].filter((e, i, arr) => e && arr.indexOf(e) === i)))
-  })
-  const adjust = cfg.fuelTarget / kept.reduce((s, e) => s + e.amount, 0)
-  fuelRaw.length = 0
-  kept.forEach((e) => {
-    e.quantity = Math.max(1, Math.round((e.quantity ?? 0) * adjust))
-    e.amount = (e.quantity ?? 0) * (e.unitPrice ?? 0)
-    fuelRaw.push(e)
   })
   // Anomalie de consommation illustrative sur VEH-0019 : pleins plus fréquents le mois dernier
   const anomaly = veh(19)
@@ -728,6 +761,10 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
     { id: 'INC-0011', assetId: veh(33).id, date: ago(40), place: places[0], type: 'Accident', description: 'Accrochage léger, pare-chocs arrière', severity: 'mineure', status: 'clos', cost: 95_000, history: [{ date: ago(40), label: 'Incident déclaré', by: drivers[14].name }, { date: ago(30), label: 'Incident clos', by: managers[0] }] },
   ]
 
+  longImmob.forEach((a, i) =>
+    incidents.push({ id: `INC-00${String(9 - i).padStart(2, '0')}`, assetId: a.id, date: a.statusSince, place: ['Garage privé — Gounghin', 'Garage privé — Tampouy', 'Garage privé — Dassasgho'][i], type: 'Immobilisation', description: ['Moteur hors service, devis de réparation supérieur à la valeur résiduelle', 'Boîte de vitesses en attente de pièces depuis plusieurs mois', 'Véhicule accidenté, carrosserie et train avant à reprendre'][i], severity: 'grave', status: 'ouvert', cost: [3_400_000, 1_850_000, 2_600_000][i], history: [{ date: a.statusSince, label: 'Véhicule déposé au garage', by: managers[1] }, { date: addDays(a.statusSince, 60), label: 'Relance du garage : aucune intervention engagée', by: managers[0] }] }),
+  )
+
   // --- Missions
   const destinations = ['Koudougou', 'Bobo-Dioulasso', 'Kaya', 'Ouahigouya', 'Fada N’Gourma', 'Tenkodogo', 'Ziniaré', 'Manga', 'Réo', 'Dédougou']
   const reasons = ['Supervision de chantier', 'Livraison de matériaux', 'Mission administrative', 'Réunion régionale', 'Inspection technique', 'Transport d’équipe']
@@ -768,7 +805,7 @@ export function buildDemoState(profile: ProfileId, now = new Date()): DemoState 
   const activity: Activity[] = [
     { id: 'ACT-12', date: ago(0.1), label: `Vidange enregistrée sur ${veh(1).id} — ${veh(1).brand} ${veh(1).model}`, kind: 'maintenance', link: `/parc/${veh(1).id}` },
     { id: 'ACT-11', date: ago(0.4), label: `Devis ${repairs[0].id} soumis à validation (485 000 FCFA)`, kind: 'repair', link: `/reparations/${repairs[0].id}` },
-    { id: 'ACT-10', date: ago(1), label: `${veh(9).id} affecté au ${cfg.sites[2]}`, kind: 'assignment', link: `/parc/${veh(9).id}` },
+    { id: 'ACT-10', date: ago(1), label: `${veh(9).id} affecté — ${cfg.sites[2]}`, kind: 'assignment', link: `/parc/${veh(9).id}` },
     { id: 'ACT-09', date: ago(1.3), label: `Facture ajoutée pour ${repairs[3].id} — écart avec le devis`, kind: 'expense', link: `/reparations/${repairs[3].id}` },
     { id: 'ACT-08', date: ago(2), label: `Inspection réalisée sur ${eqp(1).id} — ${eqp(1).category}`, kind: 'inspection', link: `/equipements/${eqp(1).id}` },
     { id: 'ACT-07', date: ago(2.5), label: `${eqp(4).id} remis en service après entretien`, kind: 'service', link: `/equipements/${eqp(4).id}` },

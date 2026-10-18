@@ -89,7 +89,7 @@ export default function Maintenance() {
         <Kpi icon={Wallet} tone="blue" label="Coût du mois" value={fcfa(monthCost)} hint="Réparations, entretien, pneus…" />
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader title="Calendrier des échéances" subtitle="Entretiens planifiés sur les 8 prochaines semaines" />
           <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4">
@@ -227,7 +227,7 @@ function DoneModal({ task, onClose }: { task: MaintenanceTask; onClose: () => vo
   }
   return (
     <Modal open onClose={onClose} title="Marquer l’opération comme réalisée" subtitle={`${task.type} — ${task.assetId}`} footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Valider</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Coût réel (FCFA)">
           <Input type="number" min={0} value={cost} onChange={(e) => setCost(e.target.value)} />
         </Field>
@@ -258,7 +258,7 @@ function PlanModal({ onClose }: { onClose: () => void }) {
   }
   return (
     <Modal open wide onClose={onClose} title="Planifier un entretien" footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Planifier</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Actif" className="sm:col-span-2">
           <Select value={f.assetId} onChange={(e) => set('assetId', e.target.value)}>
             <option value="">Sélectionner un actif…</option>

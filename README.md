@@ -21,6 +21,7 @@ Autres commandes :
 npm run build      # vérification TypeScript + build de production dans dist/
 npm run preview    # sert le build de production
 npm run lint       # oxlint
+npm run build:apercu  # page HTML autonome (une seule page, photos incluses) : dist-apercu/fleetwise-apercu.html
 ```
 
 ## Stack
@@ -34,6 +35,22 @@ React 19, TypeScript, Vite, Tailwind CSS v4, React Router 7, Recharts, Lucide. C
 | `src/lib/` | Sélecteurs (alertes, points d’attention, séries), formatage FCFA et dates, export CSV |
 | `src/components/` | Mise en page, tableaux, formulaires partagés, graphiques, notifications |
 | `src/pages/` | Les 14 pages du menu, plus les fiches actif et ordre de réparation |
+
+## Scénarios de démonstration
+
+À la première ouverture, un écran d’accueil propose de choisir le scénario (il reste accessible depuis **Paramètres de démo → Afficher l’écran d’accueil**). Les trois scénarios sont fictifs ; ils ne signifient pas que les organisations citées ont adopté ou approuvé le produit.
+
+| Scénario | Parc | Ce qu’il met en avant |
+| --- | --- | --- |
+| **A — Parc automobile de l’État** | 120 véhicules (Land Cruiser 300 et Prado, Hilux, Land Cruiser 79, Corolla, Fortuner, Hiace, Coaster, L200, Patrol, Duster, H-1, motos Yamaha AG 200 et Honda), 12 groupes électrogènes | Affectation par ministère, antennes régionales, contrôle documentaire, **véhicules immobilisés depuis plus de 6 mois dans des garages privés, à examiner pour réforme** |
+| **B — Faso Bâtiments & Infrastructures** | 86 véhicules, 24 équipements | Scénario du cahier des charges : coûts, disponibilité, chantiers |
+| **C — Faso Mêbo** | 72 véhicules (pick-up, camions-bennes Howo et Kerax, citernes, camions-grues, porte-chars, camions ateliers, toupies, répandeuses), 100 engins (bulldozers, niveleuses, pelles, chargeuses, tractopelles, compacteurs, rouleaux tandem et pneumatiques, finisseurs, balayeuses, compresseurs, groupes, tours d’éclairage) | Engins répartis par **brigade régionale** (Nakambé, Djôrô, Nando, Tannounyan), heures moteur, carburant des chantiers, disponibilité des engins |
+
+La composition du scénario C s’inspire des types d’engins cités dans la presse lors des remises de matériel à l’agence (2025-2026) ; les quantités, marques, identifiants et montants sont fictifs.
+
+## Photos
+
+Chaque modèle est illustré par une photo réelle d’un modèle équivalent, détourée et posée sur fond blanc. Les photos proviennent de Wikimedia Commons sous licences libres (CC BY, CC BY-SA, CC0 ou domaine public) ; les plaques d’immatriculation visibles ont été floutées. Les auteurs et licences sont listés dans **Paramètres de démo → Crédits photographiques** et dans `src/assets/vehicles/credits.json`. Les photos dérivées sont diffusées sous la même licence que l’original.
 
 ## Parcours de démonstration conseillé (5 minutes)
 
@@ -84,7 +101,7 @@ Ces fonctions sont présentées comme des simulations dans l’interface :
 - **Déclaration à l’assureur** : simple entrée d’historique.
 - **Utilisateur connecté** : profil fictif « Responsable du parc », sans authentification ni gestion des droits.
 - **Points d’attention (« Insights »)** : calculés par des règles simples (moyennes, seuils, comparaisons de dates), jamais présentés comme de l’intelligence artificielle.
-- **Photos des véhicules** : illustrations génériques.
+- **Photos des véhicules** : photos réelles de modèles équivalents (pas les véhicules de l’organisation).
 
 ## Absent ou limité
 

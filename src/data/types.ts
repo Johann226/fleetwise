@@ -27,6 +27,7 @@ export interface Asset {
   nextServiceKm?: number
   nextServiceHours?: number
   hue: number
+  photo?: string
 }
 
 export interface Driver {

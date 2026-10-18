@@ -201,7 +201,7 @@ function IncidentForm({ onClose, onCreated }: { onClose: () => void; onCreated: 
   }
   return (
     <Modal open wide onClose={onClose} title="Déclarer un incident" subtitle="Un incident grave ou une immobilisation met l’actif au statut « Immobilisé »." footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Déclarer</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Actif" className="sm:col-span-2">
           <Select value={f.assetId} onChange={(e) => set('assetId', e.target.value)}>
             <option value="">Sélectionner un actif…</option>

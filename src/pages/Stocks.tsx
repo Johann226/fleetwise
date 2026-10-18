@@ -55,7 +55,7 @@ export default function Stocks() {
         <Kpi icon={Wrench} tone="indigo" label="Pièces réservées (ordres)" value={num([...reserved.values()].reduce((t, n) => t + n, 0))} />
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <FilterBar>
             <SearchInput value={q} onChange={setQ} placeholder="Référence, désignation, compatibilité…" />
@@ -176,7 +176,7 @@ function MoveModal({ part, dir, onClose }: { part: Part; dir: 'in' | 'out'; onCl
   }
   return (
     <Modal open onClose={onClose} title={dir === 'in' ? 'Entrée en stock' : 'Sortie de stock'} subtitle={`${part.ref} — ${part.name} · ${part.qty} en stock`} footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button variant="primary" onClick={save}>Enregistrer</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Quantité">
           <Input type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} />
         </Field>

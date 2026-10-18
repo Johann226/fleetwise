@@ -8,12 +8,14 @@ import { useStore } from '../store/store'
 import { useToast } from '../components/toast'
 import { Badge, Button, Card, CardHeader, Field, Input, PageHeader } from '../components/ui'
 import { ConfirmModal } from '../components/common'
+import { Welcome } from '../components/Welcome'
 import { fcfa, num } from '../lib/format'
+import { PHOTOS, PHOTO_CREDITS } from '../lib/photos'
 
 const PROFILE_META: Record<ProfileId, { icon: typeof Landmark; label: string; context: string }> = {
-  A: { icon: Landmark, label: 'Organisation publique', context: 'Parc central, dépenses publiques, validations hiérarchiques, contrôle documentaire, traçabilité et reporting par direction et par site.' },
+  A: { icon: Landmark, label: 'Administration publique', context: 'Parc automobile de l’État : véhicules affectés aux ministères, antennes régionales, immobilisations de longue durée à examiner pour réforme, contrôle documentaire et traçabilité des dépenses publiques.' },
   B: { icon: Building2, label: 'Entreprise privée', context: 'Maîtrise des coûts, disponibilité et rentabilité des véhicules, maintenance, conducteurs et chantiers.' },
-  C: { icon: HardHat, label: 'Organisation de chantier', context: 'Camions, véhicules de service, bulldozers, compacteurs, groupes électrogènes, affectations par site, heures moteur, maintenance et carburant.' },
+  C: { icon: HardHat, label: 'Agence de travaux routiers', context: 'Engins de terrassement et de bitumage répartis par brigade régionale : bulldozers, niveleuses, pelles, compacteurs, finisseurs, camions-bennes, citernes et porte-chars ; heures moteur, carburant et maintenance.' },
 }
 
 export default function SettingsPage() {
@@ -25,6 +27,7 @@ export default function SettingsPage() {
   const [type, setType] = useState(state.settings.orgType)
   const [pending, setPending] = useState<ProfileId | null>(null)
   const [resetting, setResetting] = useState(false)
+  const [welcome, setWelcome] = useState(false)
   const current = state.settings.profile
 
   const onLogo = (f?: File) => {
@@ -41,11 +44,16 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Paramètres de démonstration" description="Adaptez la démonstration au prospect : profil d’organisation, nom, logo et remise à zéro des données." />
+      <PageHeader
+        title="Paramètres de démonstration"
+        description="Adaptez la démonstration au prospect : profil d’organisation, nom, logo et remise à zéro des données."
+        actions={<Button onClick={() => setWelcome(true)}>Afficher l’écran d’accueil</Button>}
+      />
+      {welcome && <Welcome onClose={() => setWelcome(false)} />}
 
       <Card>
         <CardHeader title="Profil de démonstration" subtitle="Chaque profil charge son propre jeu de données fictives : actifs, catégories, sites, dépenses et indicateurs." />
-        <div className="grid gap-3 p-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-3">
           {(Object.keys(PROFILES) as ProfileId[]).map((p) => {
             const cfg = PROFILES[p]
             const meta = PROFILE_META[p]
@@ -89,7 +97,7 @@ export default function SettingsPage() {
         </p>
       </Card>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Identité de l’organisation" subtitle="Affichée dans l’en-tête et sur le tableau de bord" />
           <div className="space-y-4 p-4">
@@ -173,6 +181,30 @@ export default function SettingsPage() {
           </div>
         </Card>
       </div>
+
+      <Card className="mt-4">
+        <CardHeader title="Crédits photographiques" subtitle="Photos d’illustration de modèles équivalents, issues de Wikimedia Commons sous licences libres, détourées et placées sur fond blanc pour la démonstration. Les photos dérivées sont diffusées sous la même licence." />
+        <ul className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2 xl:grid-cols-3">
+          {Object.entries(PHOTO_CREDITS)
+            .filter(([k]) => PHOTOS[k])
+            .map(([k, c]) => (
+              <li key={k} className="flex min-w-0 items-center gap-3 bg-white px-4 py-2.5">
+                <img src={PHOTOS[k]} alt="" className="h-10 w-14 shrink-0 rounded object-contain ring-1 ring-line" loading="lazy" />
+                <span className="min-w-0 text-xs text-slate-600">
+                  <span className="block truncate font-medium text-slate-800" title={c.file}>
+                    {c.file}
+                  </span>
+                  <span className="block truncate">
+                    {c.author} · {c.license} ·{' '}
+                    <a href={c.source} target="_blank" rel="noreferrer" className="text-brand-600 hover:underline">
+                      source
+                    </a>
+                  </span>
+                </span>
+              </li>
+            ))}
+        </ul>
+      </Card>
 
       <ConfirmModal
         open={!!pending}
