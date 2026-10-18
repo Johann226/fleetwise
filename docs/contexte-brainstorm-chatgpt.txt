@@ -1,0 +1,2059 @@
+Title: Brainstorm projets IA Burkina Faso
+URL: https://chatgpt.com/share/6ad3ece0-01f0-83e9-ad25-2726bd8452a5
+Source element: <main>
+---
+This is a copy of a shared ChatGPT chat. It won't be added to memory.
+
+Report conversation
+
+Je comprends beaucoup mieux ce que tu recherches. Tu ne veux pas simplement créer une application pour un ministère. Tu veux trouver une entreprise qui peut faire au Burkina Faso ce que Doctolib a fait pour la santé : prendre un secteur qui fonctionne mal, devenir l’infrastructure numérique qui le réorganise, puis construire une entreprise rentable autour de cette transformation.
+
+La différence est fondamentale.
+
+Doctolib n’est pas simplement un annuaire de médecins. L’entreprise a organisé la prise de rendez-vous, les agendas des praticiens, les rappels aux patients et une partie de la gestion des cabinets. Elle a créé un outil qui devient utile au quotidien pour les professionnels et leurs patients.
+
+C’est ce type de modèle que nous devons rechercher : une entreprise qui résout un problème récurrent, devient indispensable à ses utilisateurs et peut se développer à l’échelle nationale, puis régionale.
+
+Le Burkina Faso peut être un terrain intéressant pour ce type d’entreprise, à condition de partir d’un problème réel, de vérifier que les clients sont prêts à payer et de ne pas dépendre uniquement d’un contrat avec l’État.
+
+1. Les entreprises à étudier pour trouver ton futur modèle
+
+Je ne vais pas te proposer simplement « une application de santé », « une application agricole » ou « un portail pour les commerçants ». Je vais partir d’entreprises qui ont créé une nouvelle manière de faire fonctionner un secteur, puis regarder ce qu’on pourrait reproduire intelligemment au Burkina.
+
+Les modèles ci-dessous sont des pistes à adapter, pas des preuves qu’un marché burkinabè est déjà validé.
+
+1. Santé — Doctolib
+
+France · logiciel professionnel par abonnement
+
+Doctolib équipe les professionnels de santé avec des agendas, la prise de rendez-vous, la gestion de cabinet et des outils cliniques. Son modèle repose principalement sur les abonnements des soignants. 
+Doctolib Pro - France
++1
+
+L’entreprise que tu pourrais bâtir : un système d’exploitation des cabinets médicaux burkinabè.
+
+Agenda, rendez-vous par téléphone ou WhatsApp, rappels SMS.
+
+Dossier patient et historique des consultations.
+
+Gestion des paiements, reçus et factures.
+
+Orientation vers un laboratoire, un spécialiste ou une pharmacie.
+
+Plus tard : gestion des stocks, statistiques et outils d’assistance administrative par IA.
+
+Clients payeurs : cabinets, cliniques, laboratoires et centres médicaux. Les patients pourraient utiliser gratuitement les fonctions de recherche et de rendez-vous.
+
+Pourquoi c’est intéressant : une étude du système de santé numérique burkinabè relève notamment des outils fragmentés et des dossiers patients électroniques encore souvent isolés. Cela justifie d'étudier le besoin d'intégration, mais ne prouve pas que les établissements paieront pour un nouvel outil. 
+PMC
+
+Potentiel : très intéressant, mais exigeant en confiance, confidentialité et adoption médicale.
+
+2. Commerce — Shopify
+
+Canada · infrastructure commerciale par abonnement
+
+Shopify a permis à des commerçants de créer leur boutique en ligne et de gérer produits, commandes et ventes depuis un même système.
+
+L’entreprise que tu pourrais bâtir : le Shopify des commerçants burkinabè.
+
+Pas simplement un site où publier des produits. Chaque boutique disposerait d’un catalogue partageable par lien ou WhatsApp, d’un inventaire, de commandes, de reçus, d’un suivi de livraison et d’un tableau de bord. L’outil devrait fonctionner correctement sur téléphone et avec une connexion limitée.
+
+Clients payeurs : boutiques, grossistes, vendeurs de pièces détachées, distributeurs de matériaux, boutiques de mode et autres PME.
+
+Revenus : abonnement mensuel, options premium, services de catalogue et intégrations de paiement ou de livraison. Les commissions sur transactions ne viendraient qu’avec de vrais flux de paiement.
+
+Le potentiel caché : au lieu d’essayer de créer un nouveau grand site de commerce électronique qui doit attirer tous les acheteurs, tu fournis à chaque commerçant son propre outil pour mieux gérer et vendre son activité.
+
+3. Restauration — Toast
+
+États-Unis · logiciel métier et paiements
+
+Toast illustre une approche différente : équiper les restaurants pour gérer commandes, caisse, menu, ventes et opérations depuis un seul système.
+
+L’entreprise que tu pourrais bâtir : la plateforme de gestion des restaurants et maquis.
+
+Caisse et commandes, y compris pour les commandes à emporter.
+
+Gestion des recettes, dépenses et stocks d’ingrédients.
+
+Calcul du coût réel d’un plat et de sa marge.
+
+Suivi des ventes par jour et par produit.
+
+Commandes fournisseurs et éventuellement livraison.
+
+Clients payeurs : restaurants, maquis, boulangeries, fast-foods et traiteurs.
+
+Revenus : abonnement, installation, équipements compatibles et services complémentaires.
+
+L’idée forte : le restaurateur ne paie pas pour « être sur Internet ». Il paie parce que le logiciel lui permet de réduire les pertes, de mieux suivre sa caisse et de savoir quels plats lui rapportent réellement de l’argent.
+
+4. Transport de marchandises — Lori Systems
+
+Afrique · mise en relation et gestion du fret
+
+Lori Systems numérise la mise en relation entre les entreprises qui ont des marchandises à transporter et les transporteurs, avec suivi des livraisons et gestion des opérations. 
+Lori Systems
+
+L’entreprise que tu pourrais bâtir : le système de réservation et de suivi du fret en Afrique de l’Ouest.
+
+Imagine une entreprise qui doit envoyer des marchandises de Ouagadougou à Lomé. Elle trouve un transporteur vérifié, compare les offres, suit son chargement et récupère les preuves de livraison. Le transporteur peut, de son côté, trouver un chargement pour éviter de repartir à vide.
+
+Mise en relation entre chargeurs et transporteurs.
+
+Vérification des transporteurs et des documents.
+
+Disponibilité des camions et recherche de fret retour.
+
+Preuve de livraison, historique et suivi des incidents.
+
+À terme : assurance, financement et formalités transfrontalières avec des partenaires agréés.
+
+Clients payeurs : grossistes, importateurs-exportateurs, industriels, transporteurs et distributeurs.
+
+Revenus : commission sur les opérations confirmées, abonnement professionnel et services logistiques complémentaires.
+
+Pourquoi je le trouve puissant : tu pourrais commencer avec une seule liaison commerciale et un réseau de transporteurs, puis étendre progressivement le système à d’autres corridors régionaux. Mais il faudra résoudre le problème de confiance et obtenir assez de transporteurs et de marchandises pour que la plateforme fonctionne.
+
+5. Paiements et gestion financière — Stripe
+
+International · infrastructure financière pour entreprises
+
+Stripe a simplifié l’intégration des paiements pour les entreprises et les développeurs. La leçon n’est pas nécessairement de créer un nouveau réseau de paiement : c’est de rendre les opérations financières complexes faciles à intégrer.
+
+L’entreprise que tu pourrais bâtir : l’infrastructure de gestion financière des PME.
+
+Une entreprise pourrait envoyer une facture, suivre les montants dus, relancer ses clients, enregistrer un paiement mobile, rapprocher ses transactions et produire un rapport de trésorerie dans un seul outil.
+
+Clients payeurs : PME, écoles privées, cliniques, distributeurs, prestataires de services et plateformes commerciales.
+
+Revenus : abonnements et frais pour certains services professionnels. Le traitement des paiements serait intégré par l’intermédiaire de prestataires agréés, plutôt que de tenter de créer seul une infrastructure bancaire.
+
+Le potentiel : commencer par les factures, les impayés et le suivi de trésorerie, sans devoir devenir une banque ou un opérateur de paiement.
+
+2. Trois autres modèles qui pourraient créer une vraie industrie
+
+6. Construction — Procore
+
+Une plateforme utilisée pour organiser les projets de construction, les documents, les équipes, les coûts et le suivi des chantiers.
+
+Adaptation possible : un système pour les entrepreneurs, architectes, bureaux d’études et promoteurs burkinabè : devis, budgets, achats, avancement des travaux, paiements par étape et preuves photographiques.
+
+Revenus : abonnements des entreprises du BTP et offres adaptées aux grands chantiers.
+
+L’innovation serait de rendre les chantiers plus transparents et de réduire les écarts entre le budget prévu et les dépenses réelles.
+
+7. Agriculture — Apollo Agriculture
+
+Apollo combine des intrants agricoles, du conseil, des services financiers et des réseaux de distribution pour les petits exploitants. 
+Apollo Agriculture
++1
+
+Adaptation possible : une plateforme qui aide les producteurs à obtenir les bons intrants, trouver des acheteurs et accéder au financement via des partenaires.
+
+Revenus : contrats avec distributeurs, commissions commerciales et partenariats financiers.
+
+La vraie difficulté ne serait pas de coder l’application, mais d’évaluer les producteurs, de financer les opérations et d’organiser la distribution. Il faut donc commencer par une filière et une zone précises, plutôt que vouloir couvrir toute l’agriculture.
+
+8. Accès aux équipements — M-KOPA
+
+M-KOPA associe financement flexible et accès à des équipements, notamment des smartphones. L’entreprise déclare avoir servi plus de 7 millions de personnes sur cinq marchés en 2025. 
+M-KOPA
+
+Adaptation possible : une entreprise qui facilite l’accès aux équipements productifs pour les petites entreprises : terminaux de caisse, réfrigérateurs professionnels, équipements solaires ou matériels agricoles.
+
+Revenus : marge commerciale et rémunération liée au financement, en partenariat avec des acteurs autorisés.
+
+Ce modèle peut avoir un fort impact, mais il demande du capital, une bonne gestion des impayés et des partenaires financiers. Ce n’est donc pas le plus simple pour démarrer seul.
+
+3. Lesquels je choisirais pour toi ?
+
+En tenant compte de ton objectif — construire avec l’aide du codage par IA, utiliser tes contacts institutionnels pour accélérer l’accès au marché, mais bâtir une entreprise durable — voici mon classement initial. Ce sont des hypothèses stratégiques à tester, pas une étude de marché terminée.
+
+Projet
+
+	
+
+MVP réalisable avec l’IA
+
+	
+
+Potentiel de revenus récurrents
+
+	
+
+Difficulté principale
+
+Gestion des cabinets médicaux
+
+	
+
+Élevé
+
+	
+
+Élevé
+
+	
+
+Confiance et données de santé
+
+Gestion des PME et facturation
+
+	
+
+Élevé
+
+	
+
+Élevé
+
+	
+
+Faire payer les petites entreprises
+
+Gestion des chantiers BTP
+
+	
+
+Élevé
+
+	
+
+Moyen à élevé
+
+	
+
+Convaincre les entreprises d’adopter l’outil
+
+Gestion des restaurants
+
+	
+
+Élevé
+
+	
+
+Moyen à élevé
+
+	
+
+Accompagnement et usage quotidien
+
+Fret et transport régional
+
+	
+
+Moyen
+
+	
+
+Élevé
+
+	
+
+Réseau de transporteurs et de clients
+
+Agriculture et financement
+
+	
+
+Moyen
+
+	
+
+Élevé
+
+	
+
+Capital, terrain et partenaires
+
+4. Le point essentiel : ne pas confondre le prototype et l’entreprise
+
+Avec Claude Code ou Codex, tu peux aujourd’hui construire rapidement une interface, une base de données, un tableau de bord, des notifications et une première version utilisable. Mais un prototype fonctionnel ne suffit pas à créer une entreprise comparable à Doctolib.
+
+Il faut réunir quatre éléments :
+
+Un problème fréquent et coûteux que les clients veulent réellement résoudre.
+
+Un premier groupe de clients prêts à payer, même petit.
+
+Un avantage qui s’accumule : données structurées, intégrations, confiance, réseau de partenaires ou habitudes d’utilisation.
+
+Un canal de distribution : associations professionnelles, réseaux de cliniques, chambres de commerce, ministères ou grandes entreprises.
+
+Tes contacts institutionnels peuvent être très utiles pour obtenir des rendez-vous, comprendre les besoins et trouver des établissements pilotes. Mais je chercherais à faire payer les premiers clients privés avant de dépendre d’un marché public. L’État pourrait ensuite devenir un partenaire, un acheteur ou un facilitateur.
+
+5. Choisissons maintenant une piste à approfondir
+
+Quel type d’entreprise veux-tu réellement construire ?
+
+Choisis tes préférences et je pourrai étudier les entreprises modèles, les concurrents potentiels, les besoins locaux, le MVP et la manière de gagner de l’argent.
+
+Secteur qui t’attire le plus
+
+Santé — un « Doctolib burkinabè »
+Commerce — outils pour les PME et commerçants
+Transport — fret, camions et commerce régional
+Construction — chantiers, matériaux et devis
+Agriculture — producteurs, acheteurs et financement
+Un autre secteur, même très différent
+
+Quelle ambition géographique ?
+
+Commencer à Ouagadougou
+Devenir une référence au Burkina Faso
+Construire directement pour plusieurs pays d’Afrique de l’Ouest
+
+Quel capital peux-tu consacrer au lancement ?
+
+Très limité — construire le logiciel et tester d’abord
+Un petit budget pour une équipe pilote et la prospection
+Possibilité de rechercher des investisseurs ou partenaires institutionnels
+
+Quel rôle veux-tu que l’État joue ?
+
+Une entreprise privée qui vend ses services aux professionnels
+Un partenariat public-privé, avec des clients privés également
+Une infrastructure nationale que l’État pourrait adopter à grande échelle
+Étudier cette piste en profondeur
+
+Mon intuition de départ : la meilleure opportunité ne sera peut-être pas une application destinée au grand public, mais un logiciel professionnel qui devient indispensable à des milliers d’entreprises ou de professionnels. C’est souvent là que l’on trouve des revenus récurrents, un avantage concurrentiel durable et une possibilité de se développer au-delà du Burkina Faso.
+
+Sources
+OK, on a eu trois principales idées. La première, une application qui permet de suivre le parc automobile de Deta. Ça peut être le parc des ministères, ça peut être le parc des organisations, ça peut être le parc, par exemple, de Faso Mebo. Pour pouvoir suivre, que ce soit les dépenses, que ce soit, par exemple, les réparations des véhicules, quel véhicule a eu telle réparation à tel moment. Et puis avec les garages agréés, où il y aura des réservations qui peuvent se faire à travers l'application, où on pourra noter la pièce qui a été réparée, pour quel prix ça a été fait, pour qu'ils puissent avoir un suivi du coût de tout ce qui est fait en termes d'automobile. Vraiment un truc avancé qui pourra suivre tout le parc automobile par catégorie. Ensuite, on a pensé aussi pour Faso Mebo, qu'on crée une application, par exemple, où les choses seront divisées par secteurs, et chaque secteur, par quartier pardon, ou par secteur, on ne sait pas encore comment ça sera divisé. Et chaque secteur pourra cotiser de l'argent pour pouvoir venir, comment on appelle ça, pour que Faso Mebo puisse passer justement chez eux. Et comment ça va se passer, c'est que celui qui a le plus cotisé, par exemple, va avoir une intervention et après il va se remettre en bas de la ligne et c'est le prochain qui a le plus cotisé ou qui a atteint un certain montant X. Lui on va venir faire certaines réalisations dans son quartier. Et à ce moment il y aura des fonds qui seront disponibles, tout le monde pourra suivre qui a mis de l'argent, voir l'argent augmenter en live avec toutes les informations nécessaires, voilà. Et ça sera un peu souscrit par Orange Money, ce genre de choses, des paiements mobiles, et voilà. Donc il y a ça. Ensuite de ça, il y a, comment on appelle ça, il y a... et pour le tout de Faso Mebo, chaque quartier va faire par secteur, par exemple par l'ordre de priorisation, peut-être que pour un quartier ça sera la construction de routes, pour un autre ça sera peut-être creuser les bas-fonds, ça sera... bref, voilà à peu près l'idée. La troisième idée, c'était... la troisième idée... Oui, oui, on a les trois idées, je crois. OK, ça possible. Bon, voici à peu près toutes les idées qu'on a, et puis essaie de t'inspirer de ça aussi pour proposer d'autres. Et critique aussi ce qu'on vient de proposer.
+
+Je trouve que vos deux idées ont beaucoup plus de potentiel entrepreneurial que les premières pistes générales, parce qu’elles partent de problèmes concrets au Burkina Faso : la maîtrise des dépenses publiques et la mobilisation transparente des citoyens autour des infrastructures locales.
+
+Mais il faut les traiter comme de véritables entreprises technologiques, pas simplement comme deux applications. Pour chacune, il faut définir qui utilise le système, qui paie, qui prend les décisions, qui est responsable de l’argent et pourquoi le client continuerait à payer après le lancement.
+
+Je vais analyser les deux idées que tu viens de détailler, puis proposer d’autres concepts inspirés de la même logique. Tu mentionnes trois idées, mais la troisième n’est pas encore clairement décrite dans ton message ; je ne vais donc pas inventer ce que vous aviez envisagé.
+
+1. Idée n° 1 — Le Doctolib de la gestion des parcs automobiles
+10
+Le concept
+
+Une plateforme centralisée de gestion des flottes automobiles, destinée aux ministères, aux établissements publics, aux entreprises, aux ONG et aux organisations disposant de véhicules.
+
+Chaque véhicule aurait sa propre identité numérique, son historique complet et un suivi de son coût de possession. Les responsables pourraient savoir combien coûte réellement chaque véhicule, quelles réparations ont été faites, quelles pièces ont été changées et quels garages sont intervenus.
+
+Le produit serait plus proche d’un logiciel professionnel comme Fleetio ou Samsara que d’une simple application de réservation de garage.
+
+Ce que je construirais réellement
+
+1. Registre numérique du parc
+
+Immatriculation, numéro de châssis, marque, modèle, kilométrage, affectation, conducteur, assurance, visite technique et statut du véhicule.
+
+2. Carnet d’entretien et réparations
+
+Chaque intervention possède un ordre de réparation, un devis, une liste de pièces, une facture, des justificatifs et une validation.
+
+3. Carburant et dépenses
+
+Consommation par véhicule, dépenses par kilomètre, bons de carburant, détection des anomalies et comparaison entre véhicules similaires.
+
+4. Réseau de garages agréés
+
+Réservation, demande de devis, validation préalable, suivi de l’intervention, preuve de réparation et évaluation du prestataire.
+
+5. Pilotage et contrôle
+
+Coût annuel par véhicule, immobilisation, dépenses par administration, comparaison des devis et alertes en cas de dépenses inhabituelles.
+
+Ce qui pourrait rendre votre entreprise vraiment innovante
+
+Le carnet d’entretien numérique existe déjà dans plusieurs logiciels. Votre avantage ne sera donc pas de le reproduire à l’identique. Je chercherais plutôt à développer une infrastructure de traçabilité et de contrôle des dépenses automobiles adaptée aux organisations du Burkina Faso.
+
+Par exemple, imaginons un véhicule qui revient trois fois au garage pour la même panne en deux mois. Le logiciel pourrait rapprocher les interventions, les pièces utilisées et les factures pour signaler le dossier à vérifier.
+
+Ou encore, si plusieurs véhicules similaires reçoivent la même pièce à des prix très différents, la plateforme pourrait signaler l’écart au gestionnaire. Cela ne prouverait pas une fraude, mais donnerait un motif objectif de contrôle.
+
+À terme, le système pourrait également prévoir les entretiens, estimer les coûts futurs et aider à décider quand réparer ou remplacer un véhicule.
+
+Est-ce que le modèle est économiquement viable ?
+
+Oui, potentiellement, et je vois plusieurs sources de revenus :
+
+Abonnement annuel par organisation, selon la taille du parc et les fonctionnalités.
+
+Frais d’installation, d’importation des données et de formation.
+
+Offre spécifique pour les grandes flottes, avec plusieurs sites et plusieurs niveaux de validation.
+
+Accès à des services complémentaires, comme le suivi GPS via des fournisseurs partenaires, les rapports avancés ou la gestion des pneumatiques.
+
+Le réseau de garages peut devenir un avantage concurrentiel, mais je déconseille de commencer en prélevant une commission sur chaque réparation. Cela pourrait inciter certains utilisateurs à croire que la plateforme favorise les garages qui la rémunèrent. Il vaut mieux que les devis soient comparables, que les critères d’agrément soient clairs et que les validations soient traçables.
+
+Comment je lancerais le projet
+
+Trouver une organisation pilote disposant d’une flotte réelle.
+
+Importer ses véhicules, ses factures disponibles et son historique de réparations.
+
+Déployer le suivi des dépenses, les ordres de réparation et les validations.
+
+Mesurer les dépenses mieux contrôlées, les délais d’immobilisation et la qualité des données.
+
+Utiliser les résultats pour convaincre d’autres organisations.
+
+Je commencerais sans GPS obligatoire : les registres, les factures, les entretiens et les validations apportent déjà une valeur importante. Le GPS et les équipements connectés pourront être ajoutés lorsque le modèle économique sera validé.
+
+Mon avis : c’est votre piste la plus directement commercialisable, car un client professionnel peut payer pour mieux gérer ses coûts et ses actifs, sans que vous ayez besoin de faire contribuer le grand public.
+
+2. Idée n° 2 — Une plateforme citoyenne de financement et de priorisation des travaux de Faso Mêbo
+9
+Le concept
+
+Chaque quartier ou zone géographique pourrait identifier ses besoins, consulter les projets proposés, contribuer à leur financement et suivre publiquement l’utilisation des fonds ainsi que l’avancement des travaux.
+
+Par exemple, un quartier souhaite améliorer une voie. Un autre souhaite réaliser des caniveaux ou aménager un espace public. Les habitants et les entreprises locales peuvent contribuer, puis consulter les informations relatives au projet retenu.
+
+L’idée rassemble trois mécanismes qui doivent être conçus séparément :
+
+Participation financière : qui contribue, combien et à quel projet.
+
+Priorisation collective : quels projets doivent être réalisés en premier.
+
+Exécution et redevabilité : quels travaux ont été réalisés, à quel coût et avec quelles preuves.
+
+C’est la combinaison des trois qui pourrait donner une véritable valeur au système.
+
+Première vérification essentielle : Faso Mêbo dispose déjà d’une présence numérique
+
+J’ai vérifié le site public de Faso Mêbo. Il propose déjà des informations sur les dons en nature, les contributions monétaires via Faso Arzeka, des contributions par région et une présentation des projets. 
+fasomebo.gov.bf
++1
+
+Cela change considérablement la stratégie.
+
+Je ne recommanderais donc pas de présenter votre idée comme la création d’une simple application pour donner de l’argent à Faso Mêbo. Il faudrait identifier précisément ce qui manque à l’infrastructure existante, puis proposer une couche complémentaire qui apporte une nouvelle capacité : par exemple, la priorisation participative des projets par zone, le financement fléché, le suivi vérifiable des dépenses et les mécanismes de cofinancement local.
+
+Le site existant constitue un point de départ à étudier, pas une preuve que tous les besoins sont déjà couverts.
+
+Ce que je changerais dans votre mécanisme de cotisation
+
+Tu as proposé que le quartier qui a le plus cotisé, ou qui atteint un montant déterminé, puisse passer en priorité, puis que le suivant prenne sa place.
+
+L’intuition est intéressante : elle relie directement la mobilisation financière à la réalisation des travaux. Mais je ne ferais pas dépendre l’ordre des travaux uniquement du montant collecté.
+
+Le risque du système « celui qui cotise le plus passe en premier »
+
+Imagine deux zones :
+
+Zone A : 1 000 habitants, dont plusieurs entreprises capables de contribuer fortement.
+
+Zone B : 8 000 habitants, avec des revenus plus modestes, mais une voie particulièrement dégradée.
+
+Si la Zone A finance son projet plus vite, elle pourrait passer systématiquement devant la Zone B, même si cette dernière a davantage besoin de travaux. Le système risquerait alors de privilégier la capacité de paiement plutôt que l’intérêt collectif.
+
+Je proposerais plutôt une règle mixte, avec des critères publiés à l’avance.
+
+Un mécanisme de priorisation plus solide
+
+Éligibilité technique. L’administration vérifie que le projet est réalisable, utile et conforme à ses responsabilités.
+
+Besoin collectif. La gravité du problème, le nombre de bénéficiaires, l’accessibilité et les risques de sécurité sont évalués.
+
+Mobilisation locale. Les contributions montrent l’engagement des habitants et des entreprises, sans permettre aux plus riches d’acheter automatiquement la priorité.
+
+Seuil de financement. Le projet peut passer à l’étape suivante lorsque le financement requis est atteint ou lorsqu’un mécanisme de cofinancement approuvé est activé.
+
+Validation officielle. L’autorité compétente confirme l’ordre d’exécution en fonction des ressources, de la faisabilité et du calendrier des travaux.
+
+Ainsi, les contributions restent motivantes, mais ne remplacent pas la décision technique et publique.
+
+À quoi ressemblerait l’application ?
+
+A. Carte des besoins et des projets
+
+Chaque projet possède une localisation, une description, un budget estimatif, des bénéficiaires visés, un statut de validation et des images de référence.
+
+B. Contributions traçables
+
+Paiement via des prestataires agréés, reçu automatique, identifiant de transaction et affectation explicite de la contribution selon les règles du programme. Le solde affiché doit correspondre aux fonds effectivement confirmés, pas simplement aux paiements initiés.
+
+C. Suivi des réalisations
+
+Photos datées, étapes validées, montant prévu, dépenses engagées, avancement physique, incidents et date de réception des travaux.
+
+D. Tableau de transparence
+
+Montants collectés, fonds affectés, dépenses confirmées, justificatifs accessibles selon les autorisations et historique des changements.
+
+Un point de vigilance important : l’argent et les données personnelles
+
+Le paiement mobile est une bonne piste, mais la plateforme ne devrait pas conserver elle-même les fonds des citoyens sans cadre juridique et autorisations appropriés. Il faudrait travailler avec les opérateurs ou prestataires de paiement compétents et faire valider le mécanisme d’affectation, de remboursement éventuel et de rapprochement des transactions.
+
+Autre point : afficher en direct les sommes agrégées peut favoriser la confiance, mais publier les noms et numéros de téléphone des contributeurs par défaut pourrait porter atteinte à leur vie privée. Il faut distinguer la transparence financière du projet et l’exposition des informations personnelles.
+
+Comment en faire une entreprise durable ?
+
+Le meilleur modèle ne serait probablement pas de prélever librement un pourcentage sur les dons. Ce serait plutôt de vendre une infrastructure de gestion de programmes de travaux et de contributions à des organismes autorisés à l’utiliser :
+
+licence logicielle et maintenance ;
+
+gestion de projets et tableaux de bord ;
+
+intégration de moyens de paiement ;
+
+vérification documentaire et rapports d’exécution ;
+
+déploiement pour d’autres programmes publics, collectivités ou organisations.
+
+Mon avis : cette piste peut avoir un impact collectif considérable, mais elle est plus dépendante des autorisations, de la gouvernance et de la confiance que le logiciel de gestion automobile. Il faut aussi démontrer que la nouvelle plateforme apporte une valeur distincte de celle déjà proposée par Faso Mêbo.
+
+3. Les autres idées que vos deux projets m’inspirent
+
+En cherchant à vérifier les solutions déjà présentes au Burkina, j’ai trouvé deux éléments importants.
+
+D’une part, le Ministère de la Construction de la Patrie dispose d’un portail de pilotage des chantiers qui centralise les projets et leur avancement. 
+MCP
+ D’autre part, l’ARCOP a déjà lancé COMODE pour le suivi de conventions, contrats, paiements et rapports d’exécution de certains travaux. 
+arcop.bf
+
+Cela ne veut pas dire que votre projet n’a pas de place. Cela signifie que vous devez éviter de construire un doublon et chercher la couche qui manque : financement citoyen affecté à un projet, contrôle opérationnel des ressources, réseau de prestataires ou gestion des actifs.
+
+Voici les pistes que je trouve les plus intéressantes.
+
+Idée n° 3 — Le « Fleetio » de tous les équipements publics
+
+Vous avez commencé par les véhicules. Mais le même problème existe pour les engins de chantier, groupes électrogènes, machines, équipements techniques et autres actifs coûteux.
+
+Le concept : une plateforme unique pour savoir où se trouve chaque équipement, qui l’utilise, dans quel état il est, combien il coûte et quand il doit être entretenu.
+
+Exemple : un engin de chantier est affecté à un site. Le système suit ses heures de fonctionnement, les consommables, les réparations, les périodes d’immobilisation et les transferts entre sites. Il peut également enregistrer les équipements inutilisés alors qu’un autre chantier en réclame.
+
+Les revenus pourraient provenir d’abonnements, de l’installation et de la maintenance du logiciel.
+
+Le modèle de gestion de flotte est déjà commercialement éprouvé : Fleetio suit notamment les coûts, l’historique des interventions, les pièces, les ordres de réparation et les fournisseurs. 
+Fleet Management Software
++1
+
+Ma recommandation : ne lancez pas deux produits séparés dès le début. Construisez une plateforme de gestion des actifs avec un module automobile, puis ajoutez les engins et équipements selon les besoins des clients.
+
+Idée n° 4 — Le « Bloomberg des prix et des achats » pour les flottes et les chantiers
+
+Une organisation veut réparer un véhicule. Elle reçoit un devis pour une batterie, des pneus ou une pièce mécanique. Comment savoir si le prix est cohérent ? Comment comparer les garages ? Comment identifier les fournisseurs fiables ?
+
+Le concept : un système de référence des prix, des pièces et des prestations, nourri par des devis et des factures réels, avec des contrôles de qualité.
+
+La plateforme pourrait :
+
+comparer les devis pour des réparations similaires ;
+
+afficher des fourchettes de prix observées et datées ;
+
+identifier les écarts nécessitant une vérification ;
+
+constituer un réseau de garages et fournisseurs évalués ;
+
+aider les acheteurs professionnels à préparer leurs budgets.
+
+Le même principe pourrait ensuite s’appliquer aux matériaux de construction, aux pneus, au carburant ou aux équipements.
+
+Le point différenciant : ne pas prétendre que le prix moyen est automatiquement le « bon prix ». Une pièce d’origine, une pièce adaptable et une pièce d’occasion ne sont pas équivalentes. Il faut comparer des produits réellement comparables et indiquer la date, la provenance et le niveau de fiabilité des données.
+
+Le modèle économique pourrait reposer sur un abonnement professionnel ou des outils d’analyse destinés aux flottes et aux acheteurs. Il faudrait éviter que les fournisseurs puissent payer pour manipuler les comparaisons.
+
+Idée n° 5 — Une plateforme de mobilisation locale pour financer des projets vérifiés
+
+Cette idée reprend votre concept Faso Mêbo, mais avec une architecture qui pourrait servir à d’autres programmes et organismes autorisés.
+
+Le produit ne serait pas seulement un portefeuille de dons. Il organiserait tout le cycle :
+
+Les habitants signalent un besoin et proposent un projet.
+
+Les services techniques vérifient sa faisabilité et son coût.
+
+Les projets validés sont présentés avec leurs critères de priorité.
+
+Les citoyens et entreprises contribuent par les moyens de paiement autorisés.
+
+Le financement, les dépenses et l’avancement sont publiés.
+
+Les travaux sont clôturés avec des justificatifs et une réception officielle.
+
+Des plateformes de participation comme Your Priorities permettent déjà de proposer des idées, de débattre et de prioriser des projets. 
+Citizens Foundation
+ Votre différence serait de relier cette participation au financement et à l’exécution concrète des travaux.
+
+Attention : cette piste nécessite l’accord des autorités responsables, des règles de sélection publiées et une séparation claire entre la collecte, la gestion des fonds et le contrôle des travaux. Elle doit aussi s’intégrer, si possible, aux systèmes publics existants plutôt que les remplacer.
+
+Idée n° 6 — Le « Waze des problèmes urbains », relié à des équipes d’intervention
+
+Imagine qu’un habitant signale un nid-de-poule, un caniveau bouché, un éclairage défectueux ou un problème sur une voie. Il envoie une photo et une localisation. Le signalement est ensuite regroupé avec les autres demandes, vérifié et transmis au service compétent.
+
+Le système ne serait pas une simple application de plaintes. Il devrait gérer le traitement opérationnel :
+
+détection des signalements en double ;
+
+classification de l’urgence ;
+
+affectation à une équipe ou à un service ;
+
+suivi des délais de traitement ;
+
+preuves avant/après intervention ;
+
+statistiques des problèmes récurrents.
+
+Le modèle économique serait une licence vendue aux collectivités, gestionnaires d’infrastructures ou organismes chargés de l’entretien.
+
+Le défi : une application de signalement sans équipe qui traite réellement les demandes finit par décevoir les citoyens. Il faut donc vendre d’abord le système aux organisations capables de répondre aux signalements.
+
+4. Mon classement stratégique
+
+Voici comment je classerais les quatre pistes les plus sérieuses à ce stade.
+
+Critère
+
+	
+
+Gestion des flottes
+
+	
+
+Équipements publics
+
+	
+
+Financement de projets
+
+	
+
+Signalements urbains
+
+Client payeur identifiable
+
+	
+
+Fort
+
+	
+
+Fort
+
+	
+
+À négocier
+
+	
+
+À négocier
+
+Prototype réalisable avec l’IA
+
+	
+
+Facile à moyen
+
+	
+
+Moyen
+
+	
+
+Moyen
+
+	
+
+Facile à moyen
+
+Besoin de partenaires publics
+
+	
+
+Faible à moyen
+
+	
+
+Moyen à élevé
+
+	
+
+Très élevé
+
+	
+
+Élevé
+
+Revenus récurrents possibles
+
+	
+
+Forts
+
+	
+
+Forts
+
+	
+
+Possibles
+
+	
+
+Possibles
+
+Complexité juridique et opérationnelle
+
+	
+
+Modérée
+
+	
+
+Modérée
+
+	
+
+Élevée
+
+	
+
+Modérée à élevée
+
+Mon avis pour commencer
+
+	
+
+Priorité 1
+
+	
+
+Extension logique
+
+	
+
+Projet institutionnel
+
+	
+
+À tester avec un client
+
+Ce classement est qualitatif. Il faudra le confirmer par des entretiens avec des acheteurs potentiels et des utilisateurs de terrain.
+
+5. Ce que je ferais concrètement dans les 30 prochains jours
+
+Je ne construirais pas immédiatement quatre applications. Je choisirais un produit principal et testerais les besoins auprès de vrais clients.
+
+Plan de validation
+
+Semaine 1 — Comprendre les opérations
+
+Rencontrer deux ou trois gestionnaires de flotte, un responsable financier, plusieurs garages et, si possible, un gestionnaire de parc d’engins. Identifier comment les dépenses et réparations sont actuellement enregistrées.
+
+Semaine 2 — Tester le prototype
+
+Créer un tableau de bord fonctionnel avec les véhicules, les dépenses, les réparations, les devis et les validations. Utiliser des données fictives pour la démonstration, puis des données réelles uniquement avec autorisation.
+
+Semaine 3 — Mesurer la valeur
+
+Importer un échantillon d’historique et vérifier si le produit fait ressortir des informations utiles : réparations répétées, coûts par véhicule, entretiens en retard, dépenses mal documentées.
+
+Semaine 4 — Tester la vente
+
+Présenter une offre pilote avec un prix, un périmètre, des responsabilités et des indicateurs de résultat. Chercher un engagement concret, idéalement un pilote payé.
+
+Le succès ne se mesurera pas au nombre d’écrans de l’application. Il se mesurera à la capacité du produit à faire gagner du temps, à mieux contrôler les dépenses ou à améliorer la qualité du service.
+
+6. Deux questions importantes pour la suite
+
+Il me manque encore deux informations pour affiner notre stratégie.
+
+Premièrement : quelle était votre troisième idée ? Tu as commencé à la mentionner, mais elle n’apparaît pas dans ton explication. Envoie-la-moi dès que tu l’as retrouvée, même sous forme de quelques phrases.
+
+Deuxièmement : pour le projet automobile, avez-vous déjà un accès concret à un parc de véhicules que vous pourriez étudier — par exemple une administration, une entreprise ou Faso Mêbo — ou disposez-vous surtout de contacts susceptibles de vous ouvrir des portes ?
+
+Cette distinction change la stratégie : avec un parc pilote accessible, nous pouvons concevoir un produit basé sur des données réelles ; avec seulement des contacts, il faut d’abord préparer une démonstration et valider les besoins avant de développer trop loin.
+
+Sources
+Today 9:04 PM
+OK, je veux qu'on se concentre sur le système de suivi des parc automobiles qui vont être étendus peut-être aux groupes électrogènes, tout ça là. Tu as déjà tous les détails dans la discussion. Je veux qu'on voit toutes les fonctionnalités, qu'on brainstorm sur toutes les fonctionnalités qu'on pourrait ajouter, comment ça pourrait fonctionner, comment on pourrait l'adapter au Burkina. On avait pensé à ce que chaque voiture, par exemple, ait un téléphone, ou on va l'organiser peut-être par personnalité qui a droit à... comment on va dire. Je ne sais pas comment ça va être organisé. Par exemple à Faso Mebo, ça peut être une flotte pour le téléphone, pas téléphone, ou quelque chose du genre. En tout cas, il faut qu'on brainstorm sur comment ça va marcher, sur la structure, ce qui est déjà existant, comment on peut l'adapter à nous, à nos réalités, à nos conditions, de sorte à ce que ça soit le plus viable possible, qu'on puisse avoir une idée complète du projet. Donc je veux que tu fasses des recherches approfondies dans ce cas, que tu me trouves toutes les meilleures solutions dans ce cas, que tu copies leurs idées et que tu en ajoutes de nouvelles, de sorte à ce que ça soit le plus complet, le plus pertinent possible.
+Projet : plateforme intelligente de gestion des flottes et des équipements au Burkina Faso
+
+Je pense qu'on tient là une piste qui mérite d'être étudiée sérieusement comme une véritable entreprise technologique, et pas seulement comme un logiciel de gestion automobile.
+
+L'objectif serait de construire une plateforme capable de suivre tout le cycle de vie d'un véhicule ou d'un équipement : son acquisition, son affectation, son utilisation, ses dépenses, son entretien, ses réparations, ses immobilisations et, finalement, son remplacement ou sa cession.
+
+Elle pourrait servir à Faso Mêbo, aux ministères, aux entreprises publiques, aux sociétés privées, aux ONG, aux entreprises de transport et, à terme, aux organisations possédant des groupes électrogènes, des engins de chantier, des motos ou des équipements industriels.
+
+Pour bien concevoir le projet, je vais distinguer trois choses :
+
+Les fonctionnalités déjà éprouvées dans les logiciels internationaux de gestion de flotte, que nous pouvons reprendre comme références.
+
+Les adaptations nécessaires au Burkina Faso, notamment la connectivité, le fonctionnement sur le terrain, les justificatifs, les garages, le carburant et les circuits de validation.
+
+Les innovations que nous pourrions ajouter pour créer un produit plus pertinent que la simple copie d'un logiciel existant.
+
+Le principe directeur sera simple : ne pas demander à une organisation de changer toute sa manière de travailler dès le premier jour. Il faut lui donner un système assez souple pour suivre ses actifs avec les moyens dont elle dispose aujourd'hui, puis lui permettre de progresser.
+
+1. Ce que la recherche révèle : il existe déjà des solutions, mais le marché ne se limite pas au GPS
+
+J'ai trouvé des références internationales utiles et des acteurs qui proposent déjà des solutions au Burkina Faso. C'est une information essentielle : notre ambition ne doit pas être de créer un énième outil qui affiche des véhicules sur une carte.
+
+Les modèles à reprendre intelligemment
+
+Fleetio — la référence fonctionnelle
+
+Gestion des actifs, carburant, conducteurs, entretien préventif, ordres de réparation, pièces, fournisseurs, inspections, coûts du cycle de vie et réservation de véhicules. Fleetio propose aussi des workflows avec des garages externes. 
+Fleet Management Software
++1
+
+À reprendre : le cycle complet de gestion et les historiques détaillés.
+
+Samsara — la référence connectée
+
+GPS, alertes, comportement de conduite, diagnostics moteur, carburant, gestion des équipements et intégrations matérielles. 
+Samsara
++1
+
+À reprendre : les alertes intelligentes et l'intégration progressive des données de terrain.
+
+Odoo — la référence de gestion administrative
+
+Son module Fleet permet notamment de suivre les véhicules, les services, les coûts et les prestataires. Les services peuvent être reliés aux factures fournisseurs lorsqu'on utilise aussi le module comptable. 
+Odoo 19.0 documentation
++1
+
+À reprendre : la cohérence entre dépenses, factures, fournisseurs et opérations.
+
+MaintainX — la référence terrain
+
+Le logiciel gère les ordres de travail et permet aux techniciens de mettre à jour des interventions hors connexion mobile, avec synchronisation au retour du réseau selon les conditions de son mode hors ligne. 
+MaintainX Help Center
+
+À reprendre : une expérience simple pour les agents qui travaillent dans les garages, dépôts et chantiers.
+
+Et au Burkina Faso, qui existe déjà ?
+
+Deux références méritent une étude concurrentielle directe :
+
+Flottika commercialise une solution de suivi GPS, de gestion de flotte et de maîtrise des coûts, avec des tarifs publiés de 2 000 à 7 500 FCFA par véhicule et par mois selon la formule présentée sur son site. Ce sont des tarifs affichés par le fournisseur, pas une étude indépendante du marché. 
+Flottika
+
+Geotr@ck présente des solutions de géolocalisation et de suivi des véhicules, avec une présence et des coordonnées au Burkina Faso. 
+bbc-geotrack.com
+
+Ces acteurs montrent que la géolocalisation et le suivi de flotte ne sont pas des marchés vierges.
+
+Notre positionnement recommandé : devenir le système de référence pour la gestion opérationnelle, financière et technique des actifs, avec ou sans GPS. La géolocalisation serait une option, pas une condition pour utiliser le produit.
+
+Cela permettrait d'équiper un ministère qui possède des voitures anciennes sans traceurs, une entreprise qui dispose déjà de GPS compatibles et un chantier qui utilise des engins dépourvus de connectivité.
+
+2. Le modèle d'organisation : comment gérer une flotte dans la réalité ?
+
+C'est probablement la décision la plus importante de toute la conception. Avant de parler des fonctionnalités, il faut définir qui possède un véhicule dans le système, qui en a la responsabilité et qui peut autoriser les dépenses.
+
+Je recommande une architecture hiérarchique et configurable.
+
+Organisation
+
+Ex. ministère, Faso Mêbo, entreprise ou ONG
+
+Directions, régions, projets ou sites
+
+Selon la structure propre à chaque organisation
+
+Véhicules
+
+Voitures, motos, camions
+
+Équipements
+
+Groupes, engins, machines
+
+Utilisateurs et responsabilités
+
+Gestionnaires, conducteurs, techniciens, comptables, validateurs, garages
+
+Exemple : comment cela fonctionnerait chez Faso Mêbo ?
+
+Imaginons que l'organisation utilise plusieurs types de véhicules et d'équipements sur différents chantiers.
+
+La direction centrale voit l'ensemble des actifs et les dépenses consolidées.
+
+Le responsable d'un dépôt voit les équipements et véhicules qui lui sont affectés.
+
+Le responsable d'un chantier peut déclarer une panne et demander un véhicule ou un engin.
+
+Le gestionnaire de flotte vérifie les demandes, l'état du matériel et les disponibilités.
+
+Le service financier contrôle les devis, les factures et les paiements.
+
+Un mécanicien ou un garage reçoit uniquement les informations nécessaires à l'intervention.
+
+Un auditeur peut consulter l'historique et les justificatifs auxquels il est autorisé à accéder.
+
+La structure exacte de Faso Mêbo devra être confirmée avec ses responsables : je ne présume pas ici de son organisation administrative réelle.
+
+Le point fondamental est que la hiérarchie doit être configurable, car un ministère, une ONG, une entreprise privée et un organisme de chantier ne fonctionnent pas nécessairement de la même façon.
+
+Les différents modes d'affectation
+
+Un véhicule ne doit pas obligatoirement être attribué à une seule personne de manière permanente.
+
+Mode
+
+	
+
+Exemple
+
+	
+
+Fonctionnement
+
+Affectation individuelle
+
+	
+
+Véhicule d'un responsable
+
+	
+
+Une personne en a la responsabilité habituelle
+
+Affectation à un service
+
+	
+
+Véhicule d'une direction
+
+	
+
+Plusieurs agents autorisés peuvent l'utiliser
+
+Pool de véhicules
+
+	
+
+Parc de véhicules partagés
+
+	
+
+Réservation selon les disponibilités
+
+Affectation à un projet
+
+	
+
+Véhicule ou engin d'un chantier
+
+	
+
+Les dépenses sont également rattachées au projet
+
+Affectation temporaire
+
+	
+
+Mission de quelques jours
+
+	
+
+Un agent prend le véhicule puis le restitue
+
+Actif stationnaire
+
+	
+
+Groupe électrogène d'un site
+
+	
+
+L'équipement reste localisé sur un site, avec des utilisateurs autorisés
+
+Ces modes devraient coexister dans la même plateforme.
+
+3. Faut-il un téléphone pour chaque véhicule ?
+
+Tu as soulevé une vraie question d'architecture. Il existe plusieurs possibilités, et je ne recommande pas d'imposer un téléphone à chaque voiture.
+
+Option A — Un QR code par véhicule
+
+Chaque véhicule porte une étiquette avec un QR code unique. Un agent autorisé le scanne avec son propre téléphone ou un téléphone professionnel partagé. Il peut consulter les informations autorisées, relever le kilométrage, déclarer une panne ou commencer une inspection.
+
+Recommandé pour le démarrage
+
+Avantages : coût faible, pas de téléphone à acheter pour chaque véhicule, mise en place rapide. Il faut cependant empêcher les scans anonymes d'accéder aux données confidentielles.
+
+Option B — Un téléphone partagé par service ou par équipe
+
+Un téléphone professionnel est confié à un dépôt, une équipe d'inspection ou un groupe de véhicules. Les agents se connectent individuellement, et chaque action est enregistrée sous leur identité.
+
+C'est pertinent lorsque les agents n'ont pas tous un téléphone professionnel, ou lorsque l'organisation veut garder les outils de travail sous son contrôle.
+
+Option C — Un boîtier GPS dans le véhicule
+
+Un traceur installé sur le véhicule transmet sa position et, selon le matériel, certaines données d'utilisation. Il fonctionne indépendamment du téléphone du conducteur.
+
+Il convient aux véhicules sensibles, aux longues distances, aux camions ou aux actifs dont la localisation est essentielle. Il entraîne toutefois des coûts de matériel, d'installation, de connectivité et de maintenance.
+
+Option D — Une étiquette pour chaque équipement
+
+Pour les groupes électrogènes, les engins et les machines stationnaires, une étiquette QR résistante peut ouvrir leur fiche technique, leur historique d'entretien et les dernières inspections.
+
+Pour les équipements exposés à la chaleur, à la poussière ou aux intempéries, il faudra choisir des étiquettes adaptées.
+
+Mon choix : une architecture hybride
+
+Je partirais avec trois niveaux :
+
+Niveau 1 — Sans matériel connecté : QR code, saisie du kilométrage ou des heures, historique, photos, dépenses et maintenance.
+
+Niveau 2 — Téléphone professionnel : inspections mobiles, prise de photos, demandes d'intervention, signatures ou validations.
+
+Niveau 3 — Connectivité matérielle : GPS, compteurs d'heures moteur, capteurs de carburant ou données du véhicule lorsque cela apporte une valeur mesurable.
+
+Le logiciel doit rester pleinement utile au premier niveau. C'est important pour que l'organisation puisse démarrer sans investissement matériel massif.
+
+Une nuance importante : le téléphone ne doit pas devenir l'identité du véhicule
+
+Le véhicule doit posséder un identifiant permanent dans le système, même si son conducteur, son téléphone, son service ou son site changent.
+
+De même, un téléphone peut être partagé par plusieurs agents, mais chacun doit utiliser son propre compte lorsqu'il réalise une action. Sinon, il sera impossible de savoir avec fiabilité qui a déclaré une panne, validé un devis ou modifié une information.
+
+4. Le catalogue fonctionnel complet
+
+Je propose d'organiser le produit en modules. Ce catalogue est volontairement plus large que le premier produit à développer : il constitue notre vision cible, que nous pourrons ensuite prioriser.
+
+Module A — Registre central des actifs
+
+Chaque actif possède une fiche unique, avec un historique complet.
+
+Fiche d'un véhicule
+
+Identifiant interne
+
+VEH-0001
+
+Statut
+
+En service
+
+Immatriculation
+
+BF-XXXX-XX
+
+Affectation
+
+Dépôt / service
+
+Kilométrage
+
+84 250 km
+
+Prochaine révision
+
+Selon échéance configurée
+
+Exemple fictif d'une fiche, destiné à illustrer l'organisation des informations.
+
+Fonctionnalités :
+
+Identifiant unique, QR code et éventuellement code-barres.
+
+Immatriculation, numéro de châssis, marque, modèle, année et type de carburant.
+
+Date d'acquisition, valeur d'achat, fournisseur et mode d'acquisition.
+
+Propriétaire, utilisateur, service, dépôt, projet et localisation habituelle.
+
+Documents : carte grise, assurance, visite technique, contrat et justificatifs d'achat.
+
+Photos, état général, équipements présents et accessoires.
+
+Statut : disponible, affecté, en mission, en entretien, immobilisé, accidenté, hors service ou cédé.
+
+Historique des transferts, affectations, changements de conducteur et changements de statut.
+
+Gestion de la garantie, des contrats, de la durée de vie prévue et de la date de renouvellement.
+
+Extension aux équipements : l'identifiant reste commun, mais les champs s'adaptent à la catégorie. Un groupe électrogène peut avoir une puissance en kVA, un compteur d'heures moteur et un type de carburant ; un véhicule possède un kilométrage, une immatriculation et des documents routiers.
+
+Module B — Conducteurs et affectations
+
+Il faut séparer la personne qui conduit, celle qui est responsable du véhicule et celle qui autorise son utilisation.
+
+Fonctionnalités :
+
+Dossier du conducteur et documents nécessaires, selon les règles de l'organisation.
+
+Affectation permanente ou temporaire.
+
+Attribution à un service ou à un pool.
+
+Historique des prises en charge et restitutions.
+
+Réservation d'un véhicule disponible.
+
+Autorisation des déplacements et des missions.
+
+Déclaration des kilomètres au départ et au retour.
+
+État des lieux avant et après utilisation.
+
+Déclaration des dommages et incidents.
+
+Gestion des clés, cartes carburant et accessoires remis avec le véhicule.
+
+Alertes sur les documents expirés, si ces informations sont suivies.
+
+Suivi des responsabilités sans présumer automatiquement qu'un conducteur est fautif.
+
+Module C — Réservations et utilisation des véhicules
+
+Ce module devient particulièrement utile lorsque plusieurs services partagent un parc.
+
+Un agent demande un véhicule pour une mission, indique les dates, la destination, le motif et éventuellement le nombre de passagers ou la charge à transporter. Le responsable consulte les disponibilités et valide ou refuse la demande.
+
+Fonctionnalités :
+
+Calendrier de disponibilité.
+
+Réservation avec validation configurable.
+
+Affectation du conducteur et du véhicule.
+
+Gestion des priorités et des urgences.
+
+Journal des missions.
+
+Horaires de départ et de retour.
+
+Kilométrage avant/après.
+
+Motif d'annulation ou de retard.
+
+Indicateurs d'utilisation et de sous-utilisation.
+
+Possibilité de planifier des trajets récurrents.
+
+Pour les flottes de chantier, il faut également permettre la réservation d'engins par plage horaire ou par journée, en tenant compte des périodes d'entretien et des transferts entre sites.
+
+Module D — Carburant et énergie
+
+C'est un des modules à plus forte valeur potentielle, mais aussi un de ceux qui exigent les meilleures données.
+
+Le système doit fonctionner même si le carburant est acheté en espèces, via un bon papier, par carte, par contrat avec un fournisseur ou directement par une organisation.
+
+Fonctionnalités :
+
+Enregistrement de chaque approvisionnement.
+
+Quantité, prix unitaire, montant total, date, fournisseur et moyen de paiement.
+
+Véhicule ou équipement concerné.
+
+Kilométrage ou heures moteur au moment de l'approvisionnement.
+
+Photo du reçu ou du bon de carburant.
+
+Identifiant de transaction ou numéro de bon.
+
+Validation par un responsable, si nécessaire.
+
+Comparaison entre quantité achetée, consommation attendue et consommation observée.
+
+Calcul du coût de carburant par kilomètre, par heure moteur ou par mission.
+
+Historique des prix par fournisseur.
+
+Alertes en cas de consommation atypique, de doublon de justificatif ou d'écart entre les données.
+
+Fonction avancée : contrôle intelligent du carburant
+
+Imaginons que trois véhicules de même catégorie consomment habituellement des quantités comparables dans des conditions similaires. Si l'un présente une hausse persistante, le système pourrait déclencher une alerte.
+
+Mais il ne faut pas automatiquement conclure à un détournement : la charge transportée, les routes, les embouteillages, les travaux, l'état du moteur et le type de mission peuvent expliquer une partie de l'écart.
+
+Le logiciel doit donc signaler les anomalies et aider à les examiner, plutôt que de prononcer un jugement automatique.
+
+Comment faire sans capteur ?
+
+Au début, on utilise les données déclarées : quantités achetées, kilométrage, heures moteur et justificatifs.
+
+Avec des GPS ou des capteurs compatibles, on pourra ensuite comparer les données déclarées aux données mesurées. Les baisses de niveau de carburant ne sont pas toujours équivalentes à des consommations : les capteurs doivent être installés et calibrés correctement.
+
+Module E — Maintenance préventive et réparations
+
+C'est le cœur opérationnel du produit.
+
+Fleetio permet notamment de suivre les tâches de maintenance, les ordres de réparation, les pièces et la main-d'œuvre, l'historique des interventions et les fournisseurs externes. 
+Fleetio
++1
+
+Notre système devrait gérer le cycle complet, depuis la déclaration d'une panne jusqu'à la remise en service.
+
+Cycle d'une réparation
+
+Signalement — le conducteur ou l'agent déclare le problème, ajoute une description, une photo et, si possible, le kilométrage.
+
+Diagnostic — un responsable technique évalue la panne et détermine le niveau d'urgence.
+
+Demande de devis — le véhicule est envoyé vers un garage autorisé ou le service de maintenance interne est mobilisé.
+
+Validation — le devis est approuvé par la personne ayant l'autorité financière appropriée.
+
+Intervention — le garage documente le diagnostic, les pièces, la main-d'œuvre, les coûts et les travaux réalisés.
+
+Contrôle de réception — un responsable confirme que l'intervention est terminée et que le véhicule peut être remis en service.
+
+Facture et clôture — la facture est rapprochée du devis, les justificatifs sont archivés et le coût est ajouté à l'historique de l'actif.
+
+Fonctionnalités détaillées :
+
+Entretien programmé par date, kilométrage ou heures moteur.
+
+Plans d'entretien configurables selon le type d'actif.
+
+Rappels pour vidange, filtres, freins, pneus, batterie et autres opérations.
+
+Déclaration de panne par téléphone ou interface web.
+
+Classification par gravité et risque de sécurité.
+
+Immobilisation du véhicule lorsqu'une situation l'exige.
+
+Ordre de réparation numéroté.
+
+Devis détaillé, pièces, quantités, prix unitaires et main-d'œuvre.
+
+Approbations par seuil financier et type d'intervention.
+
+Suivi de l'état de la réparation.
+
+Photos avant et après intervention.
+
+Contrôle de la réparation et essais, lorsque nécessaires.
+
+Facture finale et comparaison avec le devis approuvé.
+
+Historique des réparations répétées.
+
+Garanties sur les pièces et travaux.
+
+Coûts de remorquage et d'immobilisation.
+
+Suivi du temps entre la déclaration et la remise en service.
+
+Historique des réparations par garage, type de panne, modèle et véhicule.
+
+Détection des entretiens manqués et des réparations fréquemment répétées.
+
+Une fonction que j'ajouterais : la comparaison des devis
+
+Pour une réparation dépassant un seuil défini par le client, le logiciel pourrait demander plusieurs devis, lorsque c'est possible et conforme aux règles applicables.
+
+Il pourrait ensuite comparer :
+
+la nature exacte des pièces ;
+
+les quantités ;
+
+les prix unitaires ;
+
+la main-d'œuvre ;
+
+les délais ;
+
+la garantie ;
+
+le coût total ;
+
+l'historique du prestataire.
+
+Les exceptions — urgence, pièce indisponible ou absence d'alternative — devraient être documentées. Pour un organisme public, le système doit respecter les procédures d'achat et de validation qui lui sont applicables, sans prétendre remplacer les règles de commande publique.
+
+Module F — Garages agréés et prestataires
+
+Il ne faut pas simplement créer un annuaire de garages. Il faut leur fournir un espace de travail structuré, tout en donnant à l'organisation cliente le contrôle sur ses propres dépenses.
+
+Chaque garage pourrait disposer d'un compte professionnel, avec des permissions limitées aux dossiers qui lui sont attribués.
+
+Fonctionnalités :
+
+Dossier du garage et coordonnées.
+
+Services proposés et catégories de véhicules prises en charge.
+
+Zones géographiques d'intervention.
+
+Documents et critères d'agrément définis par le client.
+
+Réception des demandes de devis.
+
+Soumission des devis et délais prévus.
+
+Réception d'ordres de réparation approuvés.
+
+Mise à jour du statut des travaux.
+
+Saisie des pièces et de la main-d'œuvre.
+
+Téléversement des photos et factures.
+
+Demande de validation ou de complément.
+
+Historique des interventions effectuées pour chaque client.
+
+Évaluation documentée de la qualité et du respect des délais.
+
+Suivi des garanties et des retours pour panne récurrente.
+
+Point de gouvernance : le garage ne doit pas pouvoir modifier le devis après son approbation sans laisser une trace et obtenir la validation nécessaire. Toute augmentation doit passer par une demande de modification.
+
+Module G — Pièces détachées et inventaire
+
+Ce module pourrait d'abord être activé pour les organisations qui possèdent un atelier ou un stock central.
+
+Fonctionnalités :
+
+Catalogue des pièces et consommables.
+
+Références, marques et compatibilités.
+
+Stock par dépôt.
+
+Entrées, sorties, transferts et inventaires.
+
+Seuils de réapprovisionnement.
+
+Bons de commande et réceptions.
+
+Attribution d'une pièce à un ordre de réparation.
+
+Traçabilité de la pièce installée sur un véhicule.
+
+Gestion des pièces retournées, défectueuses ou sous garantie.
+
+Comparaison des fournisseurs.
+
+Historique des prix d'achat.
+
+Détection des références équivalentes, avec validation technique.
+
+À terme, la plateforme pourrait rapprocher les besoins de plusieurs flottes pour identifier des possibilités d'achat groupé. Mais ce serait une extension commerciale à construire après avoir établi la qualité du catalogue et la confiance des utilisateurs.
+
+Module H — Pneumatiques, batteries et consommables
+
+Ces éléments méritent un suivi distinct, car ils sont souvent remplacés plusieurs fois au cours de la vie d'un véhicule.
+
+Pour les pneus :
+
+Identifiant du pneu, dimensions, marque et date d'achat.
+
+Position de montage : avant gauche, arrière droit, etc.
+
+Date d'installation et kilométrage.
+
+Permutations entre positions.
+
+Contrôles d'usure et de pression, lorsqu'ils sont réalisés.
+
+Réparations, crevaisons et remplacements.
+
+Coût par kilomètre et durée de vie observée.
+
+Motif de retrait et destination du pneu usagé.
+
+Pour les batteries :
+
+Date d'achat et d'installation.
+
+Référence, capacité et garantie.
+
+Contrôles et interventions.
+
+Date de remplacement et motif.
+
+Le même principe s'applique aux filtres, huiles, courroies et autres consommables. Il faut toutefois éviter de créer une saisie disproportionnée : le niveau de détail doit correspondre à la valeur de l'équipement et au coût du contrôle.
+
+Module I — Accidents, sinistres et sécurité
+
+Fonctionnalités :
+
+Déclaration d'accident ou d'incident.
+
+Date, lieu, description et personnes impliquées.
+
+Photos, documents et témoignages autorisés.
+
+Dommages constatés.
+
+Immobilisation et remorquage.
+
+Déclaration à l'assurance et suivi du dossier.
+
+Coût de réparation et franchise.
+
+Réparation et remise en service.
+
+Analyse des causes et mesures de prévention.
+
+Historique des incidents par véhicule ou catégorie.
+
+Les données personnelles des personnes impliquées doivent être limitées aux personnes autorisées. Les rapports destinés à l'analyse générale peuvent être agrégés ou anonymisés lorsque leur identification n'est pas nécessaire.
+
+Module J — Documents, assurances et conformité
+
+Le logiciel doit éviter qu'un véhicule soit utilisé alors qu'une échéance importante a été oubliée.
+
+Fonctionnalités :
+
+Gestion des dates d'expiration.
+
+Alertes avant échéance.
+
+Archivage des documents.
+
+Contrats de location ou de leasing.
+
+Garanties constructeur et fournisseurs.
+
+Suivi des inspections techniques requises.
+
+Historique des renouvellements.
+
+Contrôle des pièces manquantes.
+
+Liste des véhicules dont le dossier est incomplet.
+
+Export d'un dossier documentaire pour vérification ou audit.
+
+Les échéances doivent être configurables selon la catégorie d'actif et les exigences applicables. Il ne faut pas intégrer en dur des délais qui pourraient varier selon les règles ou la situation du véhicule.
+
+Module K — Groupes électrogènes et équipements de chantier
+
+C'est l'une des extensions les plus intéressantes, car vous pourriez réutiliser une grande partie de l'architecture technique sans reconstruire le logiciel.
+
+Groupes électrogènes
+
+Compteur d'heures, puissance, carburant, emplacement, historique des démarrages, entretien périodique, filtres, batteries, incidents et réparations.
+
+Engins de chantier
+
+Heures moteur, heures productives, consommation, affectation au chantier, déplacements entre sites, état des pièces d'usure, pannes et indisponibilité.
+
+Pompes, machines et autres équipements
+
+Localisation, responsable, compteur d'utilisation lorsqu'il existe, maintenance planifiée, pièces de rechange, incidents et durée d'indisponibilité.
+
+Pour les groupes électrogènes, par exemple, il faut distinguer :
+
+les heures de fonctionnement ;
+
+les heures en charge ;
+
+les heures au ralenti, si disponibles ;
+
+la quantité de carburant consommée ;
+
+la maintenance déclenchée par le temps ou les heures ;
+
+la durée réelle d'indisponibilité.
+
+L'enregistrement de ces données peut être manuel au départ, puis automatisé pour les équipements qui disposent de compteurs ou de capteurs compatibles.
+
+Module L — Gestion des missions et des chantiers
+
+Ce module est particulièrement pertinent pour une organisation dont les véhicules et équipements sont utilisés sur différents projets.
+
+Fonctionnalités :
+
+Création d'un chantier ou d'une mission.
+
+Affectation des véhicules et équipements.
+
+Période d'utilisation et site concerné.
+
+Conducteurs ou opérateurs autorisés.
+
+Carburant et dépenses imputés à la mission.
+
+Heures de fonctionnement ou kilomètres réalisés.
+
+Transferts entre sites.
+
+Rapport de fin de mission.
+
+Comparaison des coûts par chantier.
+
+Indicateurs d'utilisation productive et d'immobilisation.
+
+Ainsi, un gestionnaire ne voit pas seulement combien coûte un véhicule : il peut également estimer le coût des véhicules et des engins nécessaires à un projet donné.
+
+5. Le moteur financier : comment suivre le coût réel de chaque actif
+
+Je recommande de traiter chaque dépense comme une opération traçable, et pas comme un simple chiffre inscrit dans la fiche d'un véhicule.
+
+Le système devrait distinguer au minimum :
+
+le coût estimé ;
+
+le devis reçu ;
+
+le montant approuvé ;
+
+le montant facturé ;
+
+le montant payé ;
+
+le montant restant à payer ;
+
+le montant contesté ou en attente de justification.
+
+Chaque montant doit être associé à une date, un fournisseur, un actif, une catégorie de dépense et un justificatif, lorsque celui-ci est requis.
+
+Les indicateurs financiers essentiels
+
+Indicateur
+
+	
+
+Utilité
+
+Dépenses totales par véhicule
+
+	
+
+Comprendre le coût historique
+
+Coût au kilomètre
+
+	
+
+Comparer des véhicules dans des conditions comparables
+
+Coût par heure moteur
+
+	
+
+Mesurer le coût d'utilisation d'un équipement
+
+Coût par mission ou chantier
+
+	
+
+Évaluer le coût des opérations
+
+Coût de maintenance par catégorie
+
+	
+
+Repérer les actifs anormalement coûteux
+
+Coût de carburant
+
+	
+
+Suivre la dépense énergétique
+
+Coût d'immobilisation
+
+	
+
+Mesurer le coût des pannes et indisponibilités
+
+Coût total de possession
+
+	
+
+Additionner acquisition, exploitation, maintenance et autres coûts pertinents
+
+Dépenses engagées et non payées
+
+	
+
+Améliorer la visibilité budgétaire
+
+Budget prévu et réalisé
+
+	
+
+Détecter les dépassements
+
+Il faut éviter de comparer directement le coût au kilomètre d'une petite voiture utilisée en ville avec celui d'un camion transportant de lourdes charges. Les comparaisons doivent tenir compte de la catégorie, de l'usage, de l'âge et des conditions d'exploitation.
+
+Le circuit d'approbation des dépenses
+
+Chaque organisation doit pouvoir définir ses règles. Par exemple :
+
+les dépenses courantes peuvent être approuvées par le gestionnaire de flotte ;
+
+les réparations plus coûteuses nécessitent une validation financière supplémentaire ;
+
+les dépenses exceptionnelles nécessitent une approbation de niveau supérieur ;
+
+les urgences peuvent suivre un circuit accéléré, avec justification et contrôle après intervention.
+
+Les seuils ne doivent pas être codés de manière rigide dans le logiciel. Ils doivent être configurables par organisation, avec une piste d'audit qui enregistre les approbations, les refus et les modifications.
+
+Un autre principe important : la personne qui demande une réparation ne devrait pas pouvoir approuver seule une dépense importante, certifier la réparation et clôturer le paiement sans contrôle, sauf procédure particulière explicitement autorisée.
+
+Cela ne signifie pas que chaque petite dépense doit nécessiter cinq signatures. L'objectif est de calibrer les contrôles au risque et au montant.
+
+6. Le fonctionnement adapté aux réalités du Burkina Faso
+
+Un logiciel international peut être excellent sur le papier et échouer sur le terrain s'il suppose que chaque utilisateur possède un ordinateur récent, une connexion stable et des données parfaitement organisées.
+
+Il faut donc concevoir le produit pour fonctionner avec des moyens différents, sans dégrader la qualité du contrôle.
+
+A. Une application qui fonctionne même avec une connexion faible
+
+Je recommande une interface web progressive, ou PWA, adaptée aux téléphones et installable comme une application. Une application mobile native pourrait venir plus tard si les besoins matériels le justifient.
+
+Fonctionnalités prioritaires :
+
+Interface mobile légère.
+
+Saisie de formulaires avec peu d'étapes.
+
+Compression des photos avant envoi.
+
+Sauvegarde locale temporaire des formulaires.
+
+Mise en file d'attente des actions lorsque le réseau est absent.
+
+Synchronisation au retour de la connexion.
+
+Indication claire des données enregistrées localement, synchronisées ou en conflit.
+
+Reprise des envois interrompus.
+
+Identifiants uniques pour éviter les doublons lors de la synchronisation.
+
+Export des rapports en PDF et Excel.
+
+Il existe déjà des logiciels de maintenance qui proposent le travail hors connexion sur mobile, ce qui confirme que cette fonction est réalisable. 
+MaintainX Help Center
+
+Attention toutefois : le mode hors ligne doit être conçu et testé, pas simplement ajouté comme une promesse. Il faut définir quelles données peuvent être consultées hors ligne, quelles actions sont autorisées et comment traiter deux modifications concurrentes.
+
+B. Une interface qui correspond au travail réel
+
+Je prévoirais trois interfaces principales :
+
+Portail de gestion
+
+Pour les gestionnaires, responsables financiers et dirigeants : tableaux de bord, validation des dépenses, affectations, rapports et historique.
+
+Interface terrain
+
+Pour les conducteurs, agents de dépôt, techniciens et responsables de chantier : déclarer une panne, relever un compteur, photographier un justificatif, effectuer une inspection ou enregistrer une restitution.
+
+Portail des prestataires
+
+Pour les garages, ateliers et fournisseurs : recevoir les demandes, soumettre les devis, compléter les interventions et transmettre les factures.
+
+Les trois interfaces doivent utiliser les mêmes données, mais avec des permissions différentes.
+
+C. Des notifications adaptées aux habitudes locales
+
+Les notifications devraient pouvoir passer par plusieurs canaux, selon le coût, la fiabilité et les préférences de l'organisation :
+
+notifications dans l'application ;
+
+courriels ;
+
+SMS pour les alertes prioritaires ;
+
+WhatsApp Business via une intégration officielle, lorsque le coût et les règles d'utilisation sont acceptables.
+
+Il ne faut pas rendre WhatsApp obligatoire. Certains clients préféreront le SMS ou leur propre système de communication.
+
+Les alertes importantes pourraient concerner les entretiens à venir, les documents expirants, les réparations en attente de validation, les véhicules immobilisés ou les retours de mission en retard.
+
+D. Une gestion de la monnaie et des documents adaptée
+
+Le système doit prendre en charge :
+
+le franc CFA BCEAO comme devise de référence ;
+
+les montants hors taxes et toutes taxes comprises, lorsque pertinents ;
+
+les reçus papier photographiés ;
+
+les factures numérisées ;
+
+les numéros de bons de carburant ;
+
+les pièces jointes et documents signés ;
+
+les imports et exports Excel ;
+
+la saisie manuelle lorsque le fournisseur n'a pas de système numérique.
+
+La reconnaissance automatique de texte pourra extraire le fournisseur, la date, le montant et les lignes d'une facture. Mais les informations extraites devront être vérifiées avant de servir à une validation financière.
+
+E. Sécurité et protection des données
+
+La plateforme contiendra des informations sur les véhicules, les conducteurs, les déplacements, les dépenses et les fournisseurs. Certaines de ces informations peuvent être sensibles pour les organisations publiques comme pour les entreprises privées.
+
+Le Burkina Faso dispose notamment de la loi n°001-2021/AN du 30 mars 2021 sur la protection des personnes à l'égard du traitement des données à caractère personnel, ainsi que de textes d'application publiés par la Commission de l'informatique et des libertés. 
+an.bf
++1
+
+Il faudra donc examiner les obligations applicables avec un conseil compétent avant le déploiement.
+
+Les principes techniques à prévoir dès le départ :
+
+séparation stricte des données entre organisations clientes ;
+
+permissions selon le rôle et le périmètre ;
+
+authentification renforcée pour les comptes sensibles ;
+
+journal d'audit non modifiable par les utilisateurs ordinaires ;
+
+sauvegardes et tests de restauration ;
+
+chiffrement des échanges et protection des données stockées ;
+
+règles de conservation et de suppression ;
+
+limitation de l'accès aux données de localisation ;
+
+procédure de gestion des incidents de sécurité ;
+
+export des données et modalités de réversibilité en cas de fin de contrat.
+
+Pour les clients publics, il faudra également déterminer les exigences d'hébergement, d'accès et de conservation applicables à leurs données. Nous ne devons pas présumer qu'un hébergement particulier est automatiquement autorisé ou interdit.
+
+7. Les fonctionnalités avancées qui pourraient vous différencier
+
+Une fois le cœur du produit fiable, voici les fonctions qui pourraient vous donner un avantage concurrentiel.
+
+1. Détection intelligente des anomalies
+
+Identifier les réparations répétées, les devis très différents pour des travaux comparables, les dépenses en doublon, les écarts de consommation et les coûts inhabituels.
+
+Le système doit expliquer pourquoi une opération est signalée, afficher les données utilisées et permettre à un humain de la vérifier.
+
+2. Maintenance prédictive progressive
+
+Commencer par les règles simples — kilométrage, heures moteur et périodicité — puis exploiter les historiques pour estimer les risques de panne lorsque suffisamment de données fiables sont disponibles.
+
+Il ne faut pas promettre une IA prédictive efficace dès le premier jour : elle a besoin de données structurées et de validation terrain.
+
+3. Comparaison entre véhicules et organisations
+
+Comparer les coûts par catégorie d'actif, les durées d'immobilisation et les dépenses par type de réparation.
+
+Des références anonymisées pourraient être utiles à plusieurs clients, mais uniquement avec une base juridique appropriée, des données suffisamment agrégées et des garanties empêchant de retrouver les informations confidentielles d'un client.
+
+4. Passeport numérique de l'actif
+
+Un historique complet, depuis l'achat jusqu'à la cession : affectations, réparations, pièces installées, dépenses, inspections et documents.
+
+Cette traçabilité pourrait aussi faciliter la préparation d'un dossier de vente ou de transfert.
+
+5. Optimisation de l'affectation des ressources
+
+Identifier les véhicules inutilisés, les équipements immobilisés et les besoins simultanés de plusieurs sites. Proposer un transfert ou une réaffectation avant qu'un client achète ou loue un nouvel équipement.
+
+C'est potentiellement une valeur économique forte, à condition que les données d'utilisation et de disponibilité soient fiables.
+
+Autres fonctions à envisager ensuite
+
+Assistant conversationnel pour rechercher un historique : « Quelles réparations ont été effectuées sur ce véhicule cette année ? »
+
+Résumé automatique d'un dossier de réparation à partir des pièces justificatives.
+
+Préparation automatique d'un rapport mensuel de dépenses.
+
+Détection des factures présentant des lignes ou numéros de référence similaires.
+
+Estimation du coût futur d'entretien d'un actif.
+
+Calcul d'un indicateur de remplacement fondé sur l'âge, les coûts et l'immobilisation.
+
+Analyse des délais des garages et des pièces.
+
+Tableau de bord des dépenses par projet ou chantier.
+
+Gestion des appels d'offres et demandes de devis, lorsque le client en a besoin et selon ses procédures.
+
+Intégrations comptables pour éviter de ressaisir les mêmes données.
+
+API permettant aux grands clients de connecter leur système d'information.
+
+Ces fonctions ne doivent pas toutes être développées immédiatement. Certaines auront davantage de valeur après plusieurs mois d'utilisation réelle.
+
+8. L'architecture technique que je recommande pour construire le produit
+
+Je partirais sur un seul produit logiciel, multi-organisation, avec des modules activables selon le client. Chaque organisation aurait son espace, ses utilisateurs, ses règles, ses actifs et ses rapports, sans accès aux données des autres clients.
+
+C'est le modèle dit multi-tenant. Il permet d'éviter de créer une application différente pour chaque ministère ou entreprise.
+
+Les composants de base
+
+Interfaces
+
+Portail web · Mobile/PWA · Portail garages
+
+Moteur métier
+
+Actifs · Affectations · Maintenance · Carburant · Dépenses · Validations · Notifications
+
+Base de données
+
+Dossiers, historiques, règles
+
+Documents
+
+Photos, factures, pièces jointes
+
+Journal d'audit
+
+Actions, validations, modifications
+
+Intégrations
+
+GPS, SMS, comptabilité, paiement
+
+Une stack possible pour un MVP :
+
+Front-end web : React avec Next.js, ou un framework équivalent.
+
+Base de données et authentification : PostgreSQL et un service adapté, par exemple Supabase, avec des politiques d'accès rigoureusement configurées.
+
+Documents : stockage sécurisé de fichiers avec droits d'accès.
+
+Notifications : courriel d'abord, puis SMS et autres canaux selon les besoins.
+
+Hébergement : une solution administrée avec sauvegardes, surveillance, contrôle d'accès et capacité d'export.
+
+Génération de PDF : fiches d'actifs, ordres de réparation, rapports de coûts et dossiers d'audit.
+
+Claude Code ou Codex peuvent aider à construire cette architecture, mais les permissions, les flux financiers, les tests de sécurité et la restauration des sauvegardes nécessiteront une validation technique sérieuse.
+
+Je déconseille de commencer par une architecture complexe de microservices. Un monolithe modulaire bien structuré sera plus simple à développer, tester, déployer et maintenir au début.
+
+9. Le premier produit commercial : ce qu'il faut vraiment développer
+
+La vision complète est ambitieuse. Pour avoir une chance de la réaliser, il faut distinguer le produit de départ des extensions futures.
+
+Je recommande un MVP qui permet déjà à un client de gérer ses véhicules, ses dépenses et ses réparations de bout en bout.
+
+MVP — Version pilote
+
+Les fonctions indispensables pour tester avec une organisation réelle.
+
+0 sur 15 fonctions sélectionnées comme prêtes ou prioritaires
+
+Création de l'organisation et gestion des rôles
+Registre des véhicules et des équipements
+QR code et fiches consultables par les agents autorisés
+Affectations, conducteurs et historique
+Relevés de kilométrage et d'heures moteur
+Déclaration de panne et photos
+Ordres de réparation et devis
+Validation des dépenses par seuil
+Garages et prestataires
+Saisie du carburant et des autres dépenses
+Factures et justificatifs
+Alertes de maintenance et documents à renouveler
+Tableau de bord et rapports PDF/Excel
+Journal des modifications et approbations
+Import et export Excel
+Ce que je ne développerais pas au premier jour
+
+Une application mobile native séparée pour chaque catégorie d'utilisateur.
+
+Le suivi GPS de tous les véhicules.
+
+Les capteurs de carburant ou diagnostics moteur.
+
+Une IA qui prétend prédire toutes les pannes.
+
+Un réseau national de garages avec paiement intégré.
+
+La comptabilité complète et la paie.
+
+Un système d'achat public complet.
+
+Un module de financement ou d'assurance.
+
+Un système de comparaison publique des prix de tous les prestataires.
+
+Ces fonctions peuvent être intéressantes, mais elles augmentent les coûts, la complexité et les dépendances avant que nous sachions ce que les premiers clients utiliseront réellement.
+
+Le pilote idéal
+
+Je viserais une organisation avec une flotte suffisamment importante pour que les problèmes soient visibles, mais pas tellement complexe que le projet exige une longue intégration avant de produire des résultats.
+
+Le pilote devrait permettre de mesurer :
+
+la proportion de véhicules enregistrés ;
+
+la proportion de réparations documentées ;
+
+le pourcentage de dépenses accompagnées de justificatifs ;
+
+le délai moyen entre la déclaration d'une panne et sa clôture ;
+
+les dépenses par catégorie d'actif ;
+
+le nombre d'échéances d'entretien manquées ;
+
+la capacité à retrouver rapidement une facture ou un historique.
+
+Les objectifs chiffrés devront être définis après avoir mesuré la situation de départ du client. Il serait trompeur de promettre un pourcentage d'économies avant d'avoir établi cette référence.
+
+10. Le modèle économique : comment faire de cette plateforme une entreprise rentable ?
+
+Je ne chercherais pas à gagner uniquement sur l'installation du logiciel. Le produit doit générer des revenus récurrents grâce à son utilisation quotidienne.
+
+Je proposerais quatre sources de revenus complémentaires.
+
+Source de revenus
+
+	
+
+Ce que le client achète
+
+Abonnement logiciel
+
+	
+
+Accès à la plateforme, gestion des actifs et fonctionnalités incluses
+
+Installation et accompagnement
+
+	
+
+Import des données, configuration, formation et démarrage
+
+Modules avancés
+
+	
+
+GPS, équipements, inventaire, analyses avancées et intégrations
+
+Contrat de service
+
+	
+
+Assistance, maintenance, support et engagements adaptés au client
+
+Quelle tarification tester au Burkina ?
+
+Il faut distinguer les prix des logiciels internationaux des prix que les clients burkinabè accepteront réellement de payer.
+
+Fleetio affiche des tarifs de référence de 4 à 10 dollars américains par actif et par mois selon ses formules publiées, avec des différences de fonctionnalités et de conditions contractuelles. 
+Fleet Management Software
+ Flottika affiche, de son côté, des formules locales de 2 000 à 7 500 FCFA par véhicule et par mois pour son offre de gestion de flotte et de suivi GPS. 
+Flottika
+
+Ces tarifs ne sont pas directement comparables : les fonctionnalités, les services, le matériel et les conditions de vente diffèrent.
+
+Pour notre propre produit, je testerais plutôt plusieurs offres :
+
+Offre Essentielle : registre des actifs, documents, affectations et historique.
+
+Offre Gestion : maintenance, carburant, dépenses, garages et approbations.
+
+Offre Entreprise : plusieurs sites, rôles avancés, rapports personnalisés, intégrations et accompagnement renforcé.
+
+Le tarif pourrait combiner un montant de base par organisation et un prix lié au nombre d'actifs actifs. Pour les grands clients, un contrat annuel négocié serait probablement plus adapté qu'un simple paiement mensuel par véhicule.
+
+Les groupes électrogènes et engins de chantier pourraient être tarifés différemment si leur suivi nécessite davantage de fonctionnalités.
+
+Je ne fixerais pas encore de prix définitif. Il faut d'abord interroger les acheteurs potentiels sur leur budget, leur mode de contractualisation et le coût actuel de leurs outils et opérations.
+
+11. Les risques à anticiper avant de se lancer
+
+Le risque de données incomplètes
+
+Si les réparations ne sont pas saisies, les kilomètres ne sont pas relevés et les factures ne sont pas numérisées, les analyses seront peu fiables.
+
+Réponse : faciliter la saisie, importer les historiques disponibles et mesurer la qualité des données.
+
+Le risque de contournement des procédures
+
+Un responsable pourrait continuer à commander une réparation hors du système ou à saisir une dépense après coup.
+
+Réponse : concevoir des workflows simples, garder une trace des exceptions et relier progressivement les opérations aux procédures existantes.
+
+Le risque de dépendance aux marchés publics
+
+Les contrats publics peuvent prendre du temps et nécessiter des procédures particulières.
+
+Réponse : tester aussi le produit auprès d'entreprises privées, d'ONG, de sociétés de transport et de gestionnaires d'équipements.
+
+Le risque de résistance des utilisateurs
+
+Les agents peuvent percevoir le système comme une surveillance ou une charge administrative supplémentaire.
+
+Réponse : expliquer les objectifs, limiter les données collectées à ce qui est nécessaire, former les utilisateurs et rendre les tâches quotidiennes plus faciles qu'avant.
+
+Le risque de vouloir tout faire dès le début
+
+Ajouter la comptabilité, le GPS, les capteurs, les achats, les garages, les groupes électrogènes et l'IA simultanément ferait exploser la complexité.
+
+Réponse : lancer le cœur du produit, prouver sa valeur et ajouter les modules selon les besoins et les revenus.
+
+12. Ma recommandation finale : construire une plateforme, pas une application de plus
+
+Je structurerais votre projet autour d'un principe central :
+
+Un actif, une fiche unique, un historique vérifiable, des dépenses contrôlées et des responsabilités clairement attribuées.
+
+Le produit commencerait par les véhicules et la maintenance. Il pourrait ensuite s'étendre aux groupes électrogènes, engins de chantier, motos, équipements industriels et autres actifs.
+
+La vraie valeur concurrentielle ne serait pas la géolocalisation seule. Ce serait la combinaison de cinq éléments :
+
+Une gestion complète du cycle de vie des actifs.
+
+Un suivi financier et documentaire rigoureux.
+
+Des procédures de réparation et de validation configurables.
+
+Une utilisation adaptée aux conditions réelles du terrain.
+
+Des analyses fiables permettant de mieux décider et d'éviter les dépenses inutiles.
+
+Avant de rédiger le cahier des charges technique définitif, je voudrais cependant trancher trois décisions structurantes avec toi.
+
+Décisions pour définir la première version
+
+Choisis les options les plus proches de votre intention. On pourra ensuite ajuster les détails.
+
+1. Quel client faut-il viser en premier ?
+
+Faso Mêbo ou une autre organisation publique
+Entreprise privée, transporteur ou ONG
+Un pilote accessible, public ou privé, selon qui accepte de tester
+
+2. Quelle taille de flotte faut-il servir au départ ?
+
+Petite flotte — moins de 30 actifs
+Flotte moyenne — environ 30 à 200 actifs
+Grande flotte — plusieurs centaines d'actifs
+Un produit configurable pour toutes les tailles, avec un pilote limité
+
+3. Où les données devraient-elles être hébergées ?
+
+Cloud sécurisé, avec accès par Internet
+Serveur dédié chez le client, si ses règles l'exigent
+Architecture cloud au départ, avec une option dédiée pour certains clients
+Définir la première version du projet
+
+Ces décisions permettront de transformer notre brainstorming en un véritable cahier des charges exploitable pour le développement avec Claude Code ou Codex.
+
+If you want, I can:
+
+Continuer la description du cycle de réparation
+Proposer des fonctionnalités pour le suivi énergétique
+Développer un modèle d'affectation pour une ONG spécifique
+Sources
+ChatGPT is AI and can make mistakes.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Brainstorm projets IA Burkina Faso" ("https://chatgpt.com/share/6ad3ece0-01f0-83e9-ad25-2726bd8452a5")
