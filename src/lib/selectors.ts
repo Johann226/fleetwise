@@ -54,6 +54,8 @@ export const URGENCY = { faible: ['Faible', 'gray'], normale: ['Normale', 'blue'
 
 export const OPEN_REPAIR: RepairStatus[] = ['soumis', 'diagnostic', 'devis_recu', 'validation', 'approuve', 'en_cours', 'reception']
 
+export const MODE_LABEL = { personne: 'Attribué à une personne', service: 'Partagé par un service', pool: 'Pool de véhicules', chantier: 'Chantier temporaire' } as const
+
 export const VALIDATION_LABEL = { valide: 'Validée', attente: 'En attente', rejete: 'Rejetée' } as const
 export const VALIDATION_TONE: Record<Expense['status'], Tone> = { valide: 'green', attente: 'orange', rejete: 'red' }
 

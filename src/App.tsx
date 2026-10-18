@@ -1,21 +1,23 @@
+import { lazy } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Empty } from './components/ui'
 import Dashboard from './pages/Dashboard'
-import Fleet from './pages/Fleet'
-import AssetDetail from './pages/AssetDetail'
-import Drivers from './pages/Drivers'
-import Missions from './pages/Missions'
-import Expenses from './pages/Expenses'
-import Maintenance from './pages/Maintenance'
-import Repairs from './pages/Repairs'
-import RepairDetail from './pages/RepairDetail'
-import Garages from './pages/Garages'
-import Stocks from './pages/Stocks'
-import Documents from './pages/Documents'
-import Incidents from './pages/Incidents'
-import Reports from './pages/Reports'
-import SettingsPage from './pages/Settings'
+
+const Fleet = lazy(() => import('./pages/Fleet'))
+const AssetDetail = lazy(() => import('./pages/AssetDetail'))
+const Drivers = lazy(() => import('./pages/Drivers'))
+const Missions = lazy(() => import('./pages/Missions'))
+const Expenses = lazy(() => import('./pages/Expenses'))
+const Maintenance = lazy(() => import('./pages/Maintenance'))
+const Repairs = lazy(() => import('./pages/Repairs'))
+const RepairDetail = lazy(() => import('./pages/RepairDetail'))
+const Garages = lazy(() => import('./pages/Garages'))
+const Stocks = lazy(() => import('./pages/Stocks'))
+const Documents = lazy(() => import('./pages/Documents'))
+const Incidents = lazy(() => import('./pages/Incidents'))
+const Reports = lazy(() => import('./pages/Reports'))
+const SettingsPage = lazy(() => import('./pages/Settings'))
 
 export default function App() {
   return (
