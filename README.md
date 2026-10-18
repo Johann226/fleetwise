@@ -20,6 +20,8 @@ npm run lint             # oxlint
 npm run build:livraison  # régénère livraison/fleetwise-demo.html
 ```
 
+**Mise en ligne sur Netlify** : `livraison/fleetwise-netlify.zip` contient le site prêt à publier (contenu de `dist/` après `npm run build`, avec le fichier `_redirects` qui renvoie toutes les adresses vers l’application). Sur app.netlify.com, ouvrez **Sites → Deploy manually** et déposez le fichier zip. Pour le régénérer : `npm run build && (cd dist && zip -qr ../livraison/fleetwise-netlify.zip .)`.
+
 La page d’entrée propose les six profils et le parcours conseillé ; **Lancer le parcours guidé** affiche dans chaque écran l’étape en cours et change de profil en un clic. **Réinitialiser les données** (page d’entrée ou Administration → Paramètres de démonstration) remet la démonstration à zéro avant une présentation.
 
 ## Les six profils
