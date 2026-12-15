@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-ink-950: #071c28;
+  --color-ink-900: #0b2a3c;
+  --color-ink-800: #12384f;
+  --color-ink-700: #1b4a66;
+  --color-brand-600: #2563a8;
+  --color-brand-500: #2f74c0;
+  --color-brand-100: #e3eefa;
+  --color-brand-50: #f1f6fc;
+  --color-canvas: #f4f6f9;
+  --color-line: #e3e8ef;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-canvas font-sans text-slate-800 antialiased;
+    font-feature-settings: 'cv11', 'tnum' 0;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+.recharts-cartesian-axis-tick-value {
+  font-size: 11px;
+  fill: #64748b;
+}
+.recharts-legend-item-text {
+  font-size: 12px;
+  color: #475569 !important;
+}
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
